@@ -1605,5 +1605,353 @@ class TestMatchingCorpus(unittest.TestCase):
                 load_custom_jd(bad_knockout_json)
 
 
+class TestLexicalBooleanAndIsolation(unittest.TestCase):
+    """Verify BM25 pool ranking, recursive-descent Boolean AST, Turkish stemming, knockouts, and isolation."""
+
+    def test_boolean_parser_exact_vs_stemmed(self):
+        from ats_sim.matching.lexical_boolean import (
+            evaluate_boolean_query,
+            tokenize_text,
+        )
+
+        # Verify exact-mode tech token preservation vs stemmed-mode hyphen/slash splitting
+        self.assertEqual(
+            tokenize_text("YOLOv8-seg, C++, scikit-learn, 8-bit, CI/CD", "en", stemmed=False),
+            ["yolov8-seg", "c++", "scikit-learn", "8-bit", "ci/cd"],
+        )
+        stemmed_tech = tokenize_text("YOLOv8-seg, C++, scikit-learn, 8-bit", "en", stemmed=True)
+        self.assertIn("c++", stemmed_tech)
+        self.assertIn("yolov8", stemmed_tech)
+        self.assertIn("seg", stemmed_tech)
+        self.assertIn("scikit", stemmed_tech)
+        self.assertIn("learn", stemmed_tech)
+        self.assertIn("8", stemmed_tech)
+        self.assertIn("bit", stemmed_tech)
+
+        query = '(PyTorch OR TensorFlow) AND "Natural Language Processing" AND Docker'
+        text_nlp_abbr = "Built PyTorch and NLP (Transformers) inference services in Docker."
+        text_nlp_full = "Built PyTorch and Natural Language Processing (NLP) services in Docker."
+
+        passed_abbr_exact, missing_abbr_exact = evaluate_boolean_query(
+            query, text_nlp_abbr, lang="en", mode="exact"
+        )
+        self.assertFalse(passed_abbr_exact)
+        self.assertIn("Natural Language Processing", missing_abbr_exact)
+
+        passed_full_exact, missing_full_exact = evaluate_boolean_query(
+            query, text_nlp_full, lang="en", mode="exact"
+        )
+        self.assertTrue(passed_full_exact)
+        self.assertEqual(missing_full_exact, [])
+
+        passed_abbr_stemmed, missing_abbr_stemmed = evaluate_boolean_query(
+            query, text_nlp_abbr, lang="en", mode="stemmed_taxonomy"
+        )
+        self.assertTrue(passed_abbr_stemmed)
+        self.assertEqual(missing_abbr_stemmed, [])
+
+        # Punctuated tech tokens: C++ must NOT match plain C; CI/CD & YOLOv8-seg behavior
+        cpp_hit, _ = evaluate_boolean_query('"C++"', "Experience in C and Python", "en", "exact")
+        self.assertFalse(cpp_hit)
+        cpp_hit_stem, _ = evaluate_boolean_query('"C++"', "Experience in C and Python", "en", "stemmed_taxonomy")
+        self.assertFalse(cpp_hit_stem)
+        cpp_real, _ = evaluate_boolean_query('Python AND "C++"', "Experience in C++ and Python", "en", "exact")
+        self.assertTrue(cpp_real)
+
+        cicd_exact, _ = evaluate_boolean_query('"CI/CD"', "Automated CI/CD pipelines", "en", "exact")
+        self.assertTrue(cicd_exact)
+        cicd_sep, _ = evaluate_boolean_query('"CI/CD"', "Automated CI and CD pipelines", "en", "exact")
+        self.assertFalse(cicd_sep)
+        cicd_tax, _ = evaluate_boolean_query('"CI/CD"', "GitHub Actions workflows", "en", "stemmed_taxonomy")
+        self.assertTrue(cicd_tax)
+
+        yolo_exact, _ = evaluate_boolean_query("YOLOv8", "Trained YOLOv8-seg detector", "en", "exact")
+        self.assertFalse(yolo_exact)
+        yolo_stem, _ = evaluate_boolean_query("YOLOv8", "Trained YOLOv8-seg detector", "en", "stemmed_taxonomy")
+        self.assertTrue(yolo_stem)
+
+        # Column-merge adjacency check & NOT operator precedence
+        onnx_split, _ = evaluate_boolean_query('"ONNX Runtime"', "ONNX NLP Runtime", "en", "exact")
+        self.assertFalse(onnx_split)
+        onnx_adj, _ = evaluate_boolean_query('"ONNX Runtime"', "Exported via ONNX Runtime", "en", "exact")
+        self.assertTrue(onnx_adj)
+
+        not_pass, _ = evaluate_boolean_query("Python AND NOT (Java OR PHP)", "Python PyTorch", "en", "exact")
+        self.assertTrue(not_pass)
+        not_fail, not_missing = evaluate_boolean_query("Python AND NOT (Java OR PHP)", "Python PHP", "en", "exact")
+        self.assertFalse(not_fail)
+        self.assertTrue(any("NOT" in item for item in not_missing))
+
+    def test_turkish_stemming_and_case_folding(self):
+        from ats_sim.matching.lexical_boolean import (
+            evaluate_boolean_query,
+            tokenize_text,
+        )
+
+        stems = tokenize_text("İSTANBUL EĞİTİMİ", "tr", stemmed=True)
+        self.assertEqual(stems, ["istanbul", "eğit"])
+        for tok in stems:
+            self.assertNotIn("i\u0307", tok)
+            self.assertNotIn("\u0307", tok)
+
+        bilingual_stems = tokenize_text("BİLGİSAYARLI GÖRÜ VE DOĞAL DİL İŞLEME", "tr", stemmed=True)
+        self.assertTrue(bilingual_stems)
+        for tok in bilingual_stems:
+            self.assertNotIn("i\u0307", tok)
+
+        # Cross-lingual TR/EN taxonomy resolution in stemmed_taxonomy mode
+        ok_tr_cv, _ = evaluate_boolean_query(
+            '"Computer Vision" AND "Large Language Model" AND "CI/CD"',
+            "Bilgisayarlı Görü, Büyük Dil Modeli ve CI/CD deneyimi",
+            lang="tr",
+            mode="stemmed_taxonomy",
+        )
+        self.assertTrue(ok_tr_cv)
+
+    def test_downstream_isolation_no_cheating(self):
+        import inspect
+
+        from ats_sim.analyzers.profiles import ParsedProfileResult
+        from ats_sim.matching import corpus, lexical_boolean
+
+        # Anti-cheating invariant: matcher module must never import ground_truth
+        src = inspect.getsource(lexical_boolean)
+        self.assertNotIn("ground_truth", src)
+        self.assertNotIn("GroundTruthCV", src)
+
+        base_fields = {
+            "experience_months": 14,
+            "experiences": [{"title": "ML Engineer", "company": "Acme", "months": 14}],
+            "education": [{"degree": "B.S. in Computer Science", "institution": "Test Uni"}],
+            "languages": [{"language": "English", "level": "Fluent"}],
+            "location": "Remote",
+        }
+        parsed_with_docker = ParsedProfileResult(
+            profile_id="textkernel_lever_class",
+            label="Test Profile",
+            lang="en",
+            engine_used="tika_xml",
+            recovered_text=(
+                "Jane Doe\nMachine Learning Engineer\nSUMMARY\n"
+                "Built Python, PyTorch, SQL, Git, and Docker inference pipelines."
+            ),
+            fields=base_fields,
+        )
+        parsed_without_docker = ParsedProfileResult(
+            profile_id="textkernel_lever_class",
+            label="Test Profile",
+            lang="en",
+            engine_used="tika_xml",
+            recovered_text=(
+                "Jane Doe\nMachine Learning Engineer\nSUMMARY\n"
+                "Built Python, PyTorch, SQL, Git inference pipelines."
+            ),
+            fields=base_fields,
+        )
+
+        jd = corpus.JobPosting(
+            jd_id="test_isolation_jd",
+            title="ML Engineer",
+            lang="en",
+            is_structured=True,
+            raw_jd_text=(
+                "ML Engineer\nRequirements: Python, PyTorch, Docker, SQL, Git, Kubernetes, AWS."
+            ),
+            must_have_skills=["Python", "Docker", "PyTorch"],
+            nice_to_have_skills=["Kubernetes"],
+            boolean_queries=["Python AND Docker"],
+            knockout_rules={"min_experience_months": 12, "requires_degree": True},
+        )
+        pool = corpus.get_competing_cvs("en")
+
+        res_with = lexical_boolean.run_lexical_and_boolean_match(parsed_with_docker, jd, pool)
+        res_without = lexical_boolean.run_lexical_and_boolean_match(parsed_without_docker, jd, pool)
+
+        q_with = res_with["boolean_results"]["per_query"][0]
+        q_without = res_without["boolean_results"]["per_query"][0]
+        self.assertTrue(q_with["exact_passed"])
+        self.assertTrue(q_with["stemmed_taxonomy_passed"])
+        self.assertFalse(q_without["exact_passed"])
+        self.assertFalse(q_without["stemmed_taxonomy_passed"])
+        self.assertIn("Docker", q_without["exact_missing"])
+
+        for bm25_mode in ("exact", "stemmed"):
+            self.assertLess(
+                res_without["bm25"][bm25_mode]["candidate_score"],
+                res_with["bm25"][bm25_mode]["candidate_score"],
+            )
+
+    def test_unstructured_txt_jd_marks_structured_fields_na(self):
+        from ats_sim.analyzers.profiles import ParsedProfileResult
+        from ats_sim.matching.corpus import JobPosting, get_competing_cvs
+        from ats_sim.matching.lexical_boolean import run_lexical_and_boolean_match
+
+        parsed = ParsedProfileResult(
+            profile_id="greenhouse_ashby_class",
+            label="Greenhouse Class",
+            lang="en",
+            engine_used="pymupdf_blocks",
+            recovered_text=(
+                "ML Engineer with Python, PyTorch, NLP (Transformers), and Docker experience."
+            ),
+            fields={"experience_months": 4},
+        )
+        txt_jd = JobPosting(
+            jd_id="custom_unstructured",
+            title="Applied ML Engineer",
+            lang="en",
+            is_structured=False,
+            raw_jd_text=(
+                "Applied ML Engineer\n"
+                "We need Python, PyTorch, Natural Language Processing, Docker, and Kubernetes."
+            ),
+        )
+        res = run_lexical_and_boolean_match(parsed, txt_jd, get_competing_cvs("en"))
+
+        self.assertEqual(res["boolean_results"], "N/A")
+        self.assertEqual(res["knockout_results"], "N/A")
+
+        for mode in ("exact", "stemmed"):
+            bm = res["bm25"][mode]
+            self.assertEqual(bm["mode"], mode)
+            self.assertEqual(bm["total_pool"], 16)
+            self.assertGreaterEqual(bm["rank"], 1)
+            self.assertLessEqual(bm["rank"], 16)
+            self.assertGreaterEqual(bm["percentile"], 0.0)
+            self.assertLessEqual(bm["percentile"], 100.0)
+            self.assertIsInstance(bm["candidate_score"], float)
+            self.assertIsInstance(bm["top_competitor_score"], float)
+
+        tax = res["taxonomy_hits"]
+        self.assertIsInstance(tax, dict)
+        self.assertIn("python", tax["jd_concepts"])
+        self.assertIn("pytorch", tax["jd_concepts"])
+        self.assertIn("natural language processing", tax["jd_concepts"])
+        self.assertIn("kubernetes", tax["jd_concepts"])
+        self.assertIn("natural language processing", tax["matched_concepts"])
+        self.assertIn("kubernetes", tax["missing_concepts"])
+
+    def test_knockout_rules_and_language_pool_separation(self):
+        from ats_sim.analyzers.profiles import ParsedProfileResult
+        from ats_sim.matching.corpus import JobPosting, get_competing_cvs
+        from ats_sim.matching.lexical_boolean import run_lexical_and_boolean_match
+
+        tr_jd = JobPosting(
+            jd_id="tr_ko_check",
+            title="Junior AI Mühendisi",
+            lang="tr",
+            is_structured=True,
+            raw_jd_text="Python, PyTorch, Docker bilen mühendis.",
+            must_have_skills=["Python", "PyTorch"],
+            boolean_queries=["Python AND PyTorch"],
+            knockout_rules={
+                "min_experience_months": 12,
+                "requires_degree": True,
+                "required_languages": ["Turkish", "English"],
+                "location_requirement": "Hibrit / Uzaktan (İstanbul)",
+            },
+        )
+        parsed_tr = ParsedProfileResult(
+            profile_id="tr_kariyer_hrpeak_class",
+            label="TR Class",
+            lang="tr",
+            engine_used="pdftotext_default",
+            recovered_text="Python, PyTorch, Bilgisayarlı Görü.",
+            fields={
+                "experience_months": 4,
+                "experiences": [{"title": "Makine Öğrenimi Stajyeri", "company": "Test", "months": 4}],
+                "education": [{"degree": "Bilişim Sistemleri ve Teknolojileri - Lisans", "institution": "MAKÜ"}],
+                "languages": [
+                    {"language": "Türkçe", "level": "Anadil"},
+                    {"language": "İngilizce", "level": "İleri-Orta Seviye"},
+                ],
+                "location": "Türkiye (Taşınmaya Açık / Uzaktan Çalışabilir)",
+            },
+        )
+
+        res = run_lexical_and_boolean_match(parsed_tr, tr_jd, get_competing_cvs("tr"))
+        ko = res["knockout_results"]
+        self.assertEqual(ko["overall_status"], "FAIL")
+        self.assertEqual(ko["checks"]["min_experience_months"]["status"], "FAIL")
+        self.assertIn("4", ko["checks"]["min_experience_months"]["reason"])
+        self.assertEqual(ko["checks"]["requires_degree"]["status"], "PASS")
+        self.assertEqual(ko["checks"]["required_languages"]["status"], "PASS")
+        self.assertEqual(ko["checks"]["location_requirement"]["status"], "PASS")
+
+        # Dropped fields must yield UNKNOWN rather than guessing from text
+        parsed_dropped = ParsedProfileResult(
+            profile_id="workday_taleo_class",
+            label="Workday Class",
+            lang="tr",
+            engine_used="pdftotext_layout",
+            recovered_text="Python PyTorch English Turkish",
+            fields={
+                "experience_months": 0,
+                "experiences": [],
+                "education": [],
+                "languages": [],
+                "location": None,
+                "unmapped_headings": ["MESLEKİ DENEYİM", "EĞİTİM BİLGİLERİ"],
+            },
+        )
+        res_drop = run_lexical_and_boolean_match(parsed_dropped, tr_jd, get_competing_cvs("tr"))
+        ko_drop = res_drop["knockout_results"]
+        self.assertEqual(ko_drop["overall_status"], "UNKNOWN")
+        self.assertEqual(ko_drop["checks"]["min_experience_months"]["status"], "UNKNOWN")
+        self.assertEqual(ko_drop["checks"]["requires_degree"]["status"], "UNKNOWN")
+        self.assertEqual(ko_drop["checks"]["required_languages"]["status"], "UNKNOWN")
+        self.assertEqual(ko_drop["checks"]["location_requirement"]["status"], "UNKNOWN")
+
+        # Mismatched competing CV language pool must raise ValueError
+        with self.assertRaises(ValueError):
+            run_lexical_and_boolean_match(parsed_tr, tr_jd, get_competing_cvs("en"))
+
+    def test_corpus_queries_malformed_queries_and_empty_text_guards(self):
+        from ats_sim.analyzers.profiles import ParsedProfileResult
+        from ats_sim.matching.corpus import get_builtin_jds, get_competing_cvs
+        from ats_sim.matching.lexical_boolean import (
+            evaluate_boolean_query,
+            run_lexical_and_boolean_match,
+        )
+
+        # Every built-in EN & TR Boolean query must parse and evaluate cleanly
+        for lang in ("en", "tr"):
+            sample_text = get_competing_cvs(lang)[0].text
+            for jd in get_builtin_jds(lang):
+                for query in jd.boolean_queries:
+                    ok_ex, _ = evaluate_boolean_query(query, sample_text, lang=lang, mode="exact")
+                    ok_st, _ = evaluate_boolean_query(
+                        query, sample_text, lang=lang, mode="stemmed_taxonomy"
+                    )
+                    self.assertIsInstance(ok_ex, bool)
+                    self.assertIsInstance(ok_st, bool)
+
+        # Malformed Boolean queries must fail loudly with ValueError
+        for bad_query in ("", "(Python AND", "Python OR )", '"unclosed phrase', "Python Docker"):
+            with self.assertRaises(ValueError, msg=f"Expected ValueError for {bad_query!r}"):
+                evaluate_boolean_query(bad_query, "Python Docker", lang="en", mode="exact")
+
+        # Prevent false positives across distinct tools (Prometheus != Grafana, Hugging Face != Transformers)
+        prom_hits_graf, _ = evaluate_boolean_query(
+            "Grafana", "Prometheus observability", lang="en", mode="stemmed_taxonomy"
+        )
+        self.assertFalse(prom_hits_graf)
+
+        # Empty recovered_text must never crash BM25 or taxonomy matching
+        empty_parsed = ParsedProfileResult(
+            profile_id="workday_taleo_class",
+            label="Empty Parse",
+            lang="en",
+            engine_used="NONE",
+            recovered_text="",
+            fields={},
+        )
+        jd_en = get_builtin_jds("en")[0]
+        res_empty = run_lexical_and_boolean_match(empty_parsed, jd_en, get_competing_cvs("en"))
+        self.assertEqual(res_empty["bm25"]["exact"]["candidate_score"], 0.0)
+        self.assertEqual(res_empty["bm25"]["stemmed"]["candidate_score"], 0.0)
+        self.assertEqual(res_empty["taxonomy_hits"]["matched_concepts"], [])
+
+
 if __name__ == "__main__":
     unittest.main()
