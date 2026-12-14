@@ -1123,6 +1123,64 @@ class TestATSProfiles(unittest.TestCase):
             self.assertNotIn("https://github.com/N4YuC4/DocNeedle", synth_wd.recovered_text)
             self.assertIn("[GitHub]", synth_wd.recovered_text)
 
+            # (c) Multi-[GitHub] annotated PDF with separate pill lines and out-of-order links
+            multi_pdf = Path(tmpdir) / "multi_github_pills.pdf"
+            doc2 = pymupdf.open()
+            page2 = doc2.new_page()
+            page2.insert_textbox(pymupdf.Rect(40, 20, 320, 44), "Nazmi Yücel Çan", fontsize=11)
+            page2.insert_textbox(pymupdf.Rect(40, 50, 220, 74), "PROJECTS", fontsize=10)
+
+            page2.insert_textbox(
+                pymupdf.Rect(40, 82, 420, 106),
+                "DocNeedle — Local Extraction Engine",
+                fontsize=10,
+            )
+            pill1_rect = pymupdf.Rect(40, 108, 120, 132)
+            page2.insert_textbox(pill1_rect, "[GitHub]", fontsize=10)
+
+            page2.insert_textbox(
+                pymupdf.Rect(40, 150, 420, 174),
+                "Arduino PC System Monitor",
+                fontsize=10,
+            )
+            pill2_rect = pymupdf.Rect(40, 176, 120, 200)
+            page2.insert_textbox(pill2_rect, "[GitHub]", fontsize=10)
+
+            # Insert Arduino link BEFORE DocNeedle link to test context matching on repeated pills
+            page2.insert_link(
+                {
+                    "kind": pymupdf.LINK_URI,
+                    "from": pill2_rect,
+                    "uri": "https://github.com/N4YuC4/Arduino-PC-System-Monitor",
+                }
+            )
+            page2.insert_link(
+                {
+                    "kind": pymupdf.LINK_URI,
+                    "from": pill1_rect,
+                    "uri": "https://github.com/N4YuC4/DocNeedle",
+                }
+            )
+            doc2.save(str(multi_pdf))
+            doc2.close()
+
+            multi_mupdf = extract_mupdf_pdfminer(multi_pdf)["pymupdf_blocks"]
+            multi_profiles = run_ats_profiles(gt_en, {"pymupdf_blocks": multi_mupdf})
+            multi_gh = multi_profiles["greenhouse_ashby_class"]
+            gh_lines = multi_gh.recovered_text.splitlines()
+            docneedle_idx = next(i for i, ln in enumerate(gh_lines) if "DocNeedle" in ln)
+            arduino_idx = next(i for i, ln in enumerate(gh_lines) if "Arduino PC System Monitor" in ln)
+
+            self.assertEqual(
+                gh_lines[docneedle_idx + 1],
+                "[GitHub] (https://github.com/N4YuC4/DocNeedle)",
+            )
+            self.assertEqual(
+                gh_lines[arduino_idx + 1],
+                "[GitHub] (https://github.com/N4YuC4/Arduino-PC-System-Monitor)",
+            )
+            self.assertEqual(multi_gh.fields["links"]["unlinked_labels"], [])
+
     def test_recovered_text_excludes_unextracted_content(self):
         from dataclasses import asdict
         import json

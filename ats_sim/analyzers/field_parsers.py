@@ -424,16 +424,19 @@ def _inject_annotation_uri(
         if len(tok) >= 4 and tok not in {"https", "http", "mailto", "github", "com", "www", "org"}
     ]
 
-    # Pass 1: prioritize exact bracketed pills (`[Link]`, `[GitHub]`) so an anchor
-    # like `Link` never collides with substrings such as `WikiLinks`.
+    # Pass 1: prioritize un-annotated bracketed pills (`[Link]`, `[GitHub]`) so an
+    # anchor like `Link` never collides with `WikiLinks` and repeated pills never stack URIs.
+    bracket_pattern = re.compile(
+        re.escape(bracketed_anchor) + r"(?!\s*\((?:https?://|mailto:))"
+    )
+    word_pattern = re.compile(
+        rf"(?<!\w){re.escape(clean_anchor)}(?!\w)(?!\s*\((?:https?://|mailto:))"
+    )
     bracket_candidates: list[int] = []
-    word_pattern = re.compile(rf"(?<!\w){re.escape(clean_anchor)}(?!\w)")
     word_candidates: list[int] = []
 
     for idx, line in enumerate(updated):
-        if f"{bracketed_anchor} ({uri})" in line or f"{clean_anchor} ({uri})" in line:
-            continue
-        if bracketed_anchor in line:
+        if bracket_pattern.search(line):
             bracket_candidates.append(idx)
         elif not clean_anchor.startswith("[") and word_pattern.search(line):
             word_candidates.append(idx)
@@ -444,25 +447,32 @@ def _inject_annotation_uri(
 
     best_idx = candidates[0]
     if len(candidates) > 1 and slug_tokens:
+        best_score = -1
         for idx in candidates:
             line_low = updated[idx].lower()
-            if any(tok in line_low for tok in slug_tokens):
+            score = sum(4 for tok in slug_tokens if tok in line_low)
+            if idx > 0:
+                prev_low = updated[idx - 1].lower()
+                score += sum(2 for tok in slug_tokens if tok in prev_low)
+                if idx > 1 and (_is_tech_stack_line(updated[idx - 1]) or _is_link_pills_only(updated[idx - 1])):
+                    prev2_low = updated[idx - 2].lower()
+                    score += sum(1 for tok in slug_tokens if tok in prev2_low)
+            if idx + 1 < len(updated):
+                nxt = updated[idx + 1].strip()
+                if nxt.startswith("•") or nxt.startswith("("):
+                    nxt_low = nxt.lower()
+                    score += sum(1 for tok in slug_tokens if tok in nxt_low)
+            if score > best_score:
+                best_score = score
                 best_idx = idx
-                break
 
     target_line = updated[best_idx]
-    if bracket_candidates:
-        updated[best_idx] = target_line.replace(
-            bracketed_anchor,
-            f"{bracketed_anchor} ({uri})",
-            1,
-        )
-    else:
-        updated[best_idx] = word_pattern.sub(
-            lambda m: f"{m.group(0)} ({uri})",
-            target_line,
-            count=1,
-        )
+    active_pattern = bracket_pattern if bracket_candidates else word_pattern
+    updated[best_idx] = active_pattern.sub(
+        lambda m: f"{m.group(0)} ({uri})",
+        target_line,
+        count=1,
+    )
     return updated, True
 
 
