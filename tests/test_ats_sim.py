@@ -2487,5 +2487,418 @@ class TestCriteriaAndSemanticMatcher(unittest.TestCase):
             reranker.score_pairs([(jd_text, ml_doc)])
 
 
+class TestCLIReporterE2E(unittest.TestCase):
+    """Verify reporter diagnostics, CLI flags, --jd modes, and full E2E execution."""
+
+    @unittest.skipUnless(shutil.which("pdftotext") is not None, "pdftotext not available")
+    def test_cli_runs_end_to_end_on_real_pdfs_no_semantic(self):
+        import json
+
+        from ats_sim import cli
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_dir = Path(tmpdir)
+            argv = [
+                "--lang",
+                "both",
+                "--blog-root",
+                str(DEFAULT_BLOG_ROOT),
+                "--out-dir",
+                str(out_dir),
+                "--no-semantic",
+            ]
+            if not _java_jars_ready():
+                argv.extend(["--no-java", "--skip-download"])
+
+            exit_code = cli.main(argv)
+            self.assertEqual(exit_code, 0)
+
+            expected_files = (
+                "ats_report_en.md",
+                "ats_report_en.json",
+                "ats_report_tr.md",
+                "ats_report_tr.json",
+            )
+            for fname in expected_files:
+                fpath = out_dir / fname
+                self.assertTrue(fpath.is_file(), f"Expected report file missing: {fpath}")
+                self.assertGreater(fpath.stat().st_size, 500, f"Report file too small: {fpath}")
+
+            required_extractors = (
+                "pdfbox_raw",
+                "pdfbox_sorted",
+                "tika_xml",
+                "pdftotext_layout",
+                "pymupdf_blocks",
+                "pdfminer_default",
+                "pdf_structure",
+            )
+            required_profiles = (
+                "workday_taleo_class",
+                "tr_kariyer_hrpeak_class",
+                "textkernel_lever_class",
+                "greenhouse_ashby_class",
+            )
+
+            for lang, expected_jd_count in (("en", 6), ("tr", 4)):
+                payload = json.loads((out_dir / f"ats_report_{lang}.json").read_text(encoding="utf-8"))
+                self.assertEqual(payload["lang"], lang)
+                self.assertIn("pdf_structure", payload)
+                self.assertEqual(payload["pdf_structure"]["status"], "OK")
+
+                for eng in required_extractors:
+                    self.assertIn(eng, payload["extractors"], msg=f"Missing extractor {eng} in {lang}")
+                    if _java_jars_ready():
+                        self.assertEqual(payload["extractors"][eng]["status"], "OK")
+                        if eng != "pdf_structure":
+                            self.assertIsInstance(payload["extractors"][eng]["token_recall"], float)
+                            self.assertGreater(payload["extractors"][eng]["token_recall"], 0.8)
+
+                for prof_id in required_profiles:
+                    self.assertIn(prof_id, payload["profiles"], msg=f"Missing profile {prof_id} in {lang}")
+                    self.assertTrue(payload["profiles"][prof_id]["field_statuses"])
+
+                self.assertEqual(len(payload["jd_matches"]), expected_jd_count)
+                for jd_entry in payload["jd_matches"]:
+                    self.assertTrue(jd_entry["is_structured"])
+                    self.assertEqual(jd_entry["pool_size"], 16)
+                    for prof_match in jd_entry["profiles"].values():
+                        self.assertEqual(prof_match["semantic_status"], "SKIPPED")
+                        self.assertIsNone(prof_match["semantic_prob"])
+                        self.assertIsInstance(prof_match["boolean_results"], dict)
+                        self.assertIsInstance(prof_match["knockout_results"], dict)
+                        self.assertGreaterEqual(prof_match["bm25"]["exact"]["rank"], 1)
+
+                self.assertTrue(payload["findings"])
+                priority_ranks = [{"P0": 0, "P1": 1, "P2": 2}.get(f["priority"], 99) for f in payload["findings"]]
+                self.assertEqual(priority_ranks, sorted(priority_ranks))
+                by_finding_id = {f["id"]: f for f in payload["findings"]}
+                self.assertIn("multi_column_layout_merges", by_finding_id)
+                self.assertIn("header", by_finding_id["multi_column_layout_merges"]["observed_evidence"])
+                self.assertIn("skills", by_finding_id["multi_column_layout_merges"]["observed_evidence"])
+                for banned_key in ("ats_score", "overall_score", "percentage_score"):
+                    self.assertNotIn(banned_key, payload)
+
+                md_text = (out_dir / f"ats_report_{lang}.md").read_text(encoding="utf-8")
+                for expected_section in (
+                    "PDF Yapısal Sağlık",
+                    "Çıkarma Motor",
+                    "4 ATS Sınıfı",
+                    "Gerçek İlan Benchmark",
+                    "Kök Neden",
+                ):
+                    self.assertIn(expected_section, md_text)
+                for banned_placeholder in ("TODO", "TBD", "PLACEHOLDER", "|  |"):
+                    self.assertNotIn(banned_placeholder, md_text)
+                for eng in required_extractors:
+                    self.assertIn(eng, md_text)
+                for prof_id in required_profiles:
+                    self.assertIn(prof_id, md_text)
+
+    @unittest.skipUnless(shutil.which("pdftotext") is not None, "pdftotext not available")
+    def test_cli_custom_txt_jd_mode(self):
+        import json
+
+        from ats_sim import cli
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_path = Path(tmpdir)
+            jd_file = tmp_path / "custom_nlp_role.txt"
+            jd_file.write_text(
+                "Applied NLP Engineer\n"
+                "Build RAG pipelines with Python, PyTorch, Hugging Face Transformers, and Docker.\n",
+                encoding="utf-8",
+            )
+            out_dir = tmp_path / "reports"
+
+            exit_code = cli.main(
+                [
+                    "--lang",
+                    "en",
+                    "--blog-root",
+                    str(DEFAULT_BLOG_ROOT),
+                    "--jd",
+                    str(jd_file),
+                    "--out-dir",
+                    str(out_dir),
+                    "--no-semantic",
+                    "--no-java",
+                ]
+            )
+            self.assertEqual(exit_code, 0)
+
+            payload = json.loads((out_dir / "ats_report_en.json").read_text(encoding="utf-8"))
+            self.assertEqual(payload["extractors"]["pdfbox_raw"]["status"], "SKIPPED")
+            self.assertIsNone(payload["extractors"]["pdfbox_raw"]["token_recall"])
+            self.assertIsNone(payload["extractors"]["pdfbox_raw"]["reading_order_inversions"])
+
+            custom_matches = payload.get("custom_jd_matches") or []
+            self.assertEqual(len(custom_matches), 1)
+            custom_jd = custom_matches[0]
+            self.assertEqual(custom_jd["jd_id"], "custom_custom_nlp_role")
+            self.assertFalse(custom_jd["is_structured"])
+            self.assertTrue(custom_jd["profiles"])
+            for prof_match in custom_jd["profiles"].values():
+                self.assertEqual(prof_match["boolean_results"], "N/A")
+                self.assertEqual(prof_match["knockout_results"], "N/A")
+                self.assertEqual(prof_match["criteria_matrix"], "N/A")
+                self.assertEqual(prof_match["criteria_summary"], "N/A")
+                self.assertGreater(prof_match["tfidf_cosine"], 0.0)
+                self.assertGreaterEqual(prof_match["bm25"]["exact"]["rank"], 1)
+
+            md_text = (out_dir / "ats_report_en.md").read_text(encoding="utf-8")
+            self.assertIn("Özel İlan", md_text)
+            self.assertIn("Applied NLP Engineer", md_text)
+            self.assertIn("SKIPPED", md_text)
+
+    @unittest.skipUnless(shutil.which("pdftotext") is not None, "pdftotext not available")
+    def test_cli_custom_json_jd_with_spaces_in_filename(self):
+        import json
+
+        from ats_sim import cli
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_path = Path(tmpdir)
+            jd_file = tmp_path / "custom role with spaces.json"
+            jd_file.write_text(
+                json.dumps(
+                    {
+                        "title": "MLOps & NLP Engineer",
+                        "raw_jd_text": "Hiring engineer skilled in Python, PyTorch, RAG, Docker, and Kubernetes.",
+                        "must_have_skills": ["Python", "PyTorch", "RAG", "Docker", "Kubernetes"],
+                        "nice_to_have_skills": ["FastAPI"],
+                        "boolean_queries": ["Python AND PyTorch AND Docker"],
+                        "knockout_rules": {
+                            "min_experience_months": 3,
+                            "requires_degree": True,
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            out_dir = tmp_path / "reports"
+
+            exit_code = cli.main(
+                [
+                    "--lang",
+                    "en",
+                    "--blog-root",
+                    str(DEFAULT_BLOG_ROOT),
+                    "--jd",
+                    str(jd_file),
+                    "--out-dir",
+                    str(out_dir),
+                    "--no-semantic",
+                    "--no-java",
+                ]
+            )
+            self.assertEqual(exit_code, 0)
+
+            payload = json.loads((out_dir / "ats_report_en.json").read_text(encoding="utf-8"))
+            custom_matches = payload.get("custom_jd_matches") or []
+            self.assertEqual(len(custom_matches), 1)
+            custom_jd = custom_matches[0]
+            self.assertEqual(custom_jd["jd_id"], "custom_custom role with spaces")
+            self.assertTrue(custom_jd["is_structured"])
+            for prof_match in custom_jd["profiles"].values():
+                self.assertIsInstance(prof_match["boolean_results"], dict)
+                self.assertIsInstance(prof_match["knockout_results"], dict)
+                self.assertIsInstance(prof_match["criteria_matrix"], list)
+
+    def test_reporter_gates_skipped_error_metrics_without_zeros(self):
+        from ats_sim.analyzers.integrity import IntegrityReport
+        from ats_sim.analyzers.profiles import ParsedProfileResult
+        from ats_sim.extractors.base import ExtractionResult, error_result, skipped_result
+        from ats_sim.ground_truth import load_ground_truth
+        from ats_sim.reporter import build_simulation_report, render_markdown_report
+
+        gt_en = load_ground_truth("en", DEFAULT_BLOG_ROOT)
+        extractions = {
+            "pdfbox_raw": skipped_result("pdfbox_raw", "Java skipped via --no-java"),
+            "tika_xml": error_result("tika_xml", "Simulated Tika crash"),
+            "pymupdf_blocks": ExtractionResult(
+                engine="pymupdf_blocks",
+                status="OK",
+                raw_text="Nazmi Yücel Çan\nPyTorch Docker",
+                lines=["Nazmi Yücel Çan", "PyTorch Docker"],
+            ),
+            "pdf_structure": ExtractionResult(
+                engine="pdf_structure",
+                status="OK",
+                raw_text="Nazmi Yücel Çan",
+                lines=["Nazmi Yücel Çan"],
+                metadata={
+                    "page_count": 1,
+                    "pdfinfo": {"Tagged": "yes"},
+                    "pdffonts": [],
+                    "font_count": 0,
+                    "encodings": [],
+                    "has_identity_h": False,
+                    "all_fonts_embedded": False,
+                    "all_fonts_subset": False,
+                    "all_fonts_unicode": False,
+                    "image_count": 0,
+                    "text_char_count": 15,
+                    "non_whitespace_char_count": 13,
+                    "image_to_text_ratio": 0.0,
+                    "is_scanned_like": False,
+                    "annot_link_count": 0,
+                },
+                tags={"tagged": True, "has_struct_tree_root": True, "marked": True, "lang": "en", "node_count": 5, "tag_counts": {}},
+            ),
+        }
+        integrity_reports = {
+            "pdfbox_raw": IntegrityReport(engine="pdfbox_raw", status="SKIPPED", error="Java skipped via --no-java"),
+            "tika_xml": IntegrityReport(engine="tika_xml", status="ERROR", error="Simulated Tika crash"),
+            "pymupdf_blocks": IntegrityReport(
+                engine="pymupdf_blocks",
+                status="OK",
+                token_recall=0.75,
+                reading_order_inversions=1,
+            ),
+            "pdf_structure": IntegrityReport(
+                engine="pdf_structure",
+                status="OK",
+                token_recall=0.5,
+                reading_order_inversions=0,
+            ),
+        }
+        profile_results = {
+            "greenhouse_ashby_class": ParsedProfileResult(
+                profile_id="greenhouse_ashby_class",
+                label="Greenhouse / Ashby Class",
+                lang="en",
+                engine_used="pymupdf_blocks",
+                recovered_text="Nazmi Yücel Çan\nPyTorch Docker",
+                field_statuses={"name": {"status": "Matched", "extracted": "Nazmi Yücel Çan", "expected": "Nazmi Yücel Çan", "reason": "ok"}},
+            )
+        }
+
+        report = build_simulation_report(
+            lang="en",
+            pdf_path=DEFAULT_BLOG_ROOT / "docs/Nazmi-Yucel-Can_CV_EN.pdf",
+            blog_root=DEFAULT_BLOG_ROOT,
+            ground_truth=gt_en,
+            extractions=extractions,
+            integrity_reports=integrity_reports,
+            profile_results=profile_results,
+            jd_results=[],
+        )
+
+        self.assertIsNone(report["extractors"]["pdfbox_raw"]["token_recall"])
+        self.assertIsNone(report["extractors"]["pdfbox_raw"]["reading_order_inversions"])
+        self.assertIsNone(report["extractors"]["tika_xml"]["token_recall"])
+        self.assertIsNone(report["extractors"]["tika_xml"]["reading_order_inversions"])
+        self.assertEqual(report["extractors"]["pymupdf_blocks"]["token_recall"], 0.75)
+
+        md = render_markdown_report(report)
+        for line in md.splitlines():
+            if "| `pdfbox_raw`" in line or "| pdfbox_raw" in line:
+                self.assertIn("SKIPPED", line)
+                self.assertNotIn("0.00", line)
+                self.assertNotIn("%0", line)
+            if "| `tika_xml`" in line or "| tika_xml" in line:
+                self.assertIn("ERROR", line)
+                self.assertNotIn("0.00", line)
+                self.assertNotIn("%0", line)
+
+    @unittest.skipUnless(shutil.which("pdftotext") is not None, "pdftotext not available")
+    def test_cli_shares_single_qwen_reranker_and_releases_in_finally(self):
+        from ats_sim import cli
+
+        instances = []
+
+        class _FakeReranker:
+            model_name = "Qwen/Qwen3-Reranker-0.6B"
+
+            def __init__(self, *args, **kwargs):
+                self.released = False
+                self.pair_calls = 0
+                instances.append(self)
+
+            def score_pairs(self, pairs, instruction=None, batch_size=4):
+                self.pair_calls += 1
+                return [{"logit": 1.2, "prob": 0.7685} for _ in pairs]
+
+            def release(self):
+                self.released = True
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with (
+                patch("ats_sim.cli.is_reranker_available", return_value=(True, None)),
+                patch("ats_sim.cli.QwenReranker", side_effect=lambda *a, **kw: _FakeReranker(*a, **kw)),
+            ):
+                exit_code = cli.main(
+                    [
+                        "--lang",
+                        "en",
+                        "--blog-root",
+                        str(DEFAULT_BLOG_ROOT),
+                        "--out-dir",
+                        tmpdir,
+                        "--no-java",
+                    ]
+                )
+            self.assertEqual(exit_code, 0)
+            self.assertEqual(len(instances), 1)
+            self.assertTrue(instances[0].released)
+            self.assertGreater(instances[0].pair_calls, 1)
+
+            # Verify release() runs even when downstream matching raises mid-run
+            instances.clear()
+            with (
+                patch("ats_sim.cli.is_reranker_available", return_value=(True, None)),
+                patch("ats_sim.cli.QwenReranker", side_effect=lambda *a, **kw: _FakeReranker(*a, **kw)),
+                patch("ats_sim.cli.run_criteria_and_semantic_match", side_effect=RuntimeError("boom")),
+            ):
+                with self.assertRaises(RuntimeError):
+                    cli.main(
+                        [
+                            "--lang",
+                            "en",
+                            "--blog-root",
+                            str(DEFAULT_BLOG_ROOT),
+                            "--out-dir",
+                            tmpdir,
+                            "--no-java",
+                        ]
+                    )
+            self.assertEqual(len(instances), 1)
+            self.assertTrue(instances[0].released)
+
+    def test_cli_module_entrypoint_help_and_missing_pdf_nonzero(self):
+        import subprocess
+        import sys
+
+        from ats_sim import cli
+
+        repo_root = Path(__file__).resolve().parent.parent
+        proc = subprocess.run(
+            [sys.executable, "-m", "ats_sim", "--help"],
+            cwd=str(repo_root),
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+        self.assertIn("--blog-root", proc.stdout)
+        self.assertIn("--no-semantic", proc.stdout)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            rc = cli.main(
+                [
+                    "--lang",
+                    "en",
+                    "--pdf",
+                    str(Path(tmpdir) / "does_not_exist.pdf"),
+                    "--out-dir",
+                    tmpdir,
+                    "--no-semantic",
+                    "--no-java",
+                ]
+            )
+            self.assertNotEqual(rc, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
