@@ -2899,6 +2899,281 @@ class TestCLIReporterE2E(unittest.TestCase):
             )
             self.assertNotEqual(rc, 0)
 
+    @unittest.skipUnless(shutil.which("pdftotext") is not None, "pdftotext not available")
+    def test_cli_reranker_unavailable_or_oom_syncs_use_semantic_and_marks_skipped(self):
+        import json
+
+        from ats_sim import cli
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_unavail = Path(tmpdir) / "unavail"
+            with (
+                patch("ats_sim.cli.is_reranker_available", return_value=(False, "missing")),
+                patch("ats_sim.matching.criteria_semantic.is_reranker_available") as mock_crit_avail,
+                patch("ats_sim.matching.criteria_semantic.QwenReranker") as mock_crit_qwen,
+            ):
+                exit_code = cli.main(
+                    [
+                        "--lang",
+                        "en",
+                        "--blog-root",
+                        str(DEFAULT_BLOG_ROOT),
+                        "--out-dir",
+                        str(out_unavail),
+                        "--no-java",
+                    ]
+                )
+            self.assertEqual(exit_code, 0)
+            mock_crit_avail.assert_not_called()
+            mock_crit_qwen.assert_not_called()
+            payload_unavail = json.loads((out_unavail / "ats_report_en.json").read_text(encoding="utf-8"))
+            self.assertFalse(payload_unavail["semantic_config"]["enabled"])
+            self.assertEqual(payload_unavail["semantic_config"]["reason"], "missing")
+            for jd_entry in payload_unavail["jd_matches"]:
+                for prof_match in jd_entry["profiles"].values():
+                    self.assertEqual(prof_match["semantic_status"], "SKIPPED")
+                    self.assertIsNone(prof_match["semantic_prob"])
+
+            out_oom = Path(tmpdir) / "oom"
+            with (
+                patch("ats_sim.cli.is_reranker_available", return_value=(True, None)),
+                patch("ats_sim.cli.QwenReranker", side_effect=RuntimeError("OOM")),
+                patch("ats_sim.matching.criteria_semantic.is_reranker_available") as mock_crit_avail,
+                patch("ats_sim.matching.criteria_semantic.QwenReranker") as mock_crit_qwen,
+            ):
+                exit_code = cli.main(
+                    [
+                        "--lang",
+                        "en",
+                        "--blog-root",
+                        str(DEFAULT_BLOG_ROOT),
+                        "--out-dir",
+                        str(out_oom),
+                        "--no-java",
+                    ]
+                )
+            self.assertEqual(exit_code, 0)
+            mock_crit_avail.assert_not_called()
+            mock_crit_qwen.assert_not_called()
+            payload_oom = json.loads((out_oom / "ats_report_en.json").read_text(encoding="utf-8"))
+            self.assertFalse(payload_oom["semantic_config"]["enabled"])
+            self.assertIn("OOM", payload_oom["semantic_config"]["reason"])
+            for jd_entry in payload_oom["jd_matches"]:
+                for prof_match in jd_entry["profiles"].values():
+                    self.assertEqual(prof_match["semantic_status"], "SKIPPED")
+                    self.assertIsNone(prof_match["semantic_prob"])
+
+    @unittest.skipUnless(shutil.which("pdftotext") is not None, "pdftotext not available")
+    def test_findings_strictly_reflect_observed_run_state(self):
+        import json
+
+        from ats_sim import cli
+        from ats_sim.analyzers.integrity import IntegrityReport
+        from ats_sim.analyzers.profiles import ParsedProfileResult
+        from ats_sim.extractors.base import ExtractionResult, skipped_result
+        from ats_sim.ground_truth import load_ground_truth
+        from ats_sim.reporter import build_simulation_report
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_path = Path(tmpdir)
+            jd_file = tmp_path / "custom_data_platform.json"
+            jd_file.write_text(
+                json.dumps(
+                    {
+                        "title": "Data Platform Engineer",
+                        "raw_jd_text": "Seeking engineer experienced with Scala, Apache Spark, Kafka, and Python.",
+                        "must_have_skills": ["Scala", "Apache Spark", "Kafka"],
+                        "nice_to_have_skills": ["Python"],
+                        "boolean_queries": ["Scala AND Kafka"],
+                        "knockout_rules": {"requires_degree": True},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            out_dir = tmp_path / "reports"
+
+            with patch("ats_sim.cli.get_builtin_jds", return_value=[]):
+                exit_code = cli.main(
+                    [
+                        "--lang",
+                        "en",
+                        "--blog-root",
+                        str(DEFAULT_BLOG_ROOT),
+                        "--jd",
+                        str(jd_file),
+                        "--out-dir",
+                        str(out_dir),
+                        "--no-semantic",
+                        "--no-java",
+                    ]
+                )
+            self.assertEqual(exit_code, 0)
+
+            payload = json.loads((out_dir / "ats_report_en.json").read_text(encoding="utf-8"))
+            by_id = {f["id"]: f for f in payload["findings"]}
+
+            # Finding #3: --no-java must exclude pdfbox_sorted and include only OK engines
+            self.assertIn("hidden_or_unannotated_links", by_id)
+            f3 = by_id["hidden_or_unannotated_links"]
+            self.assertNotIn("pdfbox_sorted", f3["affected_engines"])
+            self.assertTrue(f3["affected_engines"])
+            for eng in f3["affected_engines"]:
+                self.assertEqual(payload["extractors"][eng]["status"], "OK")
+            self.assertIn("WeasyPrint 70.0", f3["root_cause"])
+
+            # Finding #6: custom JD without Kubernetes / 4 months must not inject hardcoded claims
+            self.assertIn("downstream_boolean_knockout_and_skill_gaps", by_id)
+            f6 = by_id["downstream_boolean_knockout_and_skill_gaps"]
+            f6_text = " ".join(
+                [f6["title"], f6["observed_evidence"], f6["root_cause"], f6["recommended_fix"]]
+            )
+            self.assertIn("Scala", f6_text)
+            self.assertIn("Apache Spark", f6_text)
+            for forbidden in (
+                "Kubernetes",
+                "AWS",
+                "PostgreSQL",
+                "pytest",
+                "4 aylık staj",
+                "4 months",
+                "Hugging Face",
+                "ONNX Runtime",
+                "Exact Boolean",
+            ):
+                self.assertNotIn(forbidden, f6_text)
+            self.assertNotIn("Deneyim Süresi", f6["title"])
+
+        # Direct reporter check for absent Producer fallback, custom Producer, and boolean-only Finding #6
+        gt_en = load_ground_truth("en", DEFAULT_BLOG_ROOT)
+        extractions = {
+            "pdfbox_sorted": skipped_result("pdfbox_sorted", "Java skipped"),
+            "pymupdf_blocks": ExtractionResult(
+                engine="pymupdf_blocks",
+                status="OK",
+                raw_text="Nazmi Yücel Çan\nRust",
+                lines=["Nazmi Yücel Çan", "Rust"],
+                metadata={},
+            ),
+            "pdf_structure": ExtractionResult(
+                engine="pdf_structure",
+                status="OK",
+                raw_text="Nazmi Yücel Çan",
+                lines=["Nazmi Yücel Çan"],
+                metadata={
+                    "page_count": 1,
+                    "pdfinfo": {"Tagged": "yes"},
+                    "pdffonts": [],
+                    "font_count": 1,
+                    "encodings": ["Identity-H"],
+                    "has_identity_h": True,
+                    "all_fonts_embedded": True,
+                    "all_fonts_subset": True,
+                    "all_fonts_unicode": True,
+                    "image_count": 0,
+                    "text_char_count": 20,
+                    "non_whitespace_char_count": 18,
+                    "image_to_text_ratio": 0.0,
+                    "is_scanned_like": False,
+                    "annot_link_count": 0,
+                },
+                tags={"tagged": True, "has_struct_tree_root": True, "marked": True, "lang": "en", "node_count": 5, "tag_counts": {}},
+            ),
+        }
+        integrity_reports = {
+            "pdfbox_sorted": IntegrityReport(engine="pdfbox_sorted", status="SKIPPED", error="Java skipped"),
+            "pymupdf_blocks": IntegrityReport(
+                engine="pymupdf_blocks",
+                status="OK",
+                token_recall=0.8,
+                hidden_link_urls=["https://github.com/N4YuC4"],
+                missing_annotation_urls=["https://github.com/N4YuC4"],
+            ),
+            "pdf_structure": IntegrityReport(engine="pdf_structure", status="OK", token_recall=0.5),
+        }
+        profile_results = {
+            "greenhouse_ashby_class": ParsedProfileResult(
+                profile_id="greenhouse_ashby_class",
+                label="Greenhouse / Ashby Class",
+                lang="en",
+                engine_used="pymupdf_blocks",
+                recovered_text="Nazmi Yücel Çan\nRust",
+                field_statuses={"links": {"status": "Corrupted"}},
+            )
+        }
+        boolean_only_jds = [
+            {
+                "jd_id": "custom_bool_only",
+                "title": "Systems Role",
+                "lang": "en",
+                "is_custom": True,
+                "is_structured": True,
+                "pool_size": 2,
+                "profiles": {
+                    "greenhouse_ashby_class": {
+                        "engine_used": "pymupdf_blocks",
+                        "recovered_text_chars": 20,
+                        "bm25": {"exact": {"rank": 1, "total_pool": 2, "candidate_score": 1.0}, "stemmed": {"rank": 1, "total_pool": 2, "candidate_score": 1.0}},
+                        "boolean_results": {
+                            "total_queries": 1,
+                            "exact_passed_count": 0,
+                            "stemmed_taxonomy_passed_count": 1,
+                            "per_query": [
+                                {
+                                    "query": "Systems AND Rust",
+                                    "exact_passed": False,
+                                    "exact_missing": ["Systems"],
+                                    "stemmed_taxonomy_passed": True,
+                                    "stemmed_taxonomy_missing": [],
+                                }
+                            ],
+                        },
+                        "knockout_results": {"overall_status": "PASS", "checks": {}, "failed_reasons": [], "unknown_reasons": []},
+                        "criteria_matrix": [{"requirement": "Rust", "tier": "must_have", "status": "Exact", "evidence_span": "Rust", "rerank_prob": None}],
+                    }
+                },
+            }
+        ]
+
+        rep_no_prod = build_simulation_report(
+            lang="en",
+            pdf_path=DEFAULT_BLOG_ROOT / "docs/Nazmi-Yucel-Can_CV_EN.pdf",
+            blog_root=DEFAULT_BLOG_ROOT,
+            ground_truth=gt_en,
+            extractions=extractions,
+            integrity_reports=integrity_reports,
+            profile_results=profile_results,
+            jd_results=boolean_only_jds,
+        )
+        by_id_no_prod = {f["id"]: f for f in rep_no_prod["findings"]}
+        self.assertNotIn("WeasyPrint", by_id_no_prod["hidden_or_unannotated_links"]["root_cause"])
+        self.assertIn("PDF üreticisi", by_id_no_prod["hidden_or_unannotated_links"]["root_cause"])
+        self.assertNotIn("WeasyPrint", by_id_no_prod["pdf_structure_and_font_encoding"]["root_cause"])
+        self.assertIn("PDF üreticisi", by_id_no_prod["pdf_structure_and_font_encoding"]["root_cause"])
+        f6_bool = by_id_no_prod["downstream_boolean_knockout_and_skill_gaps"]
+        f6_bool_text = " ".join([f6_bool["title"], f6_bool["observed_evidence"], f6_bool["root_cause"], f6_bool["recommended_fix"]])
+        self.assertIn("Systems", f6_bool_text)
+        self.assertNotIn("Kubernetes", f6_bool_text)
+        self.assertNotIn("4 aylık staj", f6_bool_text)
+        self.assertNotIn("Deneyim Süresi", f6_bool["title"])
+        self.assertNotIn("Zorunlu Kriter", f6_bool["title"])
+
+        extractions["pdf_structure"].metadata["pdfinfo"]["Producer"] = "CustomPDF 2.1"
+        rep_custom_prod = build_simulation_report(
+            lang="en",
+            pdf_path=DEFAULT_BLOG_ROOT / "docs/Nazmi-Yucel-Can_CV_EN.pdf",
+            blog_root=DEFAULT_BLOG_ROOT,
+            ground_truth=gt_en,
+            extractions=extractions,
+            integrity_reports=integrity_reports,
+            profile_results=profile_results,
+            jd_results=boolean_only_jds,
+        )
+        by_id_custom_prod = {f["id"]: f for f in rep_custom_prod["findings"]}
+        self.assertIn("CustomPDF 2.1", by_id_custom_prod["hidden_or_unannotated_links"]["root_cause"])
+        self.assertNotIn("WeasyPrint", by_id_custom_prod["hidden_or_unannotated_links"]["root_cause"])
+        self.assertIn("CustomPDF 2.1", by_id_custom_prod["pdf_structure_and_font_encoding"]["root_cause"])
+        self.assertNotIn("WeasyPrint", by_id_custom_prod["pdf_structure_and_font_encoding"]["root_cause"])
+
 
 if __name__ == "__main__":
     unittest.main()

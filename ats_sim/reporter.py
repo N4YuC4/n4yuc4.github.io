@@ -413,6 +413,188 @@ def _serialize_jd_results(jd_results: list[dict[str, Any]]) -> list[dict[str, An
     return serialized
 
 
+def _resolve_pdf_producer(pdf_structure: dict[str, Any]) -> str:
+    """Return the observed PDF producer string or a neutral fallback label."""
+    producer = str((pdf_structure.get("pdfinfo") or {}).get("Producer") or "").strip()
+    return producer or "PDF üreticisi"
+
+
+def _build_downstream_finding(
+    profiles: dict[str, dict[str, Any]],
+    all_jds: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Build Finding #6 conditionally from observed Boolean, knockout, and criteria gaps."""
+    boolean_gap_jds: list[str] = []
+    boolean_gap_terms: list[str] = []
+    knockout_fails: list[str] = []
+    knockout_fail_reasons: list[str] = []
+    knockout_unknown_reasons: list[str] = []
+    ko_failed_checks: set[str] = set()
+    missing_must_counts: dict[str, int] = {}
+    downstream_profiles_set: set[str] = set()
+
+    for jd in all_jds:
+        if not jd.get("is_structured"):
+            continue
+        for pid, pm in (jd.get("profiles") or {}).items():
+            br = pm.get("boolean_results")
+            if isinstance(br, dict):
+                ex_ok = br.get("exact_passed_count", 0)
+                st_ok = br.get("stemmed_taxonomy_passed_count", 0)
+                if st_ok > ex_ok:
+                    downstream_profiles_set.add(pid)
+                    boolean_gap_jds.append(
+                        f"{jd['jd_id']}({pid}: exact {ex_ok}/{br.get('total_queries')} vs tax {st_ok}/{br.get('total_queries')})"
+                    )
+                    for pq in br.get("per_query") or []:
+                        if (
+                            isinstance(pq, dict)
+                            and pq.get("stemmed_taxonomy_passed")
+                            and not pq.get("exact_passed")
+                        ):
+                            for term in pq.get("exact_missing") or []:
+                                t_str = str(term).strip()
+                                if t_str and t_str not in boolean_gap_terms:
+                                    boolean_gap_terms.append(t_str)
+
+            kr = pm.get("knockout_results")
+            if isinstance(kr, dict) and kr.get("overall_status") in {"FAIL", "UNKNOWN"}:
+                downstream_profiles_set.add(pid)
+                failed_reasons = [str(r) for r in (kr.get("failed_reasons") or []) if r]
+                unknown_reasons = [str(r) for r in (kr.get("unknown_reasons") or []) if r]
+                reasons = failed_reasons + unknown_reasons
+                if reasons:
+                    knockout_fails.append(f"{jd['jd_id']}({pid}: {kr['overall_status']} - {reasons[0]})")
+                else:
+                    knockout_fails.append(f"{jd['jd_id']}({pid}: {kr['overall_status']})")
+                for r in failed_reasons:
+                    if r not in knockout_fail_reasons:
+                        knockout_fail_reasons.append(r)
+                for r in unknown_reasons:
+                    if r not in knockout_unknown_reasons:
+                        knockout_unknown_reasons.append(r)
+                checks = kr.get("checks") or {}
+                if isinstance(checks, dict):
+                    for cname, cval in checks.items():
+                        if isinstance(cval, dict) and cval.get("status") in {"FAIL", "UNKNOWN"}:
+                            ko_failed_checks.add(str(cname))
+
+            cm = pm.get("criteria_matrix")
+            if isinstance(cm, list):
+                for row in cm:
+                    if row.get("tier") == "must_have" and row.get("status") == "Missing":
+                        req = str(row.get("requirement") or "").strip()
+                        if req:
+                            downstream_profiles_set.add(pid)
+                            missing_must_counts[req] = missing_must_counts.get(req, 0) + 1
+
+    if not (boolean_gap_jds or knockout_fails or missing_must_counts):
+        return None
+
+    top_missing = sorted(missing_must_counts.items(), key=lambda x: (-x[1], x[0]))[:8]
+
+    title_parts: list[str] = []
+    if boolean_gap_jds:
+        title_parts.append("Exact Boolean Eşleşmesi Taksonomiye Göre Düşük")
+    if knockout_fails:
+        if "min_experience_months" in ko_failed_checks:
+            title_parts.append("Deneyim Süresi / Eleme (Knockout) Engelleri")
+        else:
+            title_parts.append("Eleme (Knockout) Doğrulama Engelleri")
+    if top_missing:
+        title_parts.append("İlan Zorunlu Kriter Boşlukları")
+
+    downstream_evidence: list[str] = []
+    if boolean_gap_jds:
+        gap_terms_note = (
+            f" [eksik exact terimler: {', '.join(boolean_gap_terms[:6])}]"
+            if boolean_gap_terms
+            else ""
+        )
+        downstream_evidence.append(
+            f"Exact vs Taksonomi Boolean farkı{gap_terms_note}: {'; '.join(boolean_gap_jds[:4])}"
+        )
+    if knockout_fails:
+        downstream_evidence.append(f"Knockout engelleri: {'; '.join(knockout_fails[:4])}")
+    if top_missing:
+        downstream_evidence.append(
+            "En sık eksik zorunlu kriterler: " + ", ".join(f"{k} ({v})" for k, v in top_missing)
+        )
+
+    root_parts: list[str] = []
+    if boolean_gap_jds:
+        if boolean_gap_terms:
+            terms_str = ", ".join(repr(t) for t in boolean_gap_terms[:6])
+            root_parts.append(
+                f"Stemming ve taksonomi genişletmesi kullanmayan katı Boolean aramalarında {terms_str} "
+                f"terimleri birebir (exact) token eşleşmesini kaçırıyor; buna karşın stemmed+taksonomi katmanında yakalanıyor."
+            )
+        else:
+            root_parts.append(
+                "Stemming ve taksonomi genişletmesi kullanmayan katı Boolean aramaları bazı teknik terimleri "
+                "birebir (exact) biçimde eşleyemiyor."
+            )
+    if knockout_fails:
+        reason_samples = (knockout_fail_reasons[:2] + knockout_unknown_reasons[:2])[:3]
+        if reason_samples:
+            reasons_str = "; ".join(repr(r) for r in reason_samples)
+            root_parts.append(
+                f"Eleme (knockout) kuralları şu gözlenen nedenlerle FAIL/UNKNOWN verdi: {reasons_str}."
+            )
+        else:
+            root_parts.append(
+                "Eleme (knockout) kuralları değerlendirilen profillerde FAIL veya UNKNOWN sonucu üretti."
+            )
+    if top_missing:
+        missing_terms = ", ".join(k for k, _ in top_missing[:6])
+        root_parts.append(
+            f"Değerlendirilen ilanların zorunlu (must-have) kriterlerinden {missing_terms} "
+            f"PDF'ten kurtarılan CV metninde kanıtlanamadı."
+        )
+
+    fix_parts: list[str] = []
+    if boolean_gap_jds:
+        if boolean_gap_terms:
+            terms_str = ", ".join(boolean_gap_terms[:5])
+            fix_parts.append(
+                f"Exact Boolean aramalarında kaçan terimleri ({terms_str}) birleşik/parantezli yazım yerine "
+                f"bağımsız anahtar kelimeler olarak da CV metnine ekleyin."
+            )
+        else:
+            fix_parts.append(
+                "Gruplanmış/parantezli anahtar kelimeleri virgülle ayrılmış bağımsız tokenlar olarak da yazın."
+            )
+    if knockout_fails:
+        if "min_experience_months" in ko_failed_checks:
+            fix_parts.append(
+                "Deneyim süresi eleme eşiğini karşılayabilmek için tarihli iş/staj kayıtlarını açık biçimde "
+                "belirtin ve deneyim süresi şartına uygun rolleri hedefleyin."
+            )
+        other_ko = sorted(c for c in ko_failed_checks if c != "min_experience_months")
+        if other_ko:
+            fix_parts.append(
+                f"Doğrulanamayan eleme alanlarının ({', '.join(other_ko)}) CV bölüm ve alanlarından eksiksiz "
+                f"ayrıştırıldığından emin olun."
+            )
+    if top_missing:
+        missing_terms = ", ".join(k for k, _ in top_missing[:5])
+        fix_parts.append(
+            f"Gerçek deneyiminiz bulunan eksik zorunlu kriterleri ({missing_terms}) yalnızca etiket listesinde "
+            f"bırakmayıp özet ve proje maddelerinde somut kanıtla geçirin."
+        )
+
+    return {
+        "id": "downstream_boolean_knockout_and_skill_gaps",
+        "priority": "P1",
+        "title": "; ".join(title_parts),
+        "affected_engines": [],
+        "affected_profiles": [pid for pid in profiles if pid in downstream_profiles_set],
+        "observed_evidence": "; ".join(downstream_evidence),
+        "root_cause": " ".join(root_parts),
+        "recommended_fix": " ".join(fix_parts),
+    }
+
+
 def _derive_findings(
     lang: str,
     ground_truth: GroundTruthCV,
@@ -518,7 +700,9 @@ def _derive_findings(
         )
 
     # 3. Missing / hidden PDF /Annot URIs and bracketed link pills
-    expected_links = pdf_structure.get("expected_link_count") or len(ground_truth.expected_link_records)
+    expected_links = pdf_structure.get("expected_link_count")
+    if expected_links is None:
+        expected_links = len(ground_truth.expected_link_records)
     annot_count = pdf_structure.get("annot_link_count")
     hidden_urls_union: list[str] = []
     missing_annot_union: list[str] = []
@@ -534,30 +718,80 @@ def _derive_findings(
         for pid, pinfo in profiles.items()
         if pinfo.get("fields", {}).get("links", {}).get("unlinked_labels")
     }
-    if (
-        (annot_count is not None and annot_count < expected_links)
-        or hidden_urls_union
-        or unlinked_pills_profiles
-    ):
+    has_missing_annot = (
+        annot_count is not None and annot_count < expected_links
+    ) or bool(missing_annot_union)
+    has_hidden_pills = bool(hidden_urls_union) or bool(unlinked_pills_profiles)
+    if has_missing_annot or has_hidden_pills:
+        producer_name = _resolve_pdf_producer(pdf_structure)
+        affected_link_engines: list[str] = []
+        if pdf_structure.get("status") == "OK" and has_missing_annot:
+            affected_link_engines.append("pdf_structure")
+        for eng, info in ok_extractors.items():
+            if eng == "pdf_structure":
+                continue
+            if info.get("hidden_link_urls") or info.get("missing_annotation_urls"):
+                affected_link_engines.append(eng)
+        if not affected_link_engines and unlinked_pills_profiles:
+            for pid in unlinked_pills_profiles:
+                eng_used = (profiles.get(pid) or {}).get("engine_used")
+                if eng_used and eng_used in ok_extractors and eng_used not in affected_link_engines:
+                    affected_link_engines.append(eng_used)
+
+        affected_link_profiles = [
+            pid
+            for pid, pinfo in profiles.items()
+            if pid in unlinked_pills_profiles
+            or (pinfo.get("field_statuses") or {}).get("links", {}).get("status")
+            in {"Corrupted", "Dropped", "Misclassified"}
+        ]
+        if not affected_link_profiles and has_missing_annot:
+            affected_link_profiles = list(profiles.keys())
+
         pill_sample = next(iter(unlinked_pills_profiles.values()), [])[:4]
         pill_note = f" Etiketsiz pill örnekleri: {pill_sample}." if pill_sample else ""
+
+        if has_missing_annot and has_hidden_pills:
+            f3_title = "Link Etiketleri Hedef URL'leri Gizliyor ve Flex Bağlantılarda PDF /Annot URI Üretilmiyor"
+        elif has_missing_annot:
+            f3_title = "PDF Bağlantılarında Beklenen /Annot URI Nesneleri Eksik"
+        else:
+            f3_title = "Link Etiketleri Düz Metinde Hedef URL'leri Gizliyor"
+
+        evidence_parts_f3: list[str] = []
+        if has_missing_annot:
+            evidence_parts_f3.append(
+                f"Beklenen {expected_links} bağlantıya karşılık PDF içinde yalnızca "
+                f"{annot_count if annot_count is not None else '?'} adet /Annot URI bulundu "
+                f"({len(missing_annot_union)} bağlantıda /Annot eksik)"
+            )
+        if has_hidden_pills:
+            evidence_parts_f3.append(
+                f"düz metinde {len(hidden_urls_union)} URL pill etiketleri arkasında gizli.{pill_note}"
+            )
+        f3_evidence = "; ".join(evidence_parts_f3)
+
+        root_parts_f3: list[str] = []
+        if has_missing_annot:
+            root_parts_f3.append(
+                f"templates/cv_pdf.html içindeki .header-contact / .project-links flex kapsayıcılarında bulunan "
+                f"<a> etiketleri {producer_name} çıktısında PDF /Annot nesnesi oluşturmuyor"
+            )
+        if has_hidden_pills:
+            root_parts_f3.append(
+                "[GitHub] / [Link] gibi pill etiketleri /Annot okumayan klasik ATS'lerde hedef adresi gizliyor"
+            )
+        f3_root_cause = "; ".join(root_parts_f3) + "."
+
         findings.append(
             {
                 "id": "hidden_or_unannotated_links",
                 "priority": "P1",
-                "title": "Link Etiketleri Hedef URL'leri Gizliyor ve Flex Bağlantılarda PDF /Annot URI Üretilmiyor",
-                "affected_engines": ["pdf_structure", "pymupdf_blocks", "pdfbox_sorted", "pdftotext_default"],
-                "affected_profiles": list(profiles.keys()),
-                "observed_evidence": (
-                    f"Beklenen {expected_links} bağlantıya karşılık PDF içinde yalnızca {annot_count if annot_count is not None else '?'} "
-                    f"adet /Annot URI bulundu ({len(missing_annot_union)} bağlantıda /Annot eksik); "
-                    f"düz metinde {len(hidden_urls_union)} URL pill etiketleri arkasında gizli.{pill_note}"
-                ),
-                "root_cause": (
-                    "templates/cv_pdf.html içindeki .header-contact / .project-links flex kapsayıcılarında bulunan "
-                    "<a> etiketleri WeasyPrint 70.0 çıktısında PDF /Annot nesnesi oluşturmuyor; ayrıca [GitHub] / [Link] "
-                    "gibi pill etiketleri /Annot okumayan klasik ATS'lerde hedef adresi gizliyor."
-                ),
+                "title": f3_title,
+                "affected_engines": affected_link_engines,
+                "affected_profiles": affected_link_profiles,
+                "observed_evidence": f3_evidence,
+                "root_cause": f3_root_cause,
                 "recommended_fix": (
                     "Flex kapsayıcı içindeki <a> öğelerini block/inline-block düzenli akışa alın ve kritik GitHub/proje "
                     "URL'lerini açık veya kısa domain/path formatında metne yazın."
@@ -641,64 +875,9 @@ def _derive_findings(
         )
 
     # 6. Downstream Boolean exact-match friction, knockout gaps & market skill gaps
-    boolean_gap_jds: list[str] = []
-    knockout_fails: list[str] = []
-    missing_must_counts: dict[str, int] = {}
-    for jd in all_jds:
-        if not jd.get("is_structured"):
-            continue
-        for pid, pm in (jd.get("profiles") or {}).items():
-            br = pm.get("boolean_results")
-            if isinstance(br, dict):
-                ex_ok = br.get("exact_passed_count", 0)
-                st_ok = br.get("stemmed_taxonomy_passed_count", 0)
-                if st_ok > ex_ok:
-                    boolean_gap_jds.append(f"{jd['jd_id']}({pid}: exact {ex_ok}/{br.get('total_queries')} vs tax {st_ok}/{br.get('total_queries')})")
-            kr = pm.get("knockout_results")
-            if isinstance(kr, dict) and kr.get("overall_status") in {"FAIL", "UNKNOWN"}:
-                reasons = (kr.get("failed_reasons") or []) + (kr.get("unknown_reasons") or [])
-                if reasons:
-                    knockout_fails.append(f"{jd['jd_id']}({pid}: {kr['overall_status']} - {reasons[0]})")
-            cm = pm.get("criteria_matrix")
-            if isinstance(cm, list):
-                for row in cm:
-                    if row.get("tier") == "must_have" and row.get("status") == "Missing":
-                        req = str(row.get("requirement") or "")
-                        missing_must_counts[req] = missing_must_counts.get(req, 0) + 1
-
-    if boolean_gap_jds or knockout_fails or missing_must_counts:
-        top_missing = sorted(missing_must_counts.items(), key=lambda x: (-x[1], x[0]))[:8]
-        downstream_evidence: list[str] = []
-        if boolean_gap_jds:
-            downstream_evidence.append(
-                f"Exact vs Taksonomi Boolean farkı: {'; '.join(boolean_gap_jds[:4])}"
-            )
-        if knockout_fails:
-            downstream_evidence.append(f"Knockout engelleri: {'; '.join(knockout_fails[:4])}")
-        if top_missing:
-            downstream_evidence.append(
-                "En sık eksik zorunlu kriterler: " + ", ".join(f"{k} ({v})" for k, v in top_missing)
-            )
-        findings.append(
-            {
-                "id": "downstream_boolean_knockout_and_skill_gaps",
-                "priority": "P1",
-                "title": "Parantezli Terimler Exact Boolean Aramalarını Düşürüyor; Deneyim Süresi ve Altyapı Boşlukları Mevcut",
-                "affected_engines": [],
-                "affected_profiles": list(profiles.keys()),
-                "observed_evidence": "; ".join(downstream_evidence),
-                "root_cause": (
-                    "data/cvData.json yetenek satırlarında 'Hugging Face (LoRA/PEFT)' ve 'NLP (Transformers, RAG & Embeddings)' "
-                    "gibi parantezli gruplamalar ile 'ONNX Runtime' satır kaydırmaları, stemming/taksonomi kullanmayan "
-                    "katı Boolean aramalarında exact phrase eşleşmesini zorlaştırıyor. Ayrıca 4 aylık staj süresi 12+ ay "
-                    "şartlı ilanlarda knockout'a takılıyor ve Kubernetes/AWS/PostgreSQL/pytest gibi üretim terimleri CV'de yok."
-                ),
-                "recommended_fix": (
-                    "Parantezli anahtar kelimeleri virgülle ayrılmış bağımsız tokenlar olarak yazın; gerçek deneyiminiz "
-                    "bulunan araçları (ör. FastAPI, Docker, C++ sadece techStack içinde kalmasın) özet ve proje maddelerinde de geçirin."
-                ),
-            }
-        )
+    downstream_finding = _build_downstream_finding(profiles=profiles, all_jds=all_jds)
+    if downstream_finding is not None:
+        findings.append(downstream_finding)
 
     # 7. PDF structural / font CMap / decomposed Turkish 'i\u0307' diagnostics
     decomposed_engines = [
@@ -712,6 +891,26 @@ def _derive_findings(
         img_cnt = pdf_structure.get("image_count")
         tagged = pdf_structure.get("tagged")
         if has_id_h or custom_meta is False or not tagged or decomposed_engines or (img_cnt or 0) > 0:
+            producer_name = _resolve_pdf_producer(pdf_structure)
+            root_clauses: list[str] = []
+            if tagged:
+                root_clauses.append(f"{producer_name} /StructTreeRoot ağacını oluşturuyor")
+            else:
+                root_clauses.append(f"{producer_name} /StructTreeRoot (Tagged PDF) ağacı oluşturmamış")
+            if has_id_h:
+                root_clauses.append("alt kümeli Identity-H fontlar kullanıyor")
+            if custom_meta is False:
+                root_clauses.append("özel XMP/Custom Metadata alanları üretmiyor")
+            if decomposed_engines:
+                root_clauses.append(
+                    f"ayrışık Unicode 'i\\u0307' karakterleri gözlendi ({', '.join(decomposed_engines)})"
+                )
+            if (img_cnt or 0) > 0:
+                root_clauses.append(f"PDF içinde {img_cnt} adet gömülü görsel bulunuyor")
+            if len(root_clauses) == 1:
+                root_cause_f7 = root_clauses[0] + "."
+            else:
+                root_cause_f7 = ", ".join(root_clauses[:-1]) + " ve " + root_clauses[-1] + "."
             findings.append(
                 {
                     "id": "pdf_structure_and_font_encoding",
@@ -727,15 +926,13 @@ def _derive_findings(
                         f"image_count={img_cnt}, Custom Metadata={custom_meta}, "
                         f"ayrışık 'i\\u0307' görülen profil={decomposed_engines or 'yok'}"
                     ),
-                    "root_cause": (
-                        "WeasyPrint 70.0 /StructTreeRoot ağacını oluşturuyor ancak alt kümeli Identity-H fontlar "
-                        "kullanıyor ve özel XMP/Custom Metadata alanları üretmiyor (data/cvData.json içindeki profileImage "
-                        "durumuna göre görsel sayısı değişir)."
-                    ),
+                    "root_cause": root_cause_f7,
                     "recommended_fix": (
                         "Mevcut PDF tamamen metin tabanlı (is_scanned_like=False) ve ToUnicode CMap geçerli; "
                         "ancak profil fotoğrafı eklenecekse image_count artacağından yalnızca metin akışını bozmayan "
                         "yerleşim korunmalıdır."
+                        if not pdf_structure.get("is_scanned_like") and pdf_structure.get("all_fonts_unicode")
+                        else "Metin çıkarımı ve ToUnicode CMap eşlemesini koruyacak biçimde PDF font ve etiket yapısını doğrulayın."
                     ),
                 }
             )

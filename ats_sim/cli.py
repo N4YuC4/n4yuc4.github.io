@@ -209,6 +209,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         avail_ok, avail_reason = is_reranker_available(DEFAULT_RERANKER_MODEL)
         if not avail_ok:
+            use_semantic = False
             semantic_config = {
                 "enabled": False,
                 "model": None,
@@ -229,12 +230,15 @@ def main(argv: list[str] | None = None) -> int:
                 }
             except (ImportError, OSError, RuntimeError, ValueError) as exc:
                 reranker = None
+                use_semantic = False
                 semantic_config = {
                     "enabled": False,
                     "model": None,
                     "device": None,
                     "reason": f"Semantic reranker initialization failed: {exc}",
                 }
+
+    use_semantic = bool(semantic_config["enabled"])
 
     try:
         for lang in target_langs:
