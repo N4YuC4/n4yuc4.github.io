@@ -2113,5 +2113,319 @@ class TestLexicalBooleanAndIsolation(unittest.TestCase):
         self.assertTrue(wb_bool_true)
 
 
+def _qwen3_reranker_weights_available() -> bool:
+    import importlib.util
+
+    if importlib.util.find_spec("torch") is None or importlib.util.find_spec("transformers") is None:
+        return False
+    if importlib.util.find_spec("huggingface_hub") is None:
+        return False
+    try:
+        from huggingface_hub import try_to_load_from_cache
+
+        cached = try_to_load_from_cache(ats_sim.DEFAULT_RERANKER_MODEL, "model.safetensors")
+        return isinstance(cached, str) and Path(cached).is_file()
+    except Exception:
+        return False
+
+
+class TestCriteriaAndSemanticMatcher(unittest.TestCase):
+    """Verify TF-IDF similarity, verbatim criteria matrix, isolation, and Qwen3-Reranker inference."""
+
+    def test_no_semantic_flag_reports_skipped_honestly(self):
+        from ats_sim.analyzers.profiles import ParsedProfileResult
+        from ats_sim.matching.corpus import get_builtin_jds
+        from ats_sim.matching.criteria_semantic import run_criteria_and_semantic_match
+
+        jd_en = get_builtin_jds("en")[0]
+        parsed = ParsedProfileResult(
+            profile_id="greenhouse_ashby_class",
+            label="Greenhouse Class",
+            lang="en",
+            engine_used="pymupdf_blocks",
+            recovered_text=(
+                "EXPERIENCE\n"
+                "Machine Learning Intern at Deep Think Technology\n"
+                "Built PyTorch and FastAPI inference microservices containerized with Docker and Git.\n"
+                "Maintained PostgreSQL feature tables and REST API validation tests with pytest.\n"
+            ),
+            fields={},
+        )
+
+        res = run_criteria_and_semantic_match(parsed, jd_en, use_semantic=False)
+        self.assertEqual(res["semantic_status"], "SKIPPED")
+        self.assertIsNone(res["semantic_prob"])
+        self.assertIsNone(res["semantic_logit"])
+        self.assertIsNone(res["semantic_model"])
+        self.assertTrue(res["reason"])
+        self.assertIsInstance(res["tfidf_cosine"], float)
+        self.assertGreaterEqual(res["tfidf_cosine"], 0.0)
+        self.assertLessEqual(res["tfidf_cosine"], 1.0)
+        self.assertIsInstance(res["criteria_matrix"], list)
+        self.assertTrue(all(row["rerank_prob"] is None for row in res["criteria_matrix"]))
+
+        # Missing weights/deps when use_semantic=True must also degrade cleanly to SKIPPED
+        with patch(
+            "ats_sim.matching.criteria_semantic.is_reranker_available",
+            return_value=(False, "Weights unavailable in test"),
+        ):
+            res_missing = run_criteria_and_semantic_match(parsed, jd_en, use_semantic=True)
+        self.assertEqual(res_missing["semantic_status"], "SKIPPED")
+        self.assertIsNone(res_missing["semantic_prob"])
+        self.assertIn("unavailable", res_missing["reason"].lower())
+
+    def test_criteria_matrix_verbatim_span_and_isolation(self):
+        import inspect
+
+        from ats_sim.analyzers.profiles import ParsedProfileResult
+        from ats_sim.matching import criteria_semantic
+        from ats_sim.matching.corpus import JobPosting
+        from ats_sim.matching.criteria_semantic import run_criteria_and_semantic_match
+
+        # Anti-cheating static check: criteria_semantic must never import ground_truth
+        src = inspect.getsource(criteria_semantic)
+        self.assertNotIn("GroundTruthCV", src)
+        self.assertNotIn("ground_truth", src)
+
+        jd = JobPosting(
+            jd_id="crit_test",
+            title="ML Serving Engineer",
+            lang="en",
+            is_structured=True,
+            raw_jd_text=(
+                "Looking for an ML Serving Engineer experienced with PyTorch, ONNX Runtime, "
+                "SQL databases, and Kubernetes cluster orchestration."
+            ),
+            must_have_skills=["PyTorch", "ONNX Runtime", "Kubernetes", "SQL"],
+            nice_to_have_skills=["Docker"],
+        )
+
+        # recovered_text includes PyTorch, wrapped ONNX\nRuntime, and SQLite (partial for SQL),
+        # while strictly omitting Kubernetes and Docker even though fields claims Docker.
+        recovered = (
+            "SUMMARY\n"
+            "Applied ML engineer focused on inference optimization.\n"
+            "EXPERIENCE\n"
+            "Developed PyTorch vision pipelines and exported quantized models via ONNX\n"
+            "Runtime (ORT Mobile) backed by SQLite telemetry storage.\n"
+        )
+        parsed = ParsedProfileResult(
+            profile_id="workday_taleo_class",
+            label="Workday Class",
+            lang="en",
+            engine_used="pdftotext_layout",
+            recovered_text=recovered,
+            fields={"skill_tokens": ["Docker", "Kubernetes"]},
+        )
+
+        res = run_criteria_and_semantic_match(parsed, jd, use_semantic=False)
+        by_req = {row["requirement"]: row for row in res["criteria_matrix"]}
+
+        self.assertEqual(by_req["PyTorch"]["tier"], "must_have")
+        self.assertEqual(by_req["PyTorch"]["status"], "Meets")
+        self.assertIsNotNone(by_req["PyTorch"]["evidence_span"])
+        self.assertIn(by_req["PyTorch"]["evidence_span"], recovered)
+
+        self.assertEqual(by_req["ONNX Runtime"]["status"], "Meets")
+        self.assertIsNotNone(by_req["ONNX Runtime"]["evidence_span"])
+        self.assertIn(by_req["ONNX Runtime"]["evidence_span"], recovered)
+
+        self.assertEqual(by_req["SQL"]["status"], "Partial")
+        self.assertIsNotNone(by_req["SQL"]["evidence_span"])
+        self.assertIn(by_req["SQL"]["evidence_span"], recovered)
+
+        # Kubernetes and Docker are absent from recovered_text; must be Missing (never peek at fields/GT)
+        self.assertEqual(by_req["Kubernetes"]["status"], "Missing")
+        self.assertIsNone(by_req["Kubernetes"]["evidence_span"])
+        self.assertEqual(by_req["Docker"]["tier"], "nice_to_have")
+        self.assertEqual(by_req["Docker"]["status"], "Missing")
+        self.assertIsNone(by_req["Docker"]["evidence_span"])
+
+        # Every non-None evidence_span must be an exact verbatim substring of recovered_text
+        for row in res["criteria_matrix"]:
+            if row["evidence_span"] is not None:
+                self.assertIn(row["evidence_span"], recovered)
+
+        # Wrapper library "llama-cpp-python" must NOT falsely satisfy "C++"
+        jd_cpp = JobPosting(
+            jd_id="cpp_guard",
+            title="C++ Edge Engineer",
+            lang="en",
+            is_structured=True,
+            raw_jd_text="Require C++ and OpenCV.",
+            must_have_skills=["C++", "OpenCV"],
+        )
+        parsed_no_cpp = ParsedProfileResult(
+            profile_id="textkernel_lever_class",
+            label="Textkernel Class",
+            lang="en",
+            engine_used="tika_xml",
+            recovered_text="Built local LLM desktop tool in Python using llama-cpp-python and OpenCV.",
+            fields={},
+        )
+        res_cpp = run_criteria_and_semantic_match(parsed_no_cpp, jd_cpp, use_semantic=False)
+        by_cpp = {row["requirement"]: row for row in res_cpp["criteria_matrix"]}
+        self.assertEqual(by_cpp["C++"]["status"], "Missing")
+        self.assertIsNone(by_cpp["C++"]["evidence_span"])
+        self.assertEqual(by_cpp["OpenCV"]["status"], "Meets")
+
+        # Turkish uppercase İ/I handling in criteria_matrix (e.g. DOĞAL DİL İŞLEME)
+        jd_tr_crit = JobPosting(
+            jd_id="tr_crit",
+            title="NLP Geliştirici",
+            lang="tr",
+            is_structured=True,
+            raw_jd_text="Doğal Dil İşleme ve Bilgisayarlı Görü tecrübesi.",
+            must_have_skills=["Doğal Dil İşleme", "Kubernetes"],
+        )
+        parsed_tr_upper = ParsedProfileResult(
+            profile_id="tr_kariyer_hrpeak_class",
+            label="TR Class",
+            lang="tr",
+            engine_used="pdftotext_default",
+            recovered_text="TEKNİK PROFİL\nDOĞAL DİL İŞLEME VE DERİN ÖĞRENME PROJELERİ GELİŞTİRDİM.",
+            fields={},
+        )
+        res_tr_crit = run_criteria_and_semantic_match(parsed_tr_upper, jd_tr_crit, use_semantic=False)
+        by_tr = {row["requirement"]: row for row in res_tr_crit["criteria_matrix"]}
+        self.assertEqual(by_tr["Doğal Dil İşleme"]["status"], "Meets")
+        self.assertIn(by_tr["Doğal Dil İşleme"]["evidence_span"], parsed_tr_upper.recovered_text)
+        self.assertEqual(by_tr["Kubernetes"]["status"], "Missing")
+
+    def test_empty_short_punctuation_and_unstructured_jd_boundaries(self):
+        from ats_sim.analyzers.profiles import ParsedProfileResult
+        from ats_sim.matching.corpus import JobPosting, get_builtin_jds
+        from ats_sim.matching.criteria_semantic import run_criteria_and_semantic_match
+
+        jd_en = get_builtin_jds("en")[0]
+
+        for bad_text in ("", "   \n  ", "...", "PyTorch engineer"):
+            parsed_bad = ParsedProfileResult(
+                profile_id="workday_taleo_class",
+                label="Bad Parse",
+                lang="en",
+                engine_used="NONE",
+                recovered_text=bad_text,
+                fields={},
+            )
+            res = run_criteria_and_semantic_match(parsed_bad, jd_en, use_semantic=False)
+            self.assertEqual(res["match_band"], "Needs Manual Review")
+            self.assertIsInstance(res["tfidf_cosine"], float)
+            if bad_text in ("", "   \n  ", "..."):
+                self.assertEqual(res["tfidf_cosine"], 0.0)
+
+        # Unstructured .txt JD must report criteria_matrix == "N/A" while computing TF-IDF & band
+        txt_jd = JobPosting(
+            jd_id="custom_unstructured",
+            title="AI Engineer",
+            lang="tr",
+            is_structured=False,
+            raw_jd_text="İstanbul ekibimiz için PyTorch, Doğal Dil İşleme (NLP) ve RAG deneyimli mühendis aranıyor.",
+        )
+        parsed_tr = ParsedProfileResult(
+            profile_id="tr_kariyer_hrpeak_class",
+            label="TR Class",
+            lang="tr",
+            engine_used="pdftotext_default",
+            recovered_text=(
+                "TEKNİK PROFİL\n"
+                "İstanbul merkezli projelerde PyTorch, Doğal Dil İşleme (NLP), Transformers ve RAG mimarileriyle "
+                "yerel çıkarım ve belge işleme sistemleri geliştirdim."
+            ),
+            fields={},
+        )
+        res_txt = run_criteria_and_semantic_match(parsed_tr, txt_jd, use_semantic=False)
+        self.assertEqual(res_txt["criteria_matrix"], "N/A")
+        self.assertGreater(res_txt["tfidf_cosine"], 0.1)
+        self.assertIn(
+            res_txt["match_band"],
+            {"Strong Match", "Good Match", "Partial Match", "Limited Match"},
+        )
+
+    @unittest.skipUnless(
+        _qwen3_reranker_weights_available(),
+        "Requires torch, transformers, and locally cached Qwen/Qwen3-Reranker-0.6B weights",
+    )
+    def test_qwen3_reranker_real_gpu_inference(self):
+        from ats_sim.analyzers.profiles import ParsedProfileResult
+        from ats_sim.matching.corpus import JobPosting
+        from ats_sim.matching.criteria_semantic import (
+            QwenReranker,
+            run_criteria_and_semantic_match,
+        )
+
+        jd_text = (
+            "Machine Learning Engineer — NLP & RAG. Required: Python, PyTorch, Hugging Face Transformers, "
+            "Retrieval-Augmented Generation (RAG), and Docker."
+        )
+        ml_doc = (
+            "Machine Learning Engineer with production experience building Retrieval-Augmented Generation (RAG) "
+            "systems in Python, PyTorch, Hugging Face Transformers, and Docker."
+        )
+        chef_doc = (
+            "Executive Pastry Chef with 8 years of experience managing bakery kitchens, sourdough fermentation, "
+            "viennoiserie laminating, and seasonal dessert menus."
+        )
+
+        reranker = QwenReranker(local_files_only=True)
+        try:
+            formatted = reranker.format_prompt("ML query", "PyTorch doc", "Judge match")
+            self.assertIn("<|im_start|>system\n", formatted)
+            self.assertIn("<Instruct>: Judge match\n<Query>: ML query\n<Document>: PyTorch doc<|im_end|>", formatted)
+            self.assertTrue(formatted.endswith("<|im_start|>assistant\n<think>\n\n</think>\n\n"))
+
+            scores = reranker.score_pairs([(jd_text, ml_doc), (jd_text, chef_doc)])
+            self.assertEqual(len(scores), 2)
+            ml_prob = scores[0]["prob"]
+            chef_prob = scores[1]["prob"]
+            self.assertGreater(ml_prob, 0.0)
+            self.assertLess(ml_prob, 1.0)
+            self.assertGreater(chef_prob, 0.0)
+            self.assertLess(chef_prob, 1.0)
+            self.assertGreater(ml_prob, chef_prob)
+
+            # Verify end-to-end integration sharing the loaded QwenReranker instance
+            jd = JobPosting(
+                jd_id="gpu_smoke_jd",
+                title="NLP & RAG Engineer",
+                lang="en",
+                is_structured=True,
+                raw_jd_text=jd_text,
+                must_have_skills=["PyTorch", "RAG", "Kubernetes"],
+                nice_to_have_skills=["Docker"],
+            )
+            parsed = ParsedProfileResult(
+                profile_id="greenhouse_ashby_class",
+                label="Greenhouse Class",
+                lang="en",
+                engine_used="pymupdf_blocks",
+                recovered_text=ml_doc,
+                fields={},
+            )
+            res = run_criteria_and_semantic_match(
+                parsed, jd, use_semantic=True, reranker=reranker
+            )
+            self.assertEqual(res["semantic_status"], "OK")
+            self.assertEqual(res["semantic_model"], ats_sim.DEFAULT_RERANKER_MODEL)
+            self.assertIsNotNone(res["semantic_prob"])
+            self.assertGreater(res["semantic_prob"], 0.0)
+            self.assertLess(res["semantic_prob"], 1.0)
+            self.assertIsInstance(res["semantic_logit"], float)
+
+            by_req = {row["requirement"]: row for row in res["criteria_matrix"]}
+            self.assertEqual(by_req["PyTorch"]["status"], "Meets")
+            self.assertIsInstance(by_req["PyTorch"]["rerank_prob"], float)
+            self.assertGreater(by_req["PyTorch"]["rerank_prob"], 0.0)
+            self.assertLess(by_req["PyTorch"]["rerank_prob"], 1.0)
+            self.assertEqual(by_req["Kubernetes"]["status"], "Missing")
+            self.assertIsNone(by_req["Kubernetes"]["evidence_span"])
+            self.assertIsNone(by_req["Kubernetes"]["rerank_prob"])
+        finally:
+            reranker.release()
+
+        with self.assertRaises(RuntimeError):
+            reranker.score_pairs([(jd_text, ml_doc)])
+
+
 if __name__ == "__main__":
     unittest.main()
