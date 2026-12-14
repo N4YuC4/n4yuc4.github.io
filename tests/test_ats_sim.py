@@ -1293,5 +1293,317 @@ class TestATSProfiles(unittest.TestCase):
         self.assertEqual(parse_date_range_months("May 2025", "Present", date(2026, 12, 14)), 19)
 
 
+class TestMatchingCorpus(unittest.TestCase):
+    """Verify realistic EN/TR JD corpus, separate competing CV pools, and custom --jd loader."""
+
+    def test_builtin_jd_and_pool_counts_and_language_separation(self):
+        from ats_sim.matching.corpus import (
+            CompetingCV,
+            JobPosting,
+            get_builtin_jds,
+            get_competing_cvs,
+        )
+
+        en_jds = get_builtin_jds("en")
+        tr_jds = get_builtin_jds("tr")
+        self.assertEqual(len(en_jds), 6)
+        self.assertEqual(len(tr_jds), 4)
+
+        self.assertEqual(
+            [jd.title for jd in en_jds],
+            [
+                "Junior ML Engineer - Backend/Serving",
+                "NLP & LLM Engineer",
+                "Computer Vision / Edge AI Engineer",
+                "Applied AI Research Engineer - New Grad",
+                "MLOps & Cloud AI Engineer",
+                "Graduate Software & AI Engineer",
+            ],
+        )
+        self.assertEqual(
+            [jd.title for jd in tr_jds],
+            [
+                "Junior Yapay Zeka / ML Mühendisi",
+                "NLP & LLM Geliştirici",
+                "Bilgisayarlı Görü Mühendisi",
+                "Savunma / Endüstriyel Gömülü AI Mühendisi",
+            ],
+        )
+
+        for expected_lang, jds in (("en", en_jds), ("tr", tr_jds)):
+            ids = [jd.jd_id for jd in jds]
+            self.assertEqual(len(ids), len(set(ids)))
+            for jd in jds:
+                self.assertIsInstance(jd, JobPosting)
+                self.assertEqual(jd.lang, expected_lang)
+                self.assertTrue(jd.is_structured)
+                self.assertGreater(len(jd.raw_jd_text.strip()), 120)
+                self.assertTrue(jd.must_have_skills)
+                self.assertTrue(jd.boolean_queries)
+                self.assertIsInstance(jd.knockout_rules, dict)
+
+        en_cvs = get_competing_cvs("en")
+        tr_cvs = get_competing_cvs("tr")
+        self.assertEqual(len(en_cvs), 15)
+        self.assertEqual(len(tr_cvs), 15)
+
+        expected_tiers = {"strong", "mid", "weak", "keyword_stuffed", "broken_layout"}
+        self.assertEqual({cv.tier for cv in en_cvs}, expected_tiers)
+        self.assertEqual({cv.tier for cv in tr_cvs}, expected_tiers)
+
+        # Ensure zero pool overlap and strict language separation
+        self.assertFalse({cv.cv_id for cv in en_cvs} & {cv.cv_id for cv in tr_cvs})
+        self.assertFalse({cv.text for cv in en_cvs} & {cv.text for cv in tr_cvs})
+
+        tr_markers = (
+            "deneyim",
+            "eğitim",
+            "yetenek",
+            "üniversite",
+            "geliştir",
+            "mühendis",
+            "bilgisayar",
+            "yapay zeka",
+            "özgeçmiş",
+            "proje",
+            "lisans",
+            "staj",
+            "uzman",
+            "sistem",
+        )
+        for cv in tr_cvs:
+            self.assertIsInstance(cv, CompetingCV)
+            self.assertEqual(cv.lang, "tr")
+            self.assertGreater(len(cv.text.strip()), 80)
+            lowered = cv.text.lower()
+            self.assertTrue(
+                any(marker in lowered for marker in tr_markers),
+                f"TR competing CV {cv.cv_id} lacks Turkish resume terms",
+            )
+            self.assertTrue(
+                any(ch in cv.text for ch in "çğıİöşüÇĞÖŞÜ"),
+                f"TR competing CV {cv.cv_id} lacks Turkish characters",
+            )
+
+        for cv in en_cvs:
+            self.assertIsInstance(cv, CompetingCV)
+            self.assertEqual(cv.lang, "en")
+            self.assertGreater(len(cv.text.strip()), 80)
+            lowered = cv.text.lower()
+            self.assertTrue(
+                any(w in lowered for w in ("experience", "education", "skills", "summary", "projects")),
+                f"EN competing CV {cv.cv_id} lacks English resume structure",
+            )
+            self.assertFalse(
+                any(ch in cv.text for ch in "ğıİöşüĞŞ"),
+                f"EN competing CV {cv.cv_id} unexpectedly contains Turkish characters",
+            )
+
+        # Verify broken_layout CVs actually simulate column interleaving / layout artifacts
+        for pool in (en_cvs, tr_cvs):
+            broken = [cv for cv in pool if cv.tier == "broken_layout"]
+            self.assertGreaterEqual(len(broken), 2)
+            self.assertTrue(
+                any("    " in cv.text or " | " in cv.text or "/" in cv.text for cv in broken),
+                "broken_layout CVs must model column-interleaved or noisy text extraction",
+            )
+
+        # Verify caller mutation does not affect subsequent calls
+        en_jds[0].must_have_skills.append("FAKE_SKILL")
+        en_cvs.clear()
+        self.assertNotIn("FAKE_SKILL", get_builtin_jds("en")[0].must_have_skills)
+        self.assertEqual(len(get_competing_cvs("en")), 15)
+
+        with self.assertRaises(ValueError):
+            get_builtin_jds("fr")
+        with self.assertRaises(ValueError):
+            get_competing_cvs("de")
+
+    def test_jds_include_real_market_gaps(self):
+        from ats_sim.matching.corpus import get_builtin_jds
+
+        all_jds = get_builtin_jds("en") + get_builtin_jds("tr")
+        all_skills_text = "\n".join(
+            " ".join(jd.must_have_skills + jd.nice_to_have_skills + jd.boolean_queries)
+            + "\n"
+            + jd.raw_jd_text
+            for jd in all_jds
+        ).lower()
+
+        self.assertIn("kubernetes", all_skills_text)
+        self.assertTrue("aws" in all_skills_text or "gcp" in all_skills_text)
+        self.assertIn("aws", all_skills_text)
+        self.assertIn("gcp", all_skills_text)
+        self.assertIn("ci/cd", all_skills_text)
+        self.assertIn("mlflow", all_skills_text)
+        self.assertTrue("unit testing" in all_skills_text or "pytest" in all_skills_text)
+        self.assertIn("pytest", all_skills_text)
+        self.assertIn("docker", all_skills_text)
+        self.assertIn("fastapi", all_skills_text)
+
+        non_intern_jds = [jd for jd in all_jds if "intern" not in jd.title.lower()]
+        self.assertEqual(len(non_intern_jds), len(all_jds))
+        for jd in non_intern_jds:
+            min_months = jd.knockout_rules.get("min_experience_months")
+            self.assertIsInstance(min_months, int, msg=f"{jd.jd_id} missing int min_experience_months")
+            self.assertGreaterEqual(min_months, 6, msg=f"{jd.jd_id} expected >= 6 months")
+        self.assertTrue(
+            any(jd.knockout_rules.get("min_experience_months", 0) >= 12 for jd in non_intern_jds),
+            "Expected at least one non-intern JD requiring >= 12 months experience",
+        )
+
+        # Anti-cheating check: built-in JDs must not mention candidate-specific artifacts
+        combined_raw = "\n".join(jd.raw_jd_text for jd in all_jds).lower()
+        for candidate_leak in ("docneedle", "zettelkasten", "nazmi", "burdur", "el-cezeri", "arduino"):
+            self.assertNotIn(candidate_leak, combined_raw)
+
+    def test_load_custom_jd_txt_vs_json(self):
+        from dataclasses import asdict
+        import json
+
+        from ats_sim.matching import JobPosting, get_builtin_jds, load_custom_jd
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_path = Path(tmpdir)
+
+            txt_path = tmp_path / "custom_posting.txt"
+            txt_content = (
+                "Senior Applied ML Engineer\n"
+                "Requirements: 3+ years experience with Python, PyTorch, Kubernetes, AWS, "
+                "CI/CD, MLflow, Docker, and pytest. Must speak English.\n"
+            )
+            txt_path.write_text(txt_content, encoding="utf-8")
+
+            txt_jd = load_custom_jd(txt_path, default_lang="en")
+            self.assertIsInstance(txt_jd, JobPosting)
+            self.assertFalse(txt_jd.is_structured)
+            self.assertEqual(txt_jd.lang, "en")
+            self.assertEqual(txt_jd.raw_jd_text, txt_content.strip())
+            self.assertEqual(txt_jd.must_have_skills, [])
+            self.assertEqual(txt_jd.nice_to_have_skills, [])
+            self.assertEqual(txt_jd.boolean_queries, [])
+            self.assertEqual(txt_jd.knockout_rules, {})
+
+            tr_txt_jd = load_custom_jd(txt_path, default_lang="tr")
+            self.assertFalse(tr_txt_jd.is_structured)
+            self.assertEqual(tr_txt_jd.lang, "tr")
+
+            bom_txt_path = tmp_path / "bom_posting.txt"
+            bom_txt_path.write_bytes(b"\xef\xbb\xbfML Platform Engineer\r\nKubernetes and AWS\r\n")
+            bom_jd = load_custom_jd(bom_txt_path)
+            self.assertEqual(bom_jd.title, "ML Platform Engineer")
+            self.assertEqual(bom_jd.raw_jd_text, "ML Platform Engineer\nKubernetes and AWS")
+
+            json_payload = {
+                "jd_id": "custom_mlops_01",
+                "title": "MLOps Platform Engineer",
+                "lang": "en",
+                "raw_jd_text": "Build scalable ML training and serving pipelines on AWS EKS.",
+                "must_have_skills": ["Python", "Docker", "Kubernetes", "AWS"],
+                "nice_to_have_skills": ["MLflow", "Terraform"],
+                "boolean_queries": ["Python AND Kubernetes AND Docker AND AWS"],
+                "knockout_rules": {
+                    "min_experience_months": 12,
+                    "requires_degree": True,
+                    "required_languages": ["English"],
+                    "location_requirement": "Remote",
+                },
+            }
+            json_path = tmp_path / "custom_posting.json"
+            json_path.write_text(json.dumps(json_payload), encoding="utf-8")
+
+            json_jd = load_custom_jd(json_path)
+            self.assertIsInstance(json_jd, JobPosting)
+            self.assertTrue(json_jd.is_structured)
+            self.assertEqual(json_jd.jd_id, "custom_mlops_01")
+            self.assertEqual(json_jd.title, "MLOps Platform Engineer")
+            self.assertEqual(json_jd.lang, "en")
+            self.assertEqual(json_jd.raw_jd_text, json_payload["raw_jd_text"])
+            self.assertEqual(json_jd.must_have_skills, json_payload["must_have_skills"])
+            self.assertEqual(json_jd.nice_to_have_skills, json_payload["nice_to_have_skills"])
+            self.assertEqual(json_jd.boolean_queries, json_payload["boolean_queries"])
+            self.assertEqual(json_jd.knockout_rules, json_payload["knockout_rules"])
+
+            # Verify asdict round-trip of built-in JD
+            builtin_sample = get_builtin_jds("tr")[0]
+            roundtrip_path = tmp_path / "roundtrip.json"
+            roundtrip_path.write_text(
+                json.dumps(asdict(builtin_sample), ensure_ascii=False),
+                encoding="utf-8",
+            )
+            self.assertEqual(load_custom_jd(roundtrip_path), builtin_sample)
+
+            # Error handling checks
+            with self.assertRaises(ValueError):
+                load_custom_jd("")
+
+            with self.assertRaises(FileNotFoundError):
+                load_custom_jd(tmp_path / "missing.json")
+
+            bad_ext = tmp_path / "posting.md"
+            bad_ext.write_text("# Unsupported", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_custom_jd(bad_ext)
+
+            empty_txt = tmp_path / "empty.txt"
+            empty_txt.write_text("   \n\t ", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_custom_jd(empty_txt)
+
+            bad_json = tmp_path / "malformed.json"
+            bad_json.write_text("{not valid json", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_custom_jd(bad_json)
+
+            incomplete_json = tmp_path / "incomplete.json"
+            incomplete_json.write_text(json.dumps({"title": "Only Title"}), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_custom_jd(incomplete_json)
+
+            false_struct_json = tmp_path / "false_struct.json"
+            false_struct_json.write_text(
+                json.dumps(
+                    {
+                        "title": "ML Engineer",
+                        "raw_jd_text": "Valid raw text here.",
+                        "must_have_skills": ["Python"],
+                        "is_structured": False,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                load_custom_jd(false_struct_json)
+
+            bad_types_json = tmp_path / "bad_types.json"
+            bad_types_json.write_text(
+                json.dumps(
+                    {
+                        "title": "ML Engineer",
+                        "raw_jd_text": "Valid raw text here.",
+                        "must_have_skills": "Python",
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                load_custom_jd(bad_types_json)
+
+            bad_knockout_json = tmp_path / "bad_knockout.json"
+            bad_knockout_json.write_text(
+                json.dumps(
+                    {
+                        "title": "ML Engineer",
+                        "raw_jd_text": "Valid raw text here.",
+                        "must_have_skills": ["Python"],
+                        "knockout_rules": {"min_experience_months": True},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                load_custom_jd(bad_knockout_json)
+
+
 if __name__ == "__main__":
     unittest.main()
