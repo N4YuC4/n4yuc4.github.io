@@ -452,5 +452,259 @@ class TestNativeExtractors(unittest.TestCase):
             self.assertTrue(res.metadata.get("is_scanned_like"))
 
 
+class TestGroundTruthAndIntegrity(unittest.TestCase):
+    """Verify canonical GroundTruthCV loader, Turkish normalization, and PDF integrity analyzer."""
+
+    def test_load_ground_truth_en_and_tr(self):
+        import json
+
+        from ats_sim.ground_truth import GroundTruthCV, load_ground_truth
+
+        gt_en = load_ground_truth("en", DEFAULT_BLOG_ROOT)
+        gt_tr = load_ground_truth("tr", DEFAULT_BLOG_ROOT)
+
+        for gt in (gt_en, gt_tr):
+            self.assertIsInstance(gt, GroundTruthCV)
+            self.assertEqual(gt.full_name, "Nazmi Yücel Çan")
+            self.assertEqual(gt.email, "yucelcan028@gmail.com")
+            self.assertEqual(len(gt.projects), 4)
+            self.assertTrue(any("El-Cezeri" in pub.get("journal", "") for pub in gt.publications))
+            self.assertTrue(gt.expected_ordered_anchors)
+            self.assertTrue(gt.canonical_tokens)
+
+        en_titles = [p["title"] for p in gt_en.projects]
+        self.assertIn("DocNeedle — Schema-Guided Local Document Information Extraction Engine", en_titles)
+        self.assertIn("mT5 Bidirectional EN-TR Machine Translation (ONNX INT8 & ORT Mobile)", en_titles)
+        self.assertIn("Zettelkasten AI Notes (Pupilica AI Hackathon — Top 10 Finalist)", en_titles)
+        self.assertIn("Arduino PC System Monitor", en_titles)
+
+        tr_titles = [p["title"] for p in gt_tr.projects]
+        self.assertIn("DocNeedle — Şema Tabanlı Belge Veri Çıkarma Sistemi", tr_titles)
+        self.assertIn("mT5 Çift Yönlü EN-TR Makine Çevirisi (ONNX INT8 & ORT Mobile)", tr_titles)
+        self.assertIn(
+            "Zettelkasten Yapay Zeka Notları (Pupilica Yapay Zeka Hackathonu — İlk 10 Finalist)",
+            tr_titles,
+        )
+        self.assertIn("Arduino PC System Monitor", tr_titles)
+
+        for expected_url in (
+            "https://github.com/N4YuC4/DocNeedle",
+            "https://huggingface.co/spaces/N4YuC4/docneedle",
+            "https://www.kaggle.com/code/n4yuc4/t5-model-based-machine-translation",
+            "https://github.com/N4YuC4/ZettelKasten-AI-Notes",
+            "https://github.com/N4YuC4/Arduino-PC-System-Monitor",
+            "https://doi.org/10.31202/ecjse.1747013",
+            "mailto:yucelcan028@gmail.com",
+        ):
+            self.assertIn(expected_url, gt_en.expected_urls)
+            self.assertIn(expected_url, gt_tr.expected_urls)
+
+        self.assertEqual(gt_en.expected_headings.get("education"), "Education")
+        self.assertEqual(gt_tr.expected_headings.get("education"), "Eğitim Bilgileri")
+        self.assertNotIn("references", gt_en.expected_headings)
+
+        with self.assertRaises(ValueError):
+            load_ground_truth("fr", DEFAULT_BLOG_ROOT)
+
+        # Verify build.py fallback to portfolioItems.json when cvData lacks explicit projects
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_blog = Path(tmpdir)
+            shutil.copytree(DEFAULT_BLOG_ROOT / "data", tmp_blog / "data")
+            cv_file = tmp_blog / "data" / "cvData.json"
+            cv_payload = json.loads(cv_file.read_text(encoding="utf-8"))
+            cv_payload.pop("projects", None)
+            cv_file.write_text(json.dumps(cv_payload, ensure_ascii=False), encoding="utf-8")
+
+            gt_fallback = load_ground_truth("en", tmp_blog)
+            self.assertEqual(len(gt_fallback.projects), 5)
+            self.assertTrue(
+                any("Apple Detection" in p["title"] for p in gt_fallback.projects)
+            )
+
+    def test_normalize_text_turkish_and_ligatures(self):
+        from ats_sim.analyzers.integrity import (
+            detect_ligature_and_encoding_corruptions,
+            normalize_text,
+        )
+
+        normalized_edu = normalize_text("EĞİTİM BİLGİLERİ", "tr")
+        self.assertEqual(normalized_edu, "eğitim bilgileri")
+        self.assertNotIn("i\u0307", normalized_edu)
+
+        normalized_tr = normalize_text("TEKNİK PROFİL — İŞLENMİŞ IŞIK", "tr")
+        self.assertEqual(normalized_tr, "teknik profil — işlenmiş ışık")
+
+        self.assertEqual(normalize_text("INFORMATION", "en"), "information")
+        self.assertEqual(normalize_text("staﬃng", "en"), "staffing")
+
+        corruptions = detect_ligature_and_encoding_corruptions("staﬃng Ã§ \ufffd")
+        self.assertIn("ﬃ", corruptions)
+        self.assertIn("Ã§", corruptions)
+        self.assertIn("\ufffd", corruptions)
+
+    def test_integrity_catches_synthetic_defects(self):
+        from ats_sim.analyzers.integrity import analyze_extraction_integrity, normalize_text
+        from ats_sim.extractors.base import ExtractionResult, skipped_result
+        from ats_sim.ground_truth import load_ground_truth
+
+        gt_en = load_ground_truth("en", DEFAULT_BLOG_ROOT)
+        gt_tr = load_ground_truth("tr", DEFAULT_BLOG_ROOT)
+
+        normalized_edu = normalize_text("EĞİTİM BİLGİLERİ", "tr")
+        self.assertEqual(normalized_edu, "eğitim bilgileri")
+        self.assertNotIn("i\u0307", normalized_edu)
+
+        synth_layout = ExtractionResult(
+            engine="pdftotext_layout",
+            status="OK",
+            raw_text=(
+                "Nazmi Yücel Çan\n"
+                "TECHNICAL PROFILE\n"
+                "Junior Machine Learning Engineer\n"
+                "SKILLS\n"
+                "Python (Advanced)    TensorFlow, PyTorch    Computer Vision\n"
+                "PROJECTS\n"
+                "DocNeedle — Schema-Guided Local Document Information Extraction Engine [GitHub]\n"
+                "staﬃng issue with Ã§ mojibake\n"
+            ),
+            lines=[
+                "Nazmi Yücel Çan",
+                "TECHNICAL PROFILE",
+                "Junior Machine Learning Engineer",
+                "SKILLS",
+                "Python (Advanced)    TensorFlow, PyTorch    Computer Vision",
+                "PROJECTS",
+                "DocNeedle — Schema-Guided Local Document Information Extraction Engine [GitHub]",
+                "staﬃng issue with Ã§ mojibake",
+            ],
+        )
+
+        synth_tr_bleed = ExtractionResult(
+            engine="pdftotext_default",
+            status="OK",
+            raw_text=(
+                "Nazmi Yücel Çan\n"
+                "EĞİTİM BİLGİLERİ\n"
+                "Burdur Mehmet Akif Ersoy Üniversitesi\n"
+                "Nazmi Yücel Çan – CV\n"
+                "09/2022 – 06/2026\n"
+                "TEKNİK PROFİL\n"
+                "Model geliştirme ve Edge AI sistemleri\n"
+            ),
+            lines=[
+                "Nazmi Yücel Çan",
+                "EĞİTİM BİLGİLERİ",
+                "Burdur Mehmet Akif Ersoy Üniversitesi",
+                "Nazmi Yücel Çan – CV",
+                "09/2022 – 06/2026",
+                "TEKNİK PROFİL",
+                "Model geliştirme ve Edge AI sistemleri",
+            ],
+        )
+
+        synth_tr_no_heading_bleed = ExtractionResult(
+            engine="pdfminer_default",
+            status="OK",
+            raw_text=(
+                "Burdur Mehmet Akif Ersoy Üniversitesi\n"
+                "Nazmi Yücel Çan – CV\n"
+                "09/2022 – 06/2026\n"
+            ),
+            lines=[
+                "Burdur Mehmet Akif Ersoy Üniversitesi",
+                "Nazmi Yücel Çan – CV",
+                "09/2022 – 06/2026",
+            ],
+        )
+
+        en_reports = analyze_extraction_integrity(
+            gt_en,
+            {
+                "pdftotext_layout": synth_layout,
+                "pdfbox_raw": skipped_result("pdfbox_raw", "disabled"),
+            },
+        )
+        layout_report = en_reports["pdftotext_layout"]
+        self.assertTrue(layout_report.horizontal_column_merges)
+        self.assertIn("ﬃ", layout_report.ligature_or_encoding_corruptions)
+        self.assertIn("Ã§", layout_report.ligature_or_encoding_corruptions)
+        self.assertIn("https://github.com/N4YuC4/DocNeedle", layout_report.hidden_link_urls)
+        self.assertEqual(en_reports["pdfbox_raw"].status, "SKIPPED")
+        self.assertEqual(en_reports["pdfbox_raw"].token_recall, 0.0)
+
+        tr_reports = analyze_extraction_integrity(
+            gt_tr,
+            {
+                "pdftotext_default": synth_tr_bleed,
+                "pdfminer_default": synth_tr_no_heading_bleed,
+            },
+        )
+        bleed_report = tr_reports["pdftotext_default"]
+        self.assertTrue(bleed_report.footer_bleed_events)
+        self.assertEqual(bleed_report.footer_bleed_events[0]["section"], "education")
+        self.assertGreater(bleed_report.reading_order_inversions, 0)
+
+        no_heading_bleed_report = tr_reports["pdfminer_default"]
+        self.assertTrue(no_heading_bleed_report.footer_bleed_events)
+        self.assertEqual(no_heading_bleed_report.footer_bleed_events[0]["section"], "education")
+
+    @unittest.skipUnless(shutil.which("pdftotext") is not None, "pdftotext not available")
+    def test_integrity_detects_real_en_tr_pdf_issues(self):
+        from ats_sim.analyzers.integrity import analyze_extraction_integrity
+        from ats_sim.extractors import run_all_extractors
+        from ats_sim.ground_truth import load_ground_truth
+
+        en_pdf = DEFAULT_BLOG_ROOT / "docs/Nazmi-Yucel-Can_CV_EN.pdf"
+        tr_pdf = DEFAULT_BLOG_ROOT / "docs/tr/Nazmi-Yucel-Can_CV_TR.pdf"
+
+        gt_en = load_ground_truth("en", DEFAULT_BLOG_ROOT)
+        gt_tr = load_ground_truth("tr", DEFAULT_BLOG_ROOT)
+
+        en_extractions = run_all_extractors(en_pdf, no_java=True, skip_download=True)
+        tr_extractions = run_all_extractors(tr_pdf, no_java=True, skip_download=True)
+
+        en_reports = analyze_extraction_integrity(gt_en, en_extractions)
+        tr_reports = analyze_extraction_integrity(gt_tr, tr_extractions)
+
+        # pdftotext_layout merges Header & Skills flex columns horizontally;
+        # column-preserving engines like pymupdf_blocks & pdftotext_default must not false-positive
+        # on single-column skill lines such as "Runtime, llama-cpp-python".
+        for reports in (en_reports, tr_reports):
+            layout_rep = reports["pdftotext_layout"]
+            self.assertEqual(layout_rep.status, "OK")
+            self.assertTrue(layout_rep.horizontal_column_merges)
+            sections_merged = {item["section"] for item in layout_rep.horizontal_column_merges}
+            self.assertTrue(sections_merged & {"header", "skills"})
+            self.assertGreater(layout_rep.token_recall, 0.95)
+            self.assertEqual(layout_rep.ligature_or_encoding_corruptions, [])
+            self.assertEqual(reports["pymupdf_blocks"].horizontal_column_merges, [])
+            self.assertEqual(reports["pdftotext_default"].horizontal_column_merges, [])
+
+        # Verify IntegrityReport objects serialize cleanly to JSON for downstream reporting
+        import json
+        from dataclasses import asdict
+
+        json.dumps({eng: asdict(rep) for eng, rep in en_reports.items()}, ensure_ascii=False)
+        json.dumps({eng: asdict(rep) for eng, rep in tr_reports.items()}, ensure_ascii=False)
+
+        # pdftotext_default on TR (and EN) interleaves @bottom-left footer inside education
+        tr_default = tr_reports["pdftotext_default"]
+        self.assertTrue(
+            tr_default.footer_bleed_events or tr_default.reading_order_inversions > 0
+        )
+        self.assertTrue(tr_default.footer_bleed_events)
+        self.assertEqual(tr_default.footer_bleed_events[0]["section"], "education")
+
+        # pdfminer_default on TR reorders sections/skills columns
+        self.assertGreater(tr_reports["pdfminer_default"].reading_order_inversions, 0)
+
+        # Link honesty: WeasyPrint dropped flex /Annot URIs, preserving only the DOI link
+        pymupdf_en = en_reports["pymupdf_blocks"]
+        self.assertIn("https://github.com/N4YuC4/DocNeedle", pymupdf_en.hidden_link_urls)
+        self.assertIn("https://github.com/N4YuC4/DocNeedle", pymupdf_en.missing_annotation_urls)
+        self.assertNotIn("https://doi.org/10.31202/ecjse.1747013", pymupdf_en.missing_annotation_urls)
+        self.assertIn("https://doi.org/10.31202/ecjse.1747013", pymupdf_en.hidden_link_urls)
+
+
 if __name__ == "__main__":
     unittest.main()
