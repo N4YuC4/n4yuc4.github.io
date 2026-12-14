@@ -306,7 +306,9 @@ body {
 <body>
 <div class="page" role="main">
     <header class="header">
+        {% if cv.personalInfo.profileImage %}
         <img src="static/{{ cv.personalInfo.profileImage }}" alt="Profile photo of {{ cv.personalInfo.firstName }} {{ cv.personalInfo.lastName }}" class="header-img">
+        {% endif %}
         <div class="header-info">
             <h1 class="header-name">{{ cv.personalInfo.firstName }} {{ cv.personalInfo.lastName }}</h1>
             <div class="header-sub">

@@ -286,7 +286,7 @@ class CVManager:
                 personal['firstName'] = get_input("Ad", personal.get('firstName', ''))
                 personal['lastName'] = get_input("Soyad", personal.get('lastName', ''))
                 personal['title'] = get_input("Ünvan (Title)", personal.get('title', ''))
-                personal['profileImage'] = get_input("Profil Resmi Yolu", personal.get('profileImage', 'images/profile.png'))
+                personal['profileImage'] = get_input("Profil Resmi Yolu", personal.get('profileImage', ''))
                 data['personalInfo'] = personal
                 save_json(cv_file, data)
                 print(f"{Colors.GREEN}✓ Kişisel bilgiler güncellendi.{Colors.ENDC}")
