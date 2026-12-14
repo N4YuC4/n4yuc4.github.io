@@ -4,7 +4,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import PropertyMock, patch
 
 import ats_sim
 from ats_sim import DEFAULT_BLOG_ROOT
@@ -344,6 +344,111 @@ class TestNativeExtractors(unittest.TestCase):
             self.assertIs(res.tags.get("tagged"), False)
             self.assertEqual(res.tags.get("node_count"), 0)
             self.assertEqual(res.metadata.get("image_count"), 1)
+            self.assertTrue(res.metadata.get("is_scanned_like"))
+
+    def test_pdf_structure_counts_jpx_smask_and_form_images_without_pillow(self):
+        import pypdf
+        from pypdf.generic import (
+            DecodedStreamObject,
+            DictionaryObject,
+            NameObject,
+            NumberObject,
+        )
+
+        from ats_sim.extractors.structure import extract_pdf_structure
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            pdf_path = Path(tmpdir) / "jpx_smask_form.pdf"
+            writer = pypdf.PdfWriter()
+            page = writer.add_blank_page(width=300, height=300)
+
+            smask = DecodedStreamObject()
+            smask.update(
+                {
+                    NameObject("/Type"): NameObject("/XObject"),
+                    NameObject("/Subtype"): NameObject("/Image"),
+                    NameObject("/Width"): NumberObject(2),
+                    NameObject("/Height"): NumberObject(2),
+                    NameObject("/ColorSpace"): NameObject("/DeviceGray"),
+                    NameObject("/BitsPerComponent"): NumberObject(8),
+                }
+            )
+            smask.set_data(b"\xff\xff\xff\xff")
+            smask_ref = writer._add_object(smask)
+
+            jpx_img = DecodedStreamObject()
+            jpx_img.update(
+                {
+                    NameObject("/Type"): NameObject("/XObject"),
+                    NameObject("/Subtype"): NameObject("/Image"),
+                    NameObject("/Width"): NumberObject(2),
+                    NameObject("/Height"): NumberObject(2),
+                    NameObject("/ColorSpace"): NameObject("/DeviceRGB"),
+                    NameObject("/BitsPerComponent"): NumberObject(8),
+                    NameObject("/Filter"): NameObject("/JPXDecode"),
+                    NameObject("/SMask"): smask_ref,
+                }
+            )
+            jpx_img.set_data(b"\x00\x00\x00\x0cjP  ")
+            jpx_ref = writer._add_object(jpx_img)
+
+            nested_img = DecodedStreamObject()
+            nested_img.update(
+                {
+                    NameObject("/Type"): NameObject("/XObject"),
+                    NameObject("/Subtype"): NameObject("/Image"),
+                    NameObject("/Width"): NumberObject(2),
+                    NameObject("/Height"): NumberObject(2),
+                    NameObject("/ColorSpace"): NameObject("/Indexed"),
+                    NameObject("/BitsPerComponent"): NumberObject(8),
+                    NameObject("/Filter"): NameObject("/CCITTFaxDecode"),
+                }
+            )
+            nested_img.set_data(b"\x00\x00")
+            nested_img_ref = writer._add_object(nested_img)
+
+            form_xobj = DecodedStreamObject()
+            form_xobj.update(
+                {
+                    NameObject("/Type"): NameObject("/XObject"),
+                    NameObject("/Subtype"): NameObject("/Form"),
+                    NameObject("/Resources"): DictionaryObject(
+                        {
+                            NameObject("/XObject"): DictionaryObject(
+                                {NameObject("/NestedIm"): nested_img_ref}
+                            )
+                        }
+                    ),
+                }
+            )
+            form_xobj.set_data(b"")
+            form_ref = writer._add_object(form_xobj)
+
+            page[NameObject("/Resources")] = DictionaryObject(
+                {
+                    NameObject("/XObject"): DictionaryObject(
+                        {
+                            NameObject("/ImJpx"): jpx_ref,
+                            NameObject("/ImJpxAlias"): jpx_ref,
+                            NameObject("/FormWithImg"): form_ref,
+                        }
+                    )
+                }
+            )
+
+            with pdf_path.open("wb") as handle:
+                writer.write(handle)
+
+            with patch.object(
+                pypdf._page.PageObject,
+                "images",
+                new_callable=PropertyMock,
+                side_effect=AssertionError("page.images must not be accessed"),
+            ):
+                res = extract_pdf_structure(pdf_path)
+
+            self.assertEqual(res.status, "OK", msg=res.error)
+            self.assertEqual(res.metadata.get("image_count"), 2)
             self.assertTrue(res.metadata.get("is_scanned_like"))
 
 

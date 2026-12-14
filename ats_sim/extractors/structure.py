@@ -74,6 +74,51 @@ def _extract_page_links(page: Any, page_num: int) -> list[dict[str, str]]:
     return links
 
 
+def _count_container_images(
+    container: Any,
+    visited: set[tuple[int, int]],
+) -> int:
+    """Count image XObjects under a page or Form XObject without decoding pixels."""
+    resolved_container = _resolve_object(container)
+    if not isinstance(resolved_container, (DictionaryObject, dict)):
+        return 0
+
+    resources = _resolve_object(resolved_container.get("/Resources"))
+    if not isinstance(resources, (DictionaryObject, dict)):
+        return 0
+
+    xobjects = _resolve_object(resources.get("/XObject"))
+    if not isinstance(xobjects, (DictionaryObject, dict)):
+        return 0
+
+    count = 0
+    for key in xobjects:
+        raw_entry = (
+            xobjects.raw_get(key)
+            if isinstance(xobjects, DictionaryObject)
+            else xobjects[key]
+        )
+        if isinstance(raw_entry, IndirectObject):
+            ref_key = (raw_entry.idnum, raw_entry.generation)
+            if ref_key in visited:
+                continue
+            visited.add(ref_key)
+            entry = raw_entry.get_object()
+        else:
+            entry = raw_entry
+
+        if not isinstance(entry, (DictionaryObject, dict)):
+            continue
+
+        subtype = str(entry.get("/Subtype", ""))
+        if subtype == "/Image":
+            count += 1
+        elif subtype == "/Form":
+            count += _count_container_images(entry, visited)
+
+    return count
+
+
 def extract_pdf_structure(pdf_path: Path) -> ExtractionResult:
     """Inspect PDF /StructTreeRoot tags, metadata, fonts, links, and image ratio."""
     target_pdf = Path(pdf_path)
@@ -118,7 +163,7 @@ def extract_pdf_structure(pdf_path: Path) -> ExtractionResult:
         image_count = 0
         for page_num, page in enumerate(reader.pages, start=1):
             page_texts.append(page.extract_text() or "")
-            image_count += len(page.images)
+            image_count += _count_container_images(page, set())
             links.extend(_extract_page_links(page, page_num))
     except Exception as exc:
         return error_result("pdf_structure", f"Failed to inspect PDF structure: {exc}")
