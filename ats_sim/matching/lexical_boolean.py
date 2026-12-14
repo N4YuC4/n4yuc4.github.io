@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
@@ -21,10 +22,11 @@ _STEMMERS: dict[str, Any] = {
     "tr": snowballstemmer.stemmer("turkish"),
 }
 
-# Preserve tech tokens with internal hyphens/slashes/dots (e.g. yolov8-seg, scikit-learn,
-# ci/cd, 8-bit, llama.cpp) and trailing ++/# (e.g. c++, c#) in exact mode.
-_EXACT_TOKEN_RE = re.compile(r"[^\W_]+(?:[-/.][^\W_]+)*(?:\+\+|#)?", re.UNICODE)
+# Preserve tech tokens with internal hyphens/slashes/dots/ampersands (e.g. yolov8-seg,
+# scikit-learn, ci/cd, 8-bit, llama.cpp, w&b) and trailing ++/# (e.g. c++, c#) in exact mode.
+_EXACT_TOKEN_RE = re.compile(r"[^\W_]+(?:[-/.&][^\W_]+)*(?:\+\+|#)?", re.UNICODE)
 _SPLIT_CONNECTOR_RE = re.compile(r"[-/.]+")
+_SPACED_AMP_RE = re.compile(r"\s&\s")
 
 _BM25_STOPWORDS_EN: frozenset[str] = frozenset(
     {
@@ -239,7 +241,7 @@ SKILL_TAXONOMY: dict[str, set[str]] = {
     },
     "pytest": {"pytest"},
     "mlflow": {"mlflow"},
-    "weights & biases": {"weights & biases", "wandb", "w&b"},
+    "weights & biases": {"weights & biases", "weights and biases", "wandb", "w&b"},
     "terraform": {"terraform", "iac", "infrastructure as code"},
     "prometheus": {"prometheus"},
     "grafana": {"grafana"},
@@ -269,24 +271,69 @@ _LANGUAGE_ALIASES: dict[str, frozenset[str]] = {
     "spanish": frozenset({"spanish", "ispanyolca", "es"}),
 }
 
-_NON_DEGREE_ONLY_MARKERS: tuple[str, ...] = ("bootcamp", "certificate", "sertifika")
-_DEGREE_MARKERS: tuple[str, ...] = (
-    "bachelor",
-    "master",
-    "b.s",
-    "m.s",
-    "b.eng",
-    "m.sc",
-    "ph.d",
-    "lisans",
-    "yüksek lisans",
-    "önlisans",
-    "doktora",
-    "mühendisliği",
-    "engineering",
-    "science",
-    "degree",
+_DEGREE_MARKER_RE = re.compile(
+    r"(?<!\w)(?:"
+    r"bachelor(?:'s|s)?|master(?:'s|s)?|doctorate|associate(?:'s)?|degree|"
+    r"b\.s\.?|b\.sc\.?|b\.a\.?|b\.eng\.?|m\.s\.?|m\.sc\.?|m\.a\.?|m\.eng\.?|"
+    r"bsc|msc|beng|meng|ph\.?d\.?|lisans|yüksek\s+lisans|önlisans|doktora"
+    r")(?!\w)",
+    re.IGNORECASE,
 )
+
+_LOCATION_NOISE_WORDS: frozenset[str] = frozenset(
+    {
+        "acik",
+        "and",
+        "at",
+        "calisabilir",
+        "emea",
+        "eu",
+        "full",
+        "hibrit",
+        "hybrid",
+        "in",
+        "ofis",
+        "on",
+        "onsite",
+        "open",
+        "or",
+        "relocation",
+        "remote",
+        "supported",
+        "tam",
+        "tasinmaya",
+        "time",
+        "to",
+        "uk",
+        "uzaktan",
+        "ve",
+        "veya",
+        "work",
+        "zamanli",
+    }
+)
+_LOCATION_ALIASES: dict[str, str] = {
+    "turkiye": "turkey",
+    "munchen": "munich",
+    "koln": "cologne",
+}
+_COUNTRY_TOKENS: frozenset[str] = frozenset(
+    {
+        "canada",
+        "deutschland",
+        "england",
+        "france",
+        "germany",
+        "italy",
+        "netherlands",
+        "poland",
+        "spain",
+        "sweden",
+        "turkey",
+        "usa",
+    }
+)
+_TURKISH_ASCII_TRANS = str.maketrans({"ı": "i", "ç": "c", "ğ": "g", "ö": "o", "ş": "s", "ü": "u"})
 
 
 def _resolve_lang(lang: str) -> str:
@@ -300,13 +347,25 @@ def _resolve_lang(lang: str) -> str:
     return resolved
 
 
+def _stem_exact_tokens(exact_tokens: list[str], stemmer: Any, fold_turkish_i: bool = False) -> list[str]:
+    expanded: list[str] = []
+    for tok in exact_tokens:
+        cur = tok.replace("ı", "i") if fold_turkish_i else tok
+        if cur.endswith("++") or cur.endswith("#"):
+            expanded.append(cur)
+            continue
+        parts = [part for part in _SPLIT_CONNECTOR_RE.split(cur) if part]
+        expanded.extend(stemmer.stemWords(parts))
+    return expanded
+
+
 def tokenize_text(text: str, lang: str = "en", stemmed: bool = False) -> list[str]:
     """Normalize and tokenize text with optional EN/TR Snowball stemming.
 
     In exact mode (`stemmed=False`), punctuated tech tokens such as ``yolov8-seg``,
-    ``c++``, ``scikit-learn``, ``8-bit``, and ``ci/cd`` are preserved intact.
+    ``c++``, ``scikit-learn``, ``8-bit``, ``ci/cd``, and ``w&b`` are preserved intact.
     In stemmed mode (`stemmed=True`), hyphen/slash/dot-joined components are split
-    before stemming while preserving ``++`` and ``#`` suffixes (``c++``, ``c#``).
+    before stemming while preserving ``++``, ``#``, and ``&`` in compact tokens.
     """
     resolved = _resolve_lang(lang)
     if not text:
@@ -320,19 +379,13 @@ def tokenize_text(text: str, lang: str = "en", stemmed: bool = False) -> list[st
     if not stemmed:
         return raw_tokens
 
-    stemmer = _STEMMERS[resolved]
-    expanded: list[str] = []
-    for tok in raw_tokens:
-        if tok.endswith("++") or tok.endswith("#"):
-            expanded.append(tok)
-            continue
-        parts = [part for part in _SPLIT_CONNECTOR_RE.split(tok) if part]
-        expanded.extend(stemmer.stemWords(parts))
-    return expanded
+    return _stem_exact_tokens(raw_tokens, _STEMMERS[resolved], fold_turkish_i=False)
 
 
 @dataclass(frozen=True)
 class _TextTokenViews:
+    normalized_text: str
+    folded_normalized_text: str
     exact_tokens: list[str]
     exact_set: frozenset[str]
     stemmed_tokens: list[str]
@@ -344,15 +397,22 @@ class _TextTokenViews:
 
 
 def _build_token_views(text: str, lang: str) -> _TextTokenViews:
-    exact_toks = tokenize_text(text, lang=lang, stemmed=False)
-    stemmed_toks = tokenize_text(text, lang=lang, stemmed=True)
+    norm_text = normalize_text(text, lang=lang, collapse_whitespace=True)
+    exact_toks = _EXACT_TOKEN_RE.findall(norm_text) if norm_text else []
+    stemmed_toks = _stem_exact_tokens(exact_toks, _STEMMERS[lang], fold_turkish_i=False)
     if lang == "tr":
+        folded_norm = norm_text.replace("ı", "i")
         folded_exact = [t.replace("ı", "i") for t in exact_toks]
-        folded_stemmed = [t.replace("ı", "i") for t in stemmed_toks]
+        # Fold ı -> i BEFORE Turkish Snowball stemming so ASCII-I tech terms (FastAPI, API, OpenAI)
+        # match lowercase equivalents instead of losing trailing -ı under vowel harmony.
+        folded_stemmed = _stem_exact_tokens(exact_toks, _STEMMERS["tr"], fold_turkish_i=True)
     else:
+        folded_norm = norm_text
         folded_exact = exact_toks
         folded_stemmed = stemmed_toks
     return _TextTokenViews(
+        normalized_text=norm_text,
+        folded_normalized_text=folded_norm,
         exact_tokens=exact_toks,
         exact_set=frozenset(exact_toks),
         stemmed_tokens=stemmed_toks,
@@ -362,6 +422,23 @@ def _build_token_views(text: str, lang: str) -> _TextTokenViews:
         folded_stemmed_tokens=folded_stemmed,
         folded_stemmed_set=frozenset(folded_stemmed),
     )
+
+
+def _spaced_ampersand_pattern(phrase: str, lang: str, allow_and: bool, fold_i: bool = False) -> re.Pattern[str] | None:
+    norm_phrase = normalize_text(phrase, lang=lang, collapse_whitespace=True)
+    if fold_i:
+        norm_phrase = norm_phrase.replace("ı", "i")
+    if not _SPACED_AMP_RE.search(norm_phrase):
+        return None
+    segments = [seg.strip() for seg in norm_phrase.split("&")]
+    part_patterns: list[str] = []
+    for seg in segments:
+        words = _EXACT_TOKEN_RE.findall(seg)
+        if not words:
+            return None
+        part_patterns.append(r"\s+".join(re.escape(w) for w in words))
+    joiner = r"\s*(?:&|and)\s*" if allow_and else r"\s*&\s*"
+    return re.compile(rf"(?<!\w){joiner.join(part_patterns)}(?!\w)")
 
 
 def _contains_token_sequence(
@@ -391,6 +468,8 @@ class _CompiledAlias:
     stemmed_by_lang: dict[str, list[str]]
     folded_exact_tr: list[str]
     folded_stemmed_tr: list[str]
+    amp_regex_by_lang: dict[str, re.Pattern[str] | None]
+    folded_amp_regex_tr: re.Pattern[str] | None
 
 
 def _compile_taxonomy() -> dict[str, list[_CompiledAlias]]:
@@ -409,7 +488,14 @@ def _compile_taxonomy() -> dict[str, list[_CompiledAlias]]:
                     exact_by_lang={"en": exact_en, "tr": exact_tr},
                     stemmed_by_lang={"en": stem_en, "tr": stem_tr},
                     folded_exact_tr=[t.replace("ı", "i") for t in exact_tr],
-                    folded_stemmed_tr=[t.replace("ı", "i") for t in stem_tr],
+                    folded_stemmed_tr=_stem_exact_tokens(exact_tr, _STEMMERS["tr"], fold_turkish_i=True),
+                    amp_regex_by_lang={
+                        "en": _spaced_ampersand_pattern(form, "en", allow_and=True),
+                        "tr": _spaced_ampersand_pattern(form, "tr", allow_and=True),
+                    },
+                    folded_amp_regex_tr=_spaced_ampersand_pattern(
+                        form, "tr", allow_and=True, fold_i=True
+                    ),
                 )
             )
         compiled[canonical] = items
@@ -420,6 +506,14 @@ _COMPILED_TAXONOMY: dict[str, list[_CompiledAlias]] = _compile_taxonomy()
 
 
 def _alias_matches_views(alias: _CompiledAlias, views: _TextTokenViews, lang: str) -> bool:
+    amp_pat = alias.amp_regex_by_lang[lang]
+    if amp_pat is not None:
+        if amp_pat.search(views.normalized_text):
+            return True
+        if lang == "tr" and alias.folded_amp_regex_tr is not None:
+            return bool(alias.folded_amp_regex_tr.search(views.folded_normalized_text))
+        return False
+
     if _contains_token_sequence(alias.exact_by_lang[lang], views.exact_tokens, views.exact_set):
         return True
     if _contains_token_sequence(alias.stemmed_by_lang[lang], views.stemmed_tokens, views.stemmed_set):
@@ -449,7 +543,11 @@ def _term_maps_to_concepts(term: str, lang: str) -> list[str]:
     term_exact = tokenize_text(term, lang=lang, stemmed=False)
     term_stem = tokenize_text(term, lang=lang, stemmed=True)
     term_folded_exact = [t.replace("ı", "i") for t in term_exact] if lang == "tr" else term_exact
-    term_folded_stem = [t.replace("ı", "i") for t in term_stem] if lang == "tr" else term_stem
+    term_folded_stem = (
+        _stem_exact_tokens(term_exact, _STEMMERS["tr"], fold_turkish_i=True)
+        if lang == "tr"
+        else term_stem
+    )
 
     matched: list[str] = []
     for canonical, compiled_aliases in _COMPILED_TAXONOMY.items():
@@ -674,18 +772,36 @@ def _term_matches_views(
     lang: str,
     mode: str,
 ) -> bool:
+    amp_pat = _spaced_ampersand_pattern(
+        term, lang=lang, allow_and=(mode == "stemmed_taxonomy")
+    )
+    if amp_pat is not None:
+        if amp_pat.search(views.normalized_text):
+            return True
+        if lang == "tr" and mode != "exact":
+            folded_amp = _spaced_ampersand_pattern(
+                term, lang="tr", allow_and=(mode == "stemmed_taxonomy"), fold_i=True
+            )
+            if folded_amp is not None and folded_amp.search(views.folded_normalized_text):
+                return True
+        if mode != "stemmed_taxonomy":
+            return False
+
     if mode == "exact":
         needle = tokenize_text(term, lang=lang, stemmed=False)
         return _contains_token_sequence(needle, views.exact_tokens, views.exact_set)
 
-    needle_stem = tokenize_text(term, lang=lang, stemmed=True)
+    needle_exact = tokenize_text(term, lang=lang, stemmed=False)
+    needle_stem = _stem_exact_tokens(needle_exact, _STEMMERS[lang], fold_turkish_i=False)
     if _contains_token_sequence(needle_stem, views.stemmed_tokens, views.stemmed_set):
         return True
 
     if lang == "tr":
-        folded_needle = [t.replace("ı", "i") for t in needle_stem]
+        folded_needle_stem = _stem_exact_tokens(
+            needle_exact, _STEMMERS["tr"], fold_turkish_i=True
+        )
         if _contains_token_sequence(
-            folded_needle, views.folded_stemmed_tokens, views.folded_stemmed_set
+            folded_needle_stem, views.folded_stemmed_tokens, views.folded_stemmed_set
         ):
             return True
 
@@ -774,6 +890,25 @@ def _filter_bm25_tokens(tokens: list[str], stopwords: frozenset[str]) -> list[st
     return filtered if filtered else tokens
 
 
+def _tokenize_for_bm25(text: str, lang: str, stemmed: bool) -> list[str]:
+    if not text:
+        return []
+    if not (lang == "tr" and stemmed):
+        return tokenize_text(text, lang=lang, stemmed=stemmed)
+
+    # Preserve genuine Turkish 'ı' in Turkish words while ASCII-lowercasing pure-ASCII tokens
+    # containing uppercase 'I' (e.g. FastAPI, API, OpenAI, NVIDIA) before Turkish Snowball stemming.
+    nfkc = unicodedata.normalize("NFKC", text)
+    raw_tokens = _EXACT_TOKEN_RE.findall(nfkc)
+    normalized_tokens = [
+        tok.lower() if (tok.isascii() and "I" in tok) else normalize_text(tok, lang="tr")
+        for tok in raw_tokens
+    ]
+    return _stem_exact_tokens(
+        [t for t in normalized_tokens if t], _STEMMERS["tr"], fold_turkish_i=False
+    )
+
+
 def _compute_bm25_mode(
     candidate_text: str,
     jd: JobPosting,
@@ -787,10 +922,10 @@ def _compute_bm25_mode(
     jd_source = jd.raw_jd_text.strip() or " ".join(
         [jd.title, *jd.must_have_skills, *jd.nice_to_have_skills]
     )
-    query_tokens = _filter_bm25_tokens(tokenize_text(jd_source, lang=lang, stemmed=stemmed), stopwords)
-    cand_tokens = _filter_bm25_tokens(tokenize_text(candidate_text, lang=lang, stemmed=stemmed), stopwords)
+    query_tokens = _filter_bm25_tokens(_tokenize_for_bm25(jd_source, lang=lang, stemmed=stemmed), stopwords)
+    cand_tokens = _filter_bm25_tokens(_tokenize_for_bm25(candidate_text, lang=lang, stemmed=stemmed), stopwords)
     comp_tokens = [
-        _filter_bm25_tokens(tokenize_text(cv.text, lang=lang, stemmed=stemmed), stopwords)
+        _filter_bm25_tokens(_tokenize_for_bm25(cv.text, lang=lang, stemmed=stemmed), stopwords)
         for cv in pool
     ]
 
@@ -938,13 +1073,11 @@ def _evaluate_degree_knockout(
             "reason": "Education records extracted without degree names",
         }
 
-    # Distinguish bootcamp/certificate-only entries when they carry no academic degree marker.
     has_formal_degree = False
     for deg in degrees:
-        norm_deg = normalize_text(deg, lang="tr")
-        has_cert_marker = any(m in norm_deg for m in _NON_DEGREE_ONLY_MARKERS)
-        has_deg_marker = any(m in norm_deg for m in _DEGREE_MARKERS)
-        if has_deg_marker or not has_cert_marker:
+        norm_tr = normalize_text(deg, lang="tr")
+        norm_folded = norm_tr.replace("ı", "i")
+        if _DEGREE_MARKER_RE.search(norm_tr) or _DEGREE_MARKER_RE.search(norm_folded):
             has_formal_degree = True
             break
 
@@ -959,7 +1092,7 @@ def _evaluate_degree_knockout(
         "status": "FAIL",
         "required": True,
         "observed": degrees,
-        "reason": f"Only non-degree certificate/bootcamp extracted: {degrees[0]}",
+        "reason": f"No recognized academic degree marker in extracted education entry: {degrees[0]}",
     }
 
 
@@ -1006,6 +1139,21 @@ def _evaluate_languages_knockout(
         "observed": observed_names,
         "reason": f"Missing required language(s): {', '.join(missing)}",
     }
+
+
+def _extract_location_tokens(text: str) -> tuple[set[str], set[str]]:
+    folded = normalize_text(text, lang="tr").translate(_TURKISH_ASCII_TRANS)
+    places: set[str] = set()
+    countries: set[str] = set()
+    for raw_tok in re.findall(r"[a-z0-9]+", folded):
+        if len(raw_tok) < 2 or raw_tok in _LOCATION_NOISE_WORDS:
+            continue
+        canon = _LOCATION_ALIASES.get(raw_tok, raw_tok)
+        if canon in _COUNTRY_TOKENS:
+            countries.add(canon)
+        else:
+            places.add(canon)
+    return places, countries
 
 
 def _evaluate_location_knockout(
@@ -1056,12 +1204,10 @@ def _evaluate_location_knockout(
             "reason": f"Candidate location '{cand_loc}' supports relocation '{location_req}'",
         }
 
-    city_matches = [
-        city
-        for city in ("istanbul", "ankara", "izmir", "london", "berlin", "munich", "türkiye", "turkey")
-        if city in req_tr and city in loc_tr
-    ]
-    if city_matches:
+    req_places, req_countries = _extract_location_tokens(location_req)
+    loc_places, loc_countries = _extract_location_tokens(cand_loc)
+    geo_overlap = (req_places & loc_places) if req_places else (req_countries & loc_countries)
+    if geo_overlap:
         return {
             "status": "PASS",
             "required": location_req,

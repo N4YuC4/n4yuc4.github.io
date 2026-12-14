@@ -1952,6 +1952,166 @@ class TestLexicalBooleanAndIsolation(unittest.TestCase):
         self.assertEqual(res_empty["bm25"]["stemmed"]["candidate_score"], 0.0)
         self.assertEqual(res_empty["taxonomy_hits"]["matched_concepts"], [])
 
+    def test_review_round1_location_tr_ascii_i_degree_and_wb_fixes(self):
+        from ats_sim.analyzers.profiles import ParsedProfileResult
+        from ats_sim.matching.corpus import JobPosting, get_competing_cvs
+        from ats_sim.matching.lexical_boolean import (
+            evaluate_boolean_query,
+            extract_taxonomy_hits,
+            run_lexical_and_boolean_match,
+        )
+
+        # 1. Location knockout: ASCII Istanbul/Izmir, EN/TR Turkey/Türkiye, and non-hardcoded cities
+        def _eval_loc(req: str, cand_loc: str) -> str:
+            jd = JobPosting(
+                jd_id="loc_test",
+                title="ML Engineer",
+                lang="en",
+                is_structured=True,
+                raw_jd_text="Python PyTorch",
+                knockout_rules={"location_requirement": req},
+            )
+            parsed = ParsedProfileResult(
+                profile_id="test",
+                label="Test",
+                lang="en",
+                engine_used="test",
+                recovered_text="Python PyTorch",
+                fields={"location": cand_loc},
+            )
+            return run_lexical_and_boolean_match(parsed, jd, [])["knockout_results"]["checks"][
+                "location_requirement"
+            ]["status"]
+
+        self.assertEqual(_eval_loc("Hybrid (Istanbul)", "Istanbul, Turkey"), "PASS")
+        self.assertEqual(_eval_loc("Hybrid (Istanbul)", "İstanbul, Türkiye"), "PASS")
+        self.assertEqual(_eval_loc("Hybrid (Izmir)", "İzmir, Türkiye"), "PASS")
+        self.assertEqual(_eval_loc("Hybrid (Amsterdam)", "Amsterdam, Netherlands"), "PASS")
+        self.assertEqual(_eval_loc("Hybrid (Burdur)", "Burdur, Türkiye"), "PASS")
+        self.assertEqual(_eval_loc("Hybrid (Turkey)", "Burdur, Türkiye"), "PASS")
+        self.assertEqual(_eval_loc("Hybrid (Ankara, Turkey)", "İstanbul, Türkiye"), "FAIL")
+
+        # 2. Turkish uppercase-I tech terms in stemmed Boolean mode and Turkish stemmed BM25
+        for query, text in (
+            ("FastAPI", "fastapi deneyimi"),
+            ("API", "rest api geliştirme"),
+            ('"REST API"', "rest api geliştirme"),
+            ("OpenAI", "openai modelleri ile çalıştı"),
+            ("NVIDIA", "nvidia jetson deneyimi"),
+        ):
+            ok_stem, missing_stem = evaluate_boolean_query(query, text, lang="tr", mode="stemmed")
+            self.assertTrue(ok_stem, msg=f"Expected {query!r} to match {text!r} in tr stemmed: {missing_stem}")
+            ok_tax, missing_tax = evaluate_boolean_query(
+                query, text, lang="tr", mode="stemmed_taxonomy"
+            )
+            self.assertTrue(ok_tax, msg=f"Expected {query!r} to match {text!r} in tr stemmed_taxonomy: {missing_tax}")
+
+        jd_tr_tech = JobPosting(
+            jd_id="tr_ascii_i_bm25",
+            title="AI Engineer",
+            lang="tr",
+            is_structured=False,
+            raw_jd_text="FastAPI OpenAI NVIDIA API geliştirici aranıyor.",
+        )
+        pool_tr = get_competing_cvs("tr")
+        parsed_tr_lower = ParsedProfileResult(
+            profile_id="tr_lower",
+            label="TR Lower",
+            lang="tr",
+            engine_used="test",
+            recovered_text="fastapi openai nvidia api deneyimi bulunan mühendis.",
+            fields={},
+        )
+        parsed_tr_missing = ParsedProfileResult(
+            profile_id="tr_none",
+            label="TR Missing",
+            lang="tr",
+            engine_used="test",
+            recovered_text="deneyimi bulunan mühendis.",
+            fields={},
+        )
+        parsed_tr_upper = ParsedProfileResult(
+            profile_id="tr_upper",
+            label="TR Upper",
+            lang="tr",
+            engine_used="test",
+            recovered_text="FastAPI OpenAI NVIDIA API deneyimi bulunan mühendis.",
+            fields={},
+        )
+        bm25_upper = run_lexical_and_boolean_match(parsed_tr_upper, jd_tr_tech, pool_tr)["bm25"]["stemmed"]
+        bm25_lower = run_lexical_and_boolean_match(parsed_tr_lower, jd_tr_tech, pool_tr)["bm25"]["stemmed"]
+        bm25_none = run_lexical_and_boolean_match(parsed_tr_missing, jd_tr_tech, pool_tr)["bm25"]["stemmed"]
+        self.assertGreater(bm25_lower["candidate_score"], bm25_none["candidate_score"])
+        self.assertAlmostEqual(bm25_upper["candidate_score"], bm25_lower["candidate_score"], places=4)
+
+        # 3. Degree knockout must reject bootcamps/certificates/high-school diplomas
+        def _eval_deg(deg_text: str) -> str:
+            jd = JobPosting(
+                jd_id="deg_test",
+                title="ML Engineer",
+                lang="en",
+                is_structured=True,
+                raw_jd_text="Python",
+                knockout_rules={"requires_degree": True},
+            )
+            parsed = ParsedProfileResult(
+                profile_id="test",
+                label="Test",
+                lang="en",
+                engine_used="test",
+                recovered_text="Python",
+                fields={"education": [{"degree": deg_text, "institution": "Test Org"}]},
+            )
+            return run_lexical_and_boolean_match(parsed, jd, [])["knockout_results"]["checks"][
+                "requires_degree"
+            ]["status"]
+
+        self.assertEqual(_eval_deg("Data Science Bootcamp Certificate"), "FAIL")
+        self.assertEqual(_eval_deg("Software Engineering Bootcamp"), "FAIL")
+        self.assertEqual(_eval_deg("High School Diploma"), "FAIL")
+        self.assertEqual(_eval_deg("MS Office Specialist"), "FAIL")
+        self.assertEqual(_eval_deg("B.S. in Computer Science"), "PASS")
+        self.assertEqual(_eval_deg("Bilişim Sistemleri ve Teknolojileri - Lisans"), "PASS")
+        self.assertEqual(_eval_deg("Önlisans, Bilgisayar Programcılığı"), "PASS")
+
+        # 4. W&B / Weights & Biases must NOT collide with "W. B." or "weights, biases"
+        hits_wb_false = extract_taxonomy_hits(
+            "Experiment tracking with W&B",
+            "Co-authored by W. B. Smith on neural network weights, biases, and gradients.",
+            lang="en",
+        )
+        self.assertIn("weights & biases", hits_wb_false["jd_concepts"])
+        self.assertNotIn("weights & biases", hits_wb_false["matched_concepts"])
+
+        hits_wb_true = extract_taxonomy_hits(
+            "Experiment tracking with W&B",
+            "Tracked training ablations using W&B and MLflow.",
+            lang="en",
+        )
+        self.assertIn("weights & biases", hits_wb_true["matched_concepts"])
+
+        hits_weights_true = extract_taxonomy_hits(
+            "Experiment tracking with Weights & Biases",
+            "Logged metrics to Weights & Biases.",
+            lang="en",
+        )
+        self.assertIn("weights & biases", hits_weights_true["matched_concepts"])
+
+        wb_bool_false, _ = evaluate_boolean_query(
+            '"Weights & Biases"',
+            "Neural network weights, biases, and activations.",
+            lang="en",
+            mode="exact",
+        )
+        self.assertFalse(wb_bool_false)
+        wb_bool_true, _ = evaluate_boolean_query(
+            '"Weights & Biases"',
+            "Tracked runs in Weights & Biases.",
+            lang="en",
+            mode="exact",
+        )
+        self.assertTrue(wb_bool_true)
+
 
 if __name__ == "__main__":
     unittest.main()
