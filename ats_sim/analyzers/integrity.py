@@ -15,9 +15,23 @@ if TYPE_CHECKING:
     from ats_sim.ground_truth import GroundTruthCV
 
 _TURKISH_UPPER_MAP = str.maketrans({"İ": "i", "I": "ı"})
+_TURKISH_LOWER_MAP = str.maketrans({"i": "İ", "ı": "I"})
 _WORD_TOKEN_RE = re.compile(r"[^\W_]+(?:\+\+)?", re.UNICODE)
+_MONTH_NAME_PATTERN = (
+    r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|"
+    r"Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?|"
+    r"Oca(?:k)?|Şub(?:at)?|Mar(?:t)?|Nis(?:an)?|May(?:ıs)?|Haz(?:iran)?|"
+    r"Tem(?:muz)?|Ağu(?:stos)?|Eyl(?:ül)?|Eki(?:m)?|Kas(?:ım)?|Ara(?:lık)?)"
+)
+_SINGLE_DATE_PATTERN = rf"(?:\d{{1,2}}/\d{{4}}|(?:19|20)\d{{2}}|{_MONTH_NAME_PATTERN}\s+(?:19|20)\d{{2}})"
+_END_DATE_PATTERN = rf"(?:{_SINGLE_DATE_PATTERN}|present|current|ongoing|now|halen|devam\s+ediyor|günümüz)"
 _DATE_RANGE_RE = re.compile(
-    r"^(?:\d{2}/\d{4}|(?:19|20)\d{2})\s*[–—-]\s*(?:\d{2}/\d{4}|(?:19|20)\d{2}|present|devam\s+ediyor)$",
+    rf"^(?:{_SINGLE_DATE_PATTERN}\s*[–—-]\s*{_END_DATE_PATTERN}|{_SINGLE_DATE_PATTERN}|present|current|halen|devam\s+ediyor|günümüz)$",
+    re.IGNORECASE,
+)
+_LINK_PILLS_RE = re.compile(r"^(?:\[[^\]]+\]\s*)+$")
+_GPA_BADGE_RE = re.compile(
+    r"^\(?(?:gpa|gno)\s*:?\s*\d+(?:[.,]\d+)?(?:\s*/\s*\d+(?:[.,]\d+)?)?\)?$",
     re.IGNORECASE,
 )
 _PAGE_COUNTER_RE = re.compile(r"^(?:page|sayfa)\s+\d+\s*/\s*\d+$", re.IGNORECASE)
@@ -212,13 +226,21 @@ def _infer_section_from_context(text_chunk: str, gt: GroundTruthCV) -> str:
     return "body"
 
 
+def _to_upper(text: str, lang: str = "en") -> str:
+    """Uppercase text with Turkish `i -> İ` / `ı -> I` folding when `lang` is Turkish."""
+    nfkc = unicodedata.normalize("NFKC", text)
+    if lang.strip().lower().startswith("tr"):
+        return nfkc.translate(_TURKISH_LOWER_MAP).upper()
+    return nfkc.upper()
+
+
 def _locate_anchor(
     anchor: str,
     raw_lines: list[str],
     norm_flat: str,
     gt: GroundTruthCV,
 ) -> int:
-    """Locate the first canonical character offset of an anchor in normalized text."""
+    """Locate the first canonical character offset of an anchor in `norm_flat`."""
     norm_anchor = normalize_text(anchor, gt.lang)
     if not norm_anchor:
         return -1
@@ -233,13 +255,32 @@ def _locate_anchor(
         for line in raw_lines:
             norm_line = normalize_text(line, gt.lang)
             if norm_line == norm_anchor:
-                return offset
+                if norm_flat[offset : offset + len(norm_anchor)] == norm_anchor:
+                    return offset
+                matched_pos = norm_flat.find(norm_anchor, max(0, offset - 8))
+                return matched_pos if matched_pos >= 0 else offset
             if norm_line:
                 offset += len(norm_line) + 1
-        # Fall back to exact uppercase heading match if embedded on a line.
-        upper_match = re.search(rf"(?<!\w){re.escape(anchor.upper())}(?!\w)", "\n".join(raw_lines))
-        if upper_match:
-            return upper_match.start()
+
+        # Fall back to Turkish-aware uppercase heading inside a line, mapping to norm_flat offset.
+        upper_heading = _to_upper(anchor, gt.lang)
+        upper_re = re.compile(rf"(?<!\w){re.escape(upper_heading)}(?!\w)")
+        norm_word_re = re.compile(rf"(?<!\w){re.escape(norm_anchor)}(?!\w)")
+        offset = 0
+        for line in raw_lines:
+            norm_line = normalize_text(line, gt.lang)
+            if not norm_line:
+                continue
+            if upper_re.search(unicodedata.normalize("NFKC", line)):
+                m_norm = norm_word_re.search(norm_line)
+                if m_norm:
+                    candidate_pos = offset + m_norm.start()
+                    if norm_flat[candidate_pos : candidate_pos + len(norm_anchor)] == norm_anchor:
+                        return candidate_pos
+                    matched_pos = norm_flat.find(norm_anchor, max(0, candidate_pos - 8))
+                    if matched_pos >= 0:
+                        return matched_pos
+            offset += len(norm_line) + 1
 
     pos = norm_flat.find(norm_anchor)
     if pos >= 0:
@@ -328,12 +369,53 @@ def _map_segment_to_gt_columns(segment: str, gt: GroundTruthCV) -> list[str]:
     return matched
 
 
+def _map_segments_to_columns(
+    segments: list[str],
+    gt: GroundTruthCV,
+) -> tuple[list[str], int]:
+    """Map multi-column segments to ground-truth columns or distinct sections.
+
+    Returns ``(matched_columns, segments_with_distinct_matches)``.
+    """
+    matched_cols: list[str] = []
+    segment_match_sets: list[set[str]] = []
+
+    for seg in segments:
+        seg_cols = set(_map_segment_to_gt_columns(seg, gt))
+        if not seg_cols:
+            heading_sec = _match_heading_section(seg, gt)
+            if heading_sec is not None:
+                seg_cols.add(f"section:{heading_sec}")
+            else:
+                inferred = _infer_section_from_context(seg, gt)
+                if inferred != "body":
+                    seg_cols.add(f"section:{inferred}")
+        segment_match_sets.append(seg_cols)
+        for col in sorted(seg_cols):
+            if col not in matched_cols:
+                matched_cols.append(col)
+
+    distinct_contributing = sum(1 for cols in segment_match_sets if cols)
+    # Require at least 2 distinct columns/sections across at least 2 distinct segments
+    # so right-aligned single-column rows are never misclassified as column merges.
+    if len(matched_cols) < 2 or distinct_contributing < 2:
+        return [], 0
+    return matched_cols, distinct_contributing
+
+
 def _is_right_aligned_meta_pair(segments: list[str], gt: GroundTruthCV) -> bool:
-    """Return True for single-row `title + right-aligned date` or `footer + page` pairs."""
+    """Return True for single-row `title + right-aligned date/badge` or `footer + page` pairs."""
     if len(segments) != 2:
         return False
     right = segments[1].strip()
-    if _DATE_RANGE_RE.match(right) or _PAGE_COUNTER_RE.match(right):
+    if (
+        _DATE_RANGE_RE.match(right)
+        or _PAGE_COUNTER_RE.match(right)
+        or _LINK_PILLS_RE.match(right)
+        or _GPA_BADGE_RE.match(right)
+    ):
+        return True
+    if gt.location and normalize_text(right, gt.lang) == normalize_text(gt.location, gt.lang):
         return True
     return _is_footer_line(segments[0], gt) and _PAGE_COUNTER_RE.match(right) is not None
 
@@ -403,12 +485,9 @@ def _detect_horizontal_column_merges(
     if res.engine == "pdftotext_bbox" and bbox_bands:
         for idx, band in enumerate(bbox_bands):
             joined = " ".join(band["segments"])
-            matched_cols: list[str] = []
-            for seg in band["segments"]:
-                for col in _map_segment_to_gt_columns(seg, gt):
-                    if col not in matched_cols:
-                        matched_cols.append(col)
-            section = "body"
+            matched_cols, _ = _map_segments_to_columns(band["segments"], gt)
+            if not matched_cols:
+                continue
             if any(c.startswith("header_col") for c in matched_cols):
                 section = "header"
             elif any(c.startswith("skills_col") for c in matched_cols):
@@ -442,14 +521,13 @@ def _detect_horizontal_column_merges(
         if not stripped:
             continue
 
-        # 1) Multi-space gap detection (>= 4 consecutive spaces between segments).
+        # 1) Multi-space gap detection (>= 4 consecutive spaces between segments), gated on
+        # mapping >= 2 distinct ground-truth columns/sections across >= 2 segments.
         segments = [seg.strip() for seg in _MULTI_SPACE_SPLIT_RE.split(stripped) if seg.strip()]
         if len(segments) >= 2 and not _is_right_aligned_meta_pair(segments, gt):
-            matched_cols: list[str] = []
-            for seg in segments:
-                for col in _map_segment_to_gt_columns(seg, gt):
-                    if col not in matched_cols:
-                        matched_cols.append(col)
+            matched_cols, _ = _map_segments_to_columns(segments, gt)
+            if not matched_cols:
+                continue
 
             section = current_section
             if any(c.startswith("header_col") for c in matched_cols):
@@ -574,8 +652,10 @@ def _audit_links(
     global_annot_uris: set[str],
 ) -> tuple[list[str], list[str], list[dict[str, Any]]]:
     """Check which ground-truth URIs are absent from plain text and PDF link annotations."""
-    norm_plain = normalize_text(plain_text, gt.lang)
-    plain_compact = re.sub(r"\s+", "", norm_plain)
+    # URLs are ASCII/protocol identifiers; use ASCII case folding ("I" -> "i", not "ı")
+    # so uppercase "I" inside Turkish CV URLs does not mismatch _strip_url_core().
+    ascii_plain = normalize_text(plain_text, lang="en")
+    ascii_compact = re.sub(r"\s+", "", ascii_plain)
     engine_annot_uris = {
         _strip_url_core(str(link.get("uri") or ""))
         for link in res.links
@@ -591,8 +671,8 @@ def _audit_links(
     for rec in gt.expected_link_records:
         uri = rec["uri"]
         core = _strip_url_core(uri)
-        in_plain_text = bool(core) and (core in norm_plain or core in plain_compact)
-        exact_uri_in_text = uri.lower() in norm_plain
+        in_plain_text = bool(core) and (core in ascii_plain or core in ascii_compact)
+        exact_uri_in_text = unicodedata.normalize("NFKC", uri).lower() in ascii_plain
         in_engine_annots = core in engine_annot_uris
         in_pdf_annots = core in annot_reference_uris
 

@@ -705,6 +705,205 @@ class TestGroundTruthAndIntegrity(unittest.TestCase):
         self.assertNotIn("https://doi.org/10.31202/ecjse.1747013", pymupdf_en.missing_annotation_urls)
         self.assertIn("https://doi.org/10.31202/ecjse.1747013", pymupdf_en.hidden_link_urls)
 
+    def test_audit_links_handles_uppercase_i_in_turkish_mode(self):
+        from dataclasses import replace
+
+        from ats_sim.analyzers.integrity import analyze_extraction_integrity
+        from ats_sim.extractors.base import ExtractionResult
+        from ats_sim.ground_truth import load_ground_truth
+
+        gt_tr = load_ground_truth("tr", DEFAULT_BLOG_ROOT)
+        custom_records = list(gt_tr.expected_link_records) + [
+            {"uri": "https://github.com/Org/AI-Tool", "display": "github.com/Org/AI-Tool", "source": "project"}
+        ]
+        gt_custom = replace(
+            gt_tr,
+            expected_urls=list(gt_tr.expected_urls) + ["https://github.com/Org/AI-Tool"],
+            expected_link_records=custom_records,
+        )
+
+        res = ExtractionResult(
+            engine="tika_text",
+            status="OK",
+            raw_text="Nazmi Yücel Çan\nhttps://github.com/Org/AI-Tool\n",
+            lines=["Nazmi Yücel Çan", "https://github.com/Org/AI-Tool"],
+        )
+        rep = analyze_extraction_integrity(gt_custom, {"tika_text": res})["tika_text"]
+        self.assertNotIn("https://github.com/Org/AI-Tool", rep.hidden_link_urls)
+        ai_audit = next(item for item in rep.link_audit if item["uri"] == "https://github.com/Org/AI-Tool")
+        self.assertTrue(ai_audit["in_plain_text"])
+        self.assertTrue(ai_audit["exact_uri_in_text"])
+
+    def test_locate_anchor_turkish_embedded_heading_uses_norm_flat_offsets(self):
+        from ats_sim.analyzers.integrity import analyze_extraction_integrity, normalize_text
+        from ats_sim.extractors.base import ExtractionResult
+        from ats_sim.ground_truth import load_ground_truth
+
+        gt_tr = load_ground_truth("tr", DEFAULT_BLOG_ROOT)
+        # 1) Lowercase prose mentions "eğitim bilgileri" BEFORE the real uppercase Turkish
+        #    embedded heading "EĞİTİM BİLGİLERİ" (which anchor.upper() mangles to "EĞITIM BILGILERI").
+        # 2) Heavy whitespace padding before the embedded heading exposes raw-vs-norm_flat offset drift.
+        text = (
+            "Nazmi Yücel Çan\n"
+            "TEKNİK PROFİL\n"
+            "Önceki eğitim bilgileri özeti        ve        Edge AI\n"
+            "Bölüm:    EĞİTİM BİLGİLERİ    Burdur Mehmet Akif Ersoy Üniversitesi\n"
+            "09/2022 – 06/2026\n"
+        )
+        res = ExtractionResult(
+            engine="pdftotext_layout",
+            status="OK",
+            raw_text=text,
+            lines=[ln.rstrip() for ln in text.splitlines() if ln.strip()],
+        )
+        rep = analyze_extraction_integrity(gt_tr, {"pdftotext_layout": res})["pdftotext_layout"]
+        norm_flat = normalize_text(text, "tr")
+        edu_pos = rep.anchor_positions["Eğitim Bilgileri"]
+        inst_pos = rep.anchor_positions["Burdur Mehmet Akif Ersoy Üniversitesi"]
+        self.assertEqual(
+            norm_flat[edu_pos : edu_pos + len("eğitim bilgileri")],
+            "eğitim bilgileri",
+        )
+        # Must match the embedded heading AFTER "özeti", NOT the earlier lowercase prose mention.
+        self.assertGreater(edu_pos, norm_flat.find("özeti"))
+        self.assertLess(edu_pos, inst_pos)
+        self.assertEqual(rep.reading_order_inversions, 0)
+
+        # Also check English embedded uppercase heading after whitespace padding returns norm_flat offset.
+        gt_en = load_ground_truth("en", DEFAULT_BLOG_ROOT)
+        en_text = (
+            "Nazmi Yücel Çan\n"
+            "TECHNICAL PROFILE\n"
+            "Prior experience        with        computer vision\n"
+            "Section:   EXPERIENCE   Deep Think Technology\n"
+            "02/2026 – 06/2026\n"
+        )
+        en_res = ExtractionResult(
+            engine="pdftotext_layout",
+            status="OK",
+            raw_text=en_text,
+            lines=[ln.rstrip() for ln in en_text.splitlines() if ln.strip()],
+        )
+        en_rep = analyze_extraction_integrity(gt_en, {"pdftotext_layout": en_res})["pdftotext_layout"]
+        en_norm = normalize_text(en_text, "en")
+        exp_pos = en_rep.anchor_positions["Experience"]
+        self.assertEqual(en_norm[exp_pos : exp_pos + len("experience")], "experience")
+        self.assertGreater(exp_pos, en_norm.find("vision"))
+        self.assertLess(exp_pos, en_rep.anchor_positions["Deep Think Technology"])
+        self.assertEqual(en_rep.reading_order_inversions, 0)
+
+    def test_right_aligned_month_year_and_unmapped_gaps_not_flagged_as_column_merges(self):
+        from ats_sim.analyzers.integrity import analyze_extraction_integrity
+        from ats_sim.extractors.base import ExtractionResult
+        from ats_sim.ground_truth import load_ground_truth
+
+        gt_en = load_ground_truth("en", DEFAULT_BLOG_ROOT)
+        layout_text = (
+            "Nazmi Yücel Çan\n"
+            "EXPERIENCE\n"
+            "Machine Learning Intern at Deep Think Technology          May 2024 – Present\n"
+            "Research Assistant at Vision Lab                        05/2023 – Halen\n"
+            "DocNeedle — Schema-Guided Local Document Information Extraction Engine    [GitHub]\n"
+            "Generic Left Summary Label                              Right Location Badge\n"
+        )
+        bbox_blocks = [
+            {
+                "page": 1,
+                "x0": 22.0,
+                "y0": 100.0,
+                "x1": 240.0,
+                "y1": 110.0,
+                "text": "Machine Learning Intern at Deep Think Technology",
+                "kind": "line",
+            },
+            {
+                "page": 1,
+                "x0": 460.0,
+                "y0": 100.0,
+                "x1": 560.0,
+                "y1": 110.0,
+                "text": "May 2024 – Present",
+                "kind": "line",
+            },
+            {
+                "page": 1,
+                "x0": 22.0,
+                "y0": 120.0,
+                "x1": 200.0,
+                "y1": 130.0,
+                "text": "Generic Left Summary Label",
+                "kind": "line",
+            },
+            {
+                "page": 1,
+                "x0": 430.0,
+                "y0": 120.0,
+                "x1": 560.0,
+                "y1": 130.0,
+                "text": "Right Location Badge",
+                "kind": "line",
+            },
+        ]
+        reports = analyze_extraction_integrity(
+            gt_en,
+            {
+                "pdftotext_layout": ExtractionResult(
+                    engine="pdftotext_layout",
+                    status="OK",
+                    raw_text=layout_text,
+                    lines=[ln.rstrip() for ln in layout_text.splitlines() if ln.strip()],
+                ),
+                "pdftotext_bbox": ExtractionResult(
+                    engine="pdftotext_bbox",
+                    status="OK",
+                    raw_text=layout_text,
+                    lines=[ln.rstrip() for ln in layout_text.splitlines() if ln.strip()],
+                    blocks=bbox_blocks,
+                ),
+            },
+        )
+        self.assertEqual(reports["pdftotext_layout"].horizontal_column_merges, [])
+        self.assertEqual(reports["pdftotext_bbox"].horizontal_column_merges, [])
+
+    @unittest.skipUnless(
+        shutil.which("java") is not None
+        and (Path(__file__).resolve().parent.parent / ".cache" / "ats_jars" / "pdfbox-app-3.0.8.jar").is_file()
+        and (Path(__file__).resolve().parent.parent / ".cache" / "ats_jars" / "tika-app-3.4.0.jar").is_file(),
+        "Java runtime or cached PDFBox/Tika JARs not available",
+    )
+    def test_integrity_analyzes_real_java_extractors_on_en_pdf(self):
+        from ats_sim.analyzers.integrity import analyze_extraction_integrity
+        from ats_sim.extractors.pdfbox_tika import extract_pdfbox_tika
+        from ats_sim.ground_truth import load_ground_truth
+
+        en_pdf = DEFAULT_BLOG_ROOT / "docs/Nazmi-Yucel-Can_CV_EN.pdf"
+        gt_en = load_ground_truth("en", DEFAULT_BLOG_ROOT)
+        java_extractions = extract_pdfbox_tika(en_pdf, skip_download=True)
+        reports = analyze_extraction_integrity(gt_en, java_extractions)
+
+        pdfbox_sorted = reports["pdfbox_sorted"]
+        self.assertEqual(pdfbox_sorted.status, "OK")
+        self.assertGreater(pdfbox_sorted.token_recall, 0.95)
+        self.assertEqual(pdfbox_sorted.reading_order_inversions, 0)
+        self.assertGreaterEqual(len(pdfbox_sorted.horizontal_column_merges), 4)
+        self.assertEqual(pdfbox_sorted.footer_bleed_events, [])
+        self.assertEqual(pdfbox_sorted.ligature_or_encoding_corruptions, [])
+
+        tika_xml = reports["tika_xml"]
+        self.assertEqual(tika_xml.status, "OK")
+        self.assertGreater(tika_xml.token_recall, 0.95)
+        self.assertEqual(tika_xml.reading_order_inversions, 0)
+        self.assertEqual(tika_xml.horizontal_column_merges, [])
+        self.assertEqual(tika_xml.footer_bleed_events, [])
+        self.assertIn("https://github.com/N4YuC4/DocNeedle", tika_xml.hidden_link_urls)
+        self.assertIn("https://github.com/N4YuC4/DocNeedle", tika_xml.missing_annotation_urls)
+        self.assertNotIn("https://doi.org/10.31202/ecjse.1747013", tika_xml.missing_annotation_urls)
+
+        tika_text = reports["tika_text"]
+        self.assertEqual(tika_text.status, "OK")
+        self.assertNotIn("https://doi.org/10.31202/ecjse.1747013", tika_text.hidden_link_urls)
+        self.assertIn("https://github.com/N4YuC4/DocNeedle", tika_text.hidden_link_urls)
+
 
 if __name__ == "__main__":
     unittest.main()
