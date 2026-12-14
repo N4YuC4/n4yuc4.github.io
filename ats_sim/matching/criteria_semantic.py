@@ -572,6 +572,9 @@ def _eval_requirement_on_span(
     """Return `(status, match_quality)` or `None` for one `(requirement, span)` pair."""
     langs_to_check = ("tr", "en") if (jd_lang == "tr" and requirement.isascii()) else (jd_lang,)
     req_norm = normalize_text(requirement, lang=jd_lang, collapse_whitespace=True)
+    # Fold Turkish dotless 'ı' -> 'i' when indexing ASCII-keyed lookup tables so uppercase ASCII
+    # terms in Turkish JDs (e.g. "REST API", "ONNX RUNTIME") match cleanly.
+    req_lookup_key = req_norm.replace("ı", "i") if jd_lang == "tr" else req_norm
 
     # 1. Exact phrase match (highest precision)
     for chk_lang in langs_to_check:
@@ -590,7 +593,7 @@ def _eval_requirement_on_span(
             if canon not in concepts:
                 concepts.append(canon)
 
-    narrow_direct = _NARROW_DIRECT_ALIASES.get(req_norm)
+    narrow_direct = _NARROW_DIRECT_ALIASES.get(req_lookup_key)
     if concepts:
         best_partial_q = 0
         for canon in concepts:
@@ -624,7 +627,7 @@ def _eval_requirement_on_span(
             return "Partial", best_partial_q
 
     # 4. Explicit cross-concept partial relationships (e.g., SQL <-> PostgreSQL, pytest <-> unit testing)
-    related_concepts = _PARTIAL_RELATED_CONCEPTS.get(req_norm, ())
+    related_concepts = _PARTIAL_RELATED_CONCEPTS.get(req_lookup_key, ())
     for rel_canon in related_concepts:
         for alias in _COMPILED_TAXONOMY.get(rel_canon, ()):
             if any(
@@ -635,20 +638,25 @@ def _eval_requirement_on_span(
 
     # 5. Multi-word unmapped requirement fallback (custom JSON JDs)
     if not concepts:
-        req_tokens = [
-            tok
-            for tok in tokenize_text(requirement, lang=jd_lang, stemmed=True)
-            if tok not in _PARTIAL_STOPWORDS and len(tok) >= 2
-        ]
-        if len(req_tokens) >= 2:
-            span_tokens = span.views_by_lang[jd_lang].stemmed_set
-            if jd_lang == "tr":
+        best_unmapped: tuple[str, int] | None = None
+        for chk_lang in langs_to_check:
+            req_tokens = [
+                tok
+                for tok in tokenize_text(requirement, lang=chk_lang, stemmed=True)
+                if tok not in _PARTIAL_STOPWORDS and len(tok) >= 2
+            ]
+            if len(req_tokens) < 2:
+                continue
+            span_tokens = span.views_by_lang[chk_lang].stemmed_set
+            if chk_lang == "tr":
                 span_tokens = span_tokens | span.views_by_lang["tr"].folded_stemmed_set
             matched_cnt = sum(1 for tok in req_tokens if tok in span_tokens)
             if matched_cnt == len(req_tokens):
                 return "Meets", 2
             if len(req_tokens) >= 3 and matched_cnt >= 2 and (matched_cnt / len(req_tokens)) >= 0.5:
-                return "Partial", 1
+                best_unmapped = ("Partial", 1)
+        if best_unmapped is not None:
+            return best_unmapped
 
     return None
 

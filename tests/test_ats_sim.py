@@ -2292,6 +2292,66 @@ class TestCriteriaAndSemanticMatcher(unittest.TestCase):
         self.assertIn(by_tr["Doğal Dil İşleme"]["evidence_span"], parsed_tr_upper.recovered_text)
         self.assertEqual(by_tr["Kubernetes"]["status"], "Missing")
 
+    def test_review_round1_turkish_ascii_i_criteria_dict_lookup(self):
+        from ats_sim.analyzers.profiles import ParsedProfileResult
+        from ats_sim.matching.corpus import JobPosting
+        from ats_sim.matching.criteria_semantic import run_criteria_and_semantic_match
+
+        jd_tr = JobPosting(
+            jd_id="tr_ascii_i_lookup",
+            title="Yapay Zeka Servisleme Mühendisi",
+            lang="tr",
+            is_structured=True,
+            raw_jd_text="REST API, ONNX RUNTIME ve dağıtık çıkarım deneyimi.",
+            must_have_skills=["REST API", "ONNX RUNTIME", "DISTRIBUTED INFERENCE"],
+        )
+
+        parsed_partial = ParsedProfileResult(
+            profile_id="tr_kariyer_hrpeak_class",
+            label="TR Class",
+            lang="tr",
+            engine_used="pdftotext_default",
+            recovered_text=(
+                "MESLEKİ DENEYİM\n"
+                "FastAPI ile yüksek hacimli çıkarım uç noktaları geliştirdim.\n"
+                "Eğitilen modelleri ONNX formatına aktardım ve distributed inference denemeleri yaptım."
+            ),
+            fields={},
+        )
+        res_partial = run_criteria_and_semantic_match(parsed_partial, jd_tr, use_semantic=False)
+        by_partial = {row["requirement"]: row for row in res_partial["criteria_matrix"]}
+
+        # REST API -> FastAPI partial relationship must not fail due to TR "I -> ı" folding ("rest apı")
+        self.assertEqual(by_partial["REST API"]["status"], "Partial")
+        self.assertIsNotNone(by_partial["REST API"]["evidence_span"])
+        self.assertIn(by_partial["REST API"]["evidence_span"], parsed_partial.recovered_text)
+
+        # Uppercase "ONNX RUNTIME" must respect _NARROW_DIRECT_ALIASES: bare "ONNX" is Partial, not Meets
+        self.assertEqual(by_partial["ONNX RUNTIME"]["status"], "Partial")
+        self.assertIsNotNone(by_partial["ONNX RUNTIME"]["evidence_span"])
+        self.assertIn(by_partial["ONNX RUNTIME"]["evidence_span"], parsed_partial.recovered_text)
+
+        # Multi-word ASCII uppercase requirement in TR JD must still match lowercase English phrase
+        self.assertEqual(by_partial["DISTRIBUTED INFERENCE"]["status"], "Meets")
+        self.assertIn(
+            by_partial["DISTRIBUTED INFERENCE"]["evidence_span"],
+            parsed_partial.recovered_text,
+        )
+
+        # Full "ONNX Runtime" in TR CV must award Meets for uppercase "ONNX RUNTIME"
+        parsed_meets = ParsedProfileResult(
+            profile_id="tr_kariyer_hrpeak_class",
+            label="TR Class",
+            lang="tr",
+            engine_used="pdftotext_default",
+            recovered_text="ONNX Runtime (ORT Mobile) ve FastAPI ile üretim servisi geliştirdim.",
+            fields={},
+        )
+        res_meets = run_criteria_and_semantic_match(parsed_meets, jd_tr, use_semantic=False)
+        by_meets = {row["requirement"]: row for row in res_meets["criteria_matrix"]}
+        self.assertEqual(by_meets["ONNX RUNTIME"]["status"], "Meets")
+        self.assertIn(by_meets["ONNX RUNTIME"]["evidence_span"], parsed_meets.recovered_text)
+
     def test_empty_short_punctuation_and_unstructured_jd_boundaries(self):
         from ats_sim.analyzers.profiles import ParsedProfileResult
         from ats_sim.matching.corpus import JobPosting, get_builtin_jds
