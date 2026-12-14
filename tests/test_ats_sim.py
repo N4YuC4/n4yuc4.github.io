@@ -905,5 +905,335 @@ class TestGroundTruthAndIntegrity(unittest.TestCase):
         self.assertIn("https://github.com/N4YuC4/DocNeedle", tika_text.hidden_link_urls)
 
 
+def _java_jars_ready() -> bool:
+    cache_dir = Path(__file__).resolve().parent.parent / ".cache" / "ats_jars"
+    return (
+        shutil.which("java") is not None
+        and (cache_dir / "pdfbox-app-3.0.8.jar").is_file()
+        and (cache_dir / "tika-app-3.4.0.jar").is_file()
+    )
+
+
+class TestATSProfiles(unittest.TestCase):
+    """Verify 4 real-world ATS behavioral profiles, deterministic field parsers, and isolation."""
+
+    @unittest.skipUnless(shutil.which("pdftotext") is not None, "pdftotext not available")
+    def test_workday_flags_missing_phone_and_unmapped_headers_on_en_pdf(self):
+        from datetime import date
+
+        from ats_sim.analyzers.profiles import ParsedProfileResult, run_ats_profiles
+        from ats_sim.extractors import run_all_extractors
+        from ats_sim.ground_truth import load_ground_truth
+
+        en_pdf = DEFAULT_BLOG_ROOT / "docs/Nazmi-Yucel-Can_CV_EN.pdf"
+        gt_en = load_ground_truth("en", DEFAULT_BLOG_ROOT)
+        extractions = run_all_extractors(
+            en_pdf,
+            no_java=not _java_jars_ready(),
+            skip_download=True,
+        )
+
+        profiles = run_ats_profiles(gt_en, extractions, reference_date=date(2026, 12, 14))
+        self.assertEqual(
+            set(profiles.keys()),
+            {
+                "workday_taleo_class",
+                "tr_kariyer_hrpeak_class",
+                "textkernel_lever_class",
+                "greenhouse_ashby_class",
+            },
+        )
+        wd = profiles["workday_taleo_class"]
+        self.assertIsInstance(wd, ParsedProfileResult)
+        self.assertEqual(wd.field_statuses["phone"]["status"], "Dropped")
+        self.assertIsNone(wd.fields.get("phone"))
+        self.assertEqual(wd.fields.get("experience_months"), 4)
+        self.assertEqual(wd.fields["experiences"][0]["company"], "Deep Think Technology")
+        self.assertEqual(wd.fields["experiences"][0]["title"], "Machine Learning Intern")
+        self.assertIn(wd.field_statuses["summary"]["status"], {"Misclassified", "Dropped"})
+        self.assertIn(wd.field_statuses["projects"]["status"], {"Misclassified", "Dropped"})
+        self.assertIn(wd.field_statuses["publications"]["status"], {"Misclassified", "Dropped"})
+
+        joined_anomalies = "\n".join(wd.anomalies)
+        self.assertTrue(
+            "TECHNICAL PROFILE" in joined_anomalies or "PROJECTS" in joined_anomalies,
+            f"Expected non-standard header warning in anomalies, got: {wd.anomalies}",
+        )
+        self.assertIn(wd.field_statuses["skills"]["status"], {"Corrupted", "Misclassified"})
+
+    @unittest.skipUnless(shutil.which("pdftotext") is not None, "pdftotext not available")
+    def test_workday_cross_check_on_tr_pdf_drops_turkish_sections(self):
+        from datetime import date
+
+        from ats_sim.analyzers.profiles import run_ats_profiles
+        from ats_sim.extractors import run_all_extractors
+        from ats_sim.ground_truth import load_ground_truth
+
+        tr_pdf = DEFAULT_BLOG_ROOT / "docs/tr/Nazmi-Yucel-Can_CV_TR.pdf"
+        gt_tr = load_ground_truth("tr", DEFAULT_BLOG_ROOT)
+        extractions = run_all_extractors(
+            tr_pdf,
+            no_java=not _java_jars_ready(),
+            skip_download=True,
+        )
+
+        profiles = run_ats_profiles(gt_tr, extractions, reference_date=date(2026, 12, 14))
+        wd = profiles["workday_taleo_class"]
+        self.assertEqual(wd.lang, "tr")
+        self.assertIn(wd.field_statuses["experience"]["status"], {"Misclassified", "Dropped"})
+        self.assertIn(wd.field_statuses["education"]["status"], {"Misclassified", "Dropped"})
+        self.assertIn(wd.field_statuses["skills"]["status"], {"Misclassified", "Dropped"})
+        self.assertEqual(wd.fields.get("experience_months"), 0)
+
+        joined_anomalies = "\n".join(wd.anomalies)
+        self.assertTrue(
+            "MESLEKİ DENEYİM" in joined_anomalies or "EĞİTİM BİLGİLERİ" in joined_anomalies,
+            f"Expected Turkish heading rejection in anomalies, got: {wd.anomalies}",
+        )
+
+    @unittest.skipUnless(shutil.which("pdftotext") is not None, "pdftotext not available")
+    def test_tr_kariyer_profile_parses_turkish_headings_and_detects_footer_bleed(self):
+        from datetime import date
+
+        from ats_sim.analyzers.profiles import run_ats_profiles
+        from ats_sim.extractors import run_all_extractors
+        from ats_sim.ground_truth import load_ground_truth
+
+        tr_pdf = DEFAULT_BLOG_ROOT / "docs/tr/Nazmi-Yucel-Can_CV_TR.pdf"
+        gt_tr = load_ground_truth("tr", DEFAULT_BLOG_ROOT)
+        extractions = run_all_extractors(
+            tr_pdf,
+            no_java=not _java_jars_ready(),
+            skip_download=True,
+        )
+
+        profiles = run_ats_profiles(gt_tr, extractions, reference_date=date(2026, 12, 14))
+        tr_prof = profiles["tr_kariyer_hrpeak_class"]
+
+        self.assertTrue(tr_prof.sections.get("education"))
+        edu_text = " ".join(tr_prof.sections["education"])
+        self.assertIn("Burdur Mehmet Akif Ersoy Üniversitesi", edu_text)
+        self.assertNotIn("i\u0307", tr_prof.recovered_text)
+
+        self.assertEqual(tr_prof.fields["experiences"][0]["company"], "Deep Think Teknoloji")
+        self.assertEqual(tr_prof.fields["experiences"][0]["title"], "Makine Öğrenimi Stajyeri")
+        self.assertEqual(tr_prof.fields.get("experience_months"), 4)
+
+        self.assertTrue(tr_prof.fields["education"])
+        edu_rec = tr_prof.fields["education"][0]
+        self.assertEqual(edu_rec["gpa"], "3.17/4.00")
+        self.assertIn("09/2022", edu_rec["dates"])
+        self.assertIn("06/2026", edu_rec["dates"])
+
+        joined_anomalies = "\n".join(tr_prof.anomalies)
+        self.assertIn("Nazmi Yücel Çan – CV", joined_anomalies)
+        self.assertTrue(
+            "education" in joined_anomalies.lower() or "eğitim" in joined_anomalies.lower(),
+            f"Expected footer bleed inside education in anomalies, got: {tr_prof.anomalies}",
+        )
+
+    @unittest.skipUnless(shutil.which("pdftotext") is not None, "pdftotext not available")
+    def test_greenhouse_ashby_recovers_embedded_uris(self):
+        import pymupdf
+
+        from ats_sim.analyzers.profiles import run_ats_profiles
+        from ats_sim.extractors import run_all_extractors
+        from ats_sim.extractors.base import ExtractionResult
+        from ats_sim.extractors.mupdf_pdfminer import extract_mupdf_pdfminer
+        from ats_sim.ground_truth import load_ground_truth
+
+        en_pdf = DEFAULT_BLOG_ROOT / "docs/Nazmi-Yucel-Can_CV_EN.pdf"
+        gt_en = load_ground_truth("en", DEFAULT_BLOG_ROOT)
+        extractions = run_all_extractors(
+            en_pdf,
+            no_java=not _java_jars_ready(),
+            skip_download=True,
+        )
+
+        real_profiles = run_ats_profiles(gt_en, extractions)
+        real_gh = real_profiles["greenhouse_ashby_class"]
+        real_wd = real_profiles["workday_taleo_class"]
+
+        # (a) On real compiled EN PDF: WeasyPrint emitted only the DOI /Annot URI
+        self.assertIn("[Link] (https://doi.org/10.31202/ecjse.1747013)", real_gh.recovered_text)
+        self.assertIn("WikiLinks", real_gh.recovered_text)
+        self.assertNotIn("[Link]", real_gh.fields["links"]["unlinked_labels"])
+        self.assertIn(
+            "https://doi.org/10.31202/ecjse.1747013",
+            real_gh.fields["links"]["annotation_uris"],
+        )
+        self.assertNotIn("https://doi.org/10.31202/ecjse.1747013", real_wd.recovered_text)
+        self.assertIn("[Link]", real_wd.recovered_text)
+        self.assertIn("[GitHub]", real_wd.recovered_text)
+        self.assertTrue(
+            any("[GitHub]" in msg for msg in real_gh.anomalies),
+            f"Expected unlinked [GitHub] label warning in anomalies, got: {real_gh.anomalies}",
+        )
+
+        # (b) On annotated PyMuPDF PDF fixture: Greenhouse/Ashby recovers GitHub + mailto URIs
+        with tempfile.TemporaryDirectory() as tmpdir:
+            pdf_path = Path(tmpdir) / "annotated_cv.pdf"
+            doc = pymupdf.open()
+            page = doc.new_page()
+            page.insert_textbox(pymupdf.Rect(40, 20, 320, 44), "Nazmi Yücel Çan", fontsize=11)
+            mail_rect = pymupdf.Rect(40, 50, 260, 74)
+            page.insert_textbox(mail_rect, "yucelcan028@gmail.com", fontsize=10)
+            page.insert_link(
+                {
+                    "kind": pymupdf.LINK_URI,
+                    "from": mail_rect,
+                    "uri": "mailto:yucelcan028@gmail.com",
+                }
+            )
+            page.insert_textbox(pymupdf.Rect(40, 82, 220, 106), "PROJECTS", fontsize=10)
+            proj_rect = pymupdf.Rect(40, 110, 380, 134)
+            page.insert_textbox(proj_rect, "DocNeedle [GitHub]", fontsize=10)
+            page.insert_link(
+                {
+                    "kind": pymupdf.LINK_URI,
+                    "from": pymupdf.Rect(95, 110, 165, 134),
+                    "uri": "https://github.com/N4YuC4/DocNeedle",
+                }
+            )
+            doc.save(str(pdf_path))
+            doc.close()
+
+            mupdf_res = extract_mupdf_pdfminer(pdf_path)["pymupdf_blocks"]
+            plain_only = ExtractionResult(
+                engine="pdfbox_sorted",
+                status="OK",
+                raw_text=mupdf_res.raw_text,
+                lines=list(mupdf_res.lines),
+            )
+            synth_extractions = {
+                "pymupdf_blocks": mupdf_res,
+                "pdfbox_sorted": plain_only,
+                "pdftotext_default": plain_only,
+            }
+            synth_profiles = run_ats_profiles(gt_en, synth_extractions)
+            synth_gh = synth_profiles["greenhouse_ashby_class"]
+            synth_wd = synth_profiles["workday_taleo_class"]
+
+            self.assertIn("[GitHub] (https://github.com/N4YuC4/DocNeedle)", synth_gh.recovered_text)
+            self.assertIn("mailto:yucelcan028@gmail.com", synth_gh.recovered_text)
+            self.assertIn(
+                "https://github.com/N4YuC4/DocNeedle",
+                synth_gh.fields["links"]["annotation_uris"],
+            )
+            self.assertNotIn("https://github.com/N4YuC4/DocNeedle", synth_wd.recovered_text)
+            self.assertIn("[GitHub]", synth_wd.recovered_text)
+
+    def test_recovered_text_excludes_unextracted_content(self):
+        from dataclasses import asdict
+        import json
+
+        from ats_sim.analyzers.profiles import run_ats_profiles
+        from ats_sim.extractors.base import ExtractionResult
+        from ats_sim.ground_truth import load_ground_truth
+
+        gt_en = load_ground_truth("en", DEFAULT_BLOG_ROOT)
+        partial_text = (
+            "Nazmi Yücel Çan\n"
+            "JUNIOR MACHINE LEARNING ENGINEER • Türkiye\n"
+            "yucelcan028@gmail.com\n"
+            "SUMMARY\n"
+            "Machine learning engineer working with PyTorch and Docker.\n"
+            "EXPERIENCE\n"
+            "Machine Learning Intern at Deep Think Technology 02/2026 – Present\n"
+            "• Built YOLOv8-seg vision pipeline.\n"
+            "EDUCATION\n"
+            "Bachelor of Science in Information Systems — Burdur Mehmet Akif Ersoy University (GPA: 3.17/4.00) 09/2022 – 06/2026\n"
+        )
+        synth_lines = [ln for ln in partial_text.splitlines() if ln.strip()]
+        synth_extractions = {
+            engine: ExtractionResult(
+                engine=engine,
+                status="OK",
+                raw_text=partial_text,
+                lines=list(synth_lines),
+            )
+            for engine in (
+                "pdfbox_sorted",
+                "pdftotext_layout",
+                "pdftotext_default",
+                "pdfminer_default",
+                "tika_xml",
+                "pymupdf_blocks",
+            )
+        }
+
+        profiles = run_ats_profiles(
+            gt_en,
+            synth_extractions,
+            reference_date=__import__("datetime").date(2026, 12, 14),
+        )
+        for pid, parsed in profiles.items():
+            self.assertNotIn("ONNX Runtime", parsed.recovered_text, msg=pid)
+            self.assertNotIn("onnx runtime", parsed.recovered_text.lower(), msg=pid)
+            self.assertEqual(parsed.fields.get("experience_months"), 10, msg=pid)
+            self.assertIsNone(parsed.fields.get("phone"), msg=pid)
+            json.dumps(asdict(parsed), ensure_ascii=False)
+
+    @unittest.skipUnless(shutil.which("pdftotext") is not None, "pdftotext not available")
+    def test_textkernel_lever_maps_projects_publications_and_skills_without_gt_leakage(self):
+        from ats_sim.analyzers.profiles import run_ats_profiles
+        from ats_sim.extractors import run_all_extractors
+        from ats_sim.ground_truth import load_ground_truth
+
+        en_pdf = DEFAULT_BLOG_ROOT / "docs/Nazmi-Yucel-Can_CV_EN.pdf"
+        gt_en = load_ground_truth("en", DEFAULT_BLOG_ROOT)
+        extractions = run_all_extractors(
+            en_pdf,
+            no_java=not _java_jars_ready(),
+            skip_download=True,
+        )
+        profiles = run_ats_profiles(gt_en, extractions)
+        tk = profiles["textkernel_lever_class"]
+
+        self.assertEqual(tk.field_statuses["projects"]["status"], "Matched")
+        self.assertEqual(tk.field_statuses["publications"]["status"], "Matched")
+        self.assertEqual(len(tk.fields["projects"]), 4)
+        self.assertEqual(len(tk.fields["publications"]), 1)
+        self.assertIn("PyTorch", tk.fields["skill_tokens"])
+        self.assertIn("ONNX Runtime", tk.fields["skill_tokens"])
+        # ORCID must never be misclassified as a phone number
+        self.assertIsNone(tk.fields.get("phone"))
+        # Tika trailing PDF outline must not pollute education
+        edu_joined = " ".join(tk.sections.get("education", []))
+        self.assertNotIn("Technical Profile", edu_joined)
+
+        # Fallback when Java is disabled
+        no_java_ext = run_all_extractors(en_pdf, no_java=True, skip_download=True)
+        no_java_profiles = run_ats_profiles(gt_en, no_java_ext)
+        self.assertEqual(no_java_profiles["textkernel_lever_class"].engine_used, "pdftotext_default")
+        self.assertEqual(no_java_profiles["workday_taleo_class"].engine_used, "pdftotext_layout")
+
+    def test_phone_parser_rejects_orcid_and_accepts_real_phone(self):
+        from datetime import date
+
+        from ats_sim.analyzers.field_parsers import extract_contact_fields, parse_date_range_months
+
+        lines_with_orcid = [
+            "Nazmi Yücel Çan",
+            "yucelcan028@gmail.com",
+            "orcid.org/0009-0009-5885-7406",
+        ]
+        contact = extract_contact_fields(lines_with_orcid)
+        self.assertEqual(contact["email"], "yucelcan028@gmail.com")
+        self.assertIsNone(contact["phone"])
+
+        lines_with_phone = [
+            "Nazmi Yücel Çan",
+            "yucelcan028@gmail.com | +90 555 123 45 67",
+            "orcid.org/0009-0009-5885-7406",
+        ]
+        contact2 = extract_contact_fields(lines_with_phone)
+        self.assertEqual(contact2["phone"], "+90 555 123 45 67")
+
+        self.assertEqual(parse_date_range_months("02/2026", "06/2026", date(2026, 12, 14)), 4)
+        self.assertEqual(parse_date_range_months("02/2026", "Devam Ediyor", date(2026, 12, 14)), 10)
+        self.assertEqual(parse_date_range_months("May 2025", "Present", date(2026, 12, 14)), 19)
+
+
 if __name__ == "__main__":
     unittest.main()
