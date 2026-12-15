@@ -5,9 +5,9 @@
     "lastName": "Çan",
     "title": "Junior Machine Learning Engineer",
     "profileImage": "",
-    "location": "Türkiye (Open to Relocation & Remote)"
+    "location": "Giresun, Ankara, Istanbul, Türkiye (Open to Relocation & Remote)"
   },
-  "technicalProfile": "Junior Machine Learning Engineer specializing in model development, optimization, and edge AI deployment. Reduced mT5 SLM model size 5x (from 500MB to 100MB) via pruning, 8-bit LoRA, and INT8 quantization. Following computer vision experience, currently focusing on Natural Language Processing (NLP). Co-authored a research paper published in El-Cezeri Journal (2026). Built DocNeedle, a 100% local document extraction system pairing Hybrid Visual RAG with a quantized multimodal LLM within 8 GB VRAM (+44 F1 pts on 50+ page docs in ExtractBench). Developed Zettelkasten AI Notes (Pupilica AI Hackathon Top 10 Finalist), featuring a Two-Tier Vector RAG pool, CPU cross-encoder reranking, and Vulkan GPU local GGUF inference.",
+  "technicalProfile": "Junior Machine Learning Engineer specializing in model development, optimization, and edge AI deployment. Reduced mT5 Small Language Model (SLM) size 5x (from 500MB to 100MB) via pruning, 8-bit LoRA, and INT8 quantization. Following computer vision experience, currently focusing on Natural Language Processing (NLP) and Large Language Models (LLMs). Co-authored a research paper published in El-Cezeri Journal (2026). Built DocNeedle, a 100% local document extraction system pairing Hybrid Visual Retrieval-Augmented Generation (RAG) with a quantized multimodal LLM within 8 GB VRAM (+44 F1 pts on 50+ page docs in ExtractBench), featuring FastAPI, Docker, CUDA C++ embeddings, CI/CD (GitHub Actions), and 159 pytest unit tests. Developed Zettelkasten AI Notes (Pupilica AI Hackathon Top 10 Finalist), featuring a Two-Tier Vector RAG pool, CPU cross-encoder reranking, Vulkan GPU local GGUF inference, and 291 pytest unit tests.",
   "skills": [
     {
       "category": "Programming Languages",
@@ -20,31 +20,38 @@
     {
       "category": "ML & AI Frameworks",
       "skill_list": [
-        "TensorFlow",
         "PyTorch",
+        "TensorFlow",
         "Keras",
         "Scikit-learn",
         "Hugging Face (LoRA/PEFT)",
         "ONNX Runtime",
-        "llama-cpp-python"
+        "llama-cpp-python",
+        "CUDA (cuBLAS, Flash Attention)"
       ]
     },
     {
       "category": "Core Domains",
       "skill_list": [
         "Computer Vision (OpenCV, YOLOv8-seg)",
-        "NLP (Transformers, RAG & Embeddings)",
-        "Data Preprocessing, Validation & Augmentation",
+        "Natural Language Processing (NLP, Transformers, RAG, Embeddings)",
+        "Large Language Models (LLM, SLM)",
         "Model Optimization (Quantization, Pruning, LoRA/PEFT)",
-        "Edge AI & Inference Optimization"
+        "Edge AI & Inference Optimization",
+        "Data Preprocessing, Validation & Augmentation"
       ]
     },
     {
       "category": "Tools & Deployment",
       "skill_list": [
-        "Git/GitHub",
+        "Git",
+        "GitHub",
         "Linux (Ubuntu/Debian)",
-        "REST API & Model Serving Fundamentals",
+        "Docker",
+        "FastAPI",
+        "REST API",
+        "pytest (Unit Testing)",
+        "CI/CD (GitHub Actions)",
         "PyQt5",
         "Flet",
         "Google Gemini API"
@@ -77,8 +84,8 @@
   "projects": [
     {
       "title": "DocNeedle — Schema-Guided Local Document Information Extraction Engine",
-      "description": "Engineered a 100% local document extraction system that converts invoices, contracts, forms, and tables into schema-validated JSON with verified page citations and confidence scores—processing files strictly in memory with zero disk storage or external cloud API costs. Combined an OCR-free Hybrid Visual RAG pipeline (EmbeddingGemma-2, BM25, Qwen3-Reranker) with a quantized multimodal LLM (Qwen3.5-4B), applying KV-cache optimization to run within 8 GB VRAM. Benchmarked on ExtractBench (370 docs, 13k+ fields), achieving 81.0% page citation accuracy and 71.4% F1 on 50+ page documents (+44 pts over standalone base models).",
-      "techStack": "Python, FastAPI, Gradio, Multimodal LLM, RAG, llama.cpp, C++, Docling, Docker",
+      "description": "Engineered a 100% local document extraction system that converts invoices, contracts, forms, and tables into schema-validated JSON with verified page citations and confidence scores—processing files strictly in memory with zero disk storage or external cloud API costs. Combined an OCR-free Hybrid Visual RAG pipeline (EmbeddingGemma-2 C++ CUDA engine, BM25, Qwen3-Reranker) with a quantized multimodal LLM (Qwen3.5-4B via llama.cpp cuBLAS/Flash Attention) to run within 8 GB VRAM. Benchmarked on ExtractBench (370 docs, 13k+ fields), achieving 81.0% page citation accuracy and 71.4% F1 on 50+ page docs (+44 pts over base models); verified with 159 hermetic pytest unit tests and automated GitHub Actions CI/CD checks.",
+      "techStack": "Python, FastAPI, Gradio, Multimodal LLM, RAG, llama.cpp, C++, CUDA, Docling, Docker, pytest, GitHub Actions",
       "slug": "docneedle",
       "links": [
         {
@@ -105,8 +112,8 @@
     },
     {
       "title": "Zettelkasten AI Notes (Pupilica AI Hackathon — Top 10 Finalist)",
-      "description": "A desktop knowledge management application implementing the Zettelkasten method using Python and Flet. Features a Dual AI Engine (Google Gemini and Vulkan-accelerated local GGUF models) with a Two-Tier In-Memory Vector RAG Pool, CPU cross-encoder reranking (Qwen3), and local embeddings (Harrier-0.6B) to synthesize atomic notes without duplicate concepts. Includes an interactive canvas mind map, live Markdown editor with LaTeX, smart WikiLinks, and SQLite WAL persistence.",
-      "techStack": "Python, Flet, SQLite, RAG, llama.cpp, Gemini API, NLP",
+      "description": "A desktop knowledge management application implementing the Zettelkasten method using Python and Flet. Features a Dual AI Engine (Google Gemini and Vulkan-accelerated local GGUF models) with a Two-Tier In-Memory Vector RAG Pool, CPU cross-encoder reranking (Qwen3), and local embeddings (Harrier-0.6B) to synthesize atomic notes without duplicate concepts. Includes an interactive canvas mind map, live Markdown editor with LaTeX, smart WikiLinks, SQLite WAL persistence, and 291 pytest unit tests.",
+      "techStack": "Python, Flet, SQLite, RAG, llama.cpp, Gemini API, NLP, pytest",
       "slug": "zettelkasten-ai-notes",
       "links": [
         {

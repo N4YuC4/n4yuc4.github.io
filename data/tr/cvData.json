@@ -5,9 +5,9 @@
     "lastName": "Çan",
     "title": "Junior Makine Öğrenimi Mühendisi",
     "profileImage": "",
-    "location": "Türkiye (Taşınmaya Açık / Uzaktan Çalışabilir)"
+    "location": "Giresun, Ankara, İstanbul, Türkiye (Taşınmaya Açık / Uzaktan Çalışabilir)"
   },
-  "technicalProfile": "Model geliştirme, optimizasyon ve Edge AI sistemlerine odaklanan bir Junior Makine Öğrenimi Mühendisiyim. mT5 SLM model boyutunu budama, 8-bit LoRA ve INT8 kuantizasyon ile 5 kat küçülterek optimize ettim (500 MB'tan 100 MB'a). Görüntü işleme tecrübelerimin ardından güncel olarak Doğal Dil İşleme (NLP) alanına yöneliyorum. El-Cezeri Fen ve Mühendislik Dergisi'nde (2026) yayımlanan makalenin ortak yazarıyım. Hibrit Görsel RAG ile kuantize çok modlu LLM mimarisini 8 GB VRAM sınırında çalıştıran %100 yerel belge veri çıkarma sistemi DocNeedle'ı tasarladım (50+ sayfalık ExtractBench belgelerinde temel modellere +44 F1 puanı fark). Pupilica Yapay Zeka Hackathonu'nda ilk 10 finalist arasına girdiğim Zettelkasten AI Notes projesinde iki kademeli vektör RAG havuzu, CPU cross-encoder yeniden sıralama ve Vulkan GPU hızlandırmalı yerel GGUF çıkarım mimarisi geliştirdim.",
+  "technicalProfile": "Model geliştirme, optimizasyon ve Edge AI sistemlerine odaklanan bir Junior Makine Öğrenimi Mühendisiyim. mT5 Küçük Dil Modeli (SLM) boyutunu budama, 8-bit LoRA ve INT8 kuantizasyon ile 5 kat küçülterek optimize ettim (500 MB'tan 100 MB'a). Bilgisayarlı görü tecrübelerimin ardından güncel olarak Doğal Dil İşleme (NLP) ve Büyük Dil Modelleri (LLM) alanlarına yöneliyorum. El-Cezeri Fen ve Mühendislik Dergisi'nde (2026) yayımlanan makalenin ortak yazarıyım. Hibrit Görsel Retrieval-Augmented Generation (RAG) ile kuantize çok modlu LLM mimarisini 8 GB VRAM sınırında çalıştıran %100 yerel belge veri çıkarma sistemi DocNeedle'ı tasarladım (50+ sayfalık ExtractBench belgelerinde +44 F1 puanı fark; FastAPI, Docker, CUDA C++ gömme çekirdeği, GitHub Actions CI/CD ve 159 pytest birim testi). Pupilica Yapay Zeka Hackathonu'nda ilk 10 finalist arasına girdiğim Zettelkasten AI Notes projesinde iki kademeli vektör RAG havuzu, CPU cross-encoder yeniden sıralama, Vulkan GPU yerel GGUF çıkarımı ve 291 pytest birim testi geliştirdim.",
   "skills": [
     {
       "category": "Programlama Dilleri",
@@ -20,31 +20,38 @@
     {
       "category": "ML & Yapay Zeka Kütüphaneleri",
       "skill_list": [
-        "TensorFlow",
         "PyTorch",
+        "TensorFlow",
         "Keras",
         "Scikit-learn",
         "Hugging Face (LoRA/PEFT)",
         "ONNX Runtime",
-        "llama-cpp-python"
+        "llama-cpp-python",
+        "CUDA (cuBLAS, Flash Attention)"
       ]
     },
     {
       "category": "Temel Alanlar",
       "skill_list": [
         "Bilgisayarlı Görü (OpenCV, YOLOv8-seg)",
-        "Doğal Dil İşleme - NLP (Transformers, RAG & Gömme)",
-        "Veri Önişleme, Doğrulama & Veri Artırma (Augmentation)",
+        "Doğal Dil İşleme - NLP (Transformers, RAG, Embeddings)",
+        "Büyük Dil Modelleri (LLM, SLM)",
         "Model Optimizasyonu (Kuantizasyon, Budama, LoRA/PEFT)",
-        "Edge AI & Çıkarım Optimizasyonu"
+        "Edge AI & Çıkarım Optimizasyonu",
+        "Veri Önişleme, Doğrulama & Veri Artırma (Augmentation)"
       ]
     },
     {
       "category": "Araçlar & Dağıtım",
       "skill_list": [
-        "Git/GitHub",
+        "Git",
+        "GitHub",
         "Linux (Ubuntu/Debian)",
-        "REST API & Model Servisleme Temelleri",
+        "Docker",
+        "FastAPI",
+        "REST API",
+        "pytest (Birim Testi / Unit Testing)",
+        "CI/CD (GitHub Actions)",
         "PyQt5",
         "Flet",
         "Google Gemini API"
@@ -77,8 +84,8 @@
   "projects": [
     {
       "title": "DocNeedle — Şema Tabanlı Belge Veri Çıkarma Sistemi",
-      "description": "Fatura, sözleşme, form ve tablolardan JSON şemasına uygun verileri sayfa referansı ve güven puanıyla çıkaran %100 yerel bir belge veri çıkarma sistemi geliştirdim; belgeleri diske yazmadan yalnızca bellekte (RAM) işleyerek tam veri gizliliği ve sıfır bulut API maliyeti sağladım. OCR gerektirmeyen Hibrit Görsel RAG mimarisini (EmbeddingGemma-2, BM25, Qwen3-Reranker) kuantize çok modlu LLM (Qwen3.5-4B) ve KV-önbellek optimizasyonuyla birleştirerek 8 GB VRAM içinde çalışacak şekilde optimize ettim. 370 belge ve 13.500+ alandan oluşan ExtractBench testinde %81.0 sayfa kaynak doğruluğu ve 50+ sayfalık belgelerde %71.4 F1 skoru ile temel modelleri +44 puan geride bıraktım.",
-      "techStack": "Python, FastAPI, Gradio, Multimodal LLM, RAG, llama.cpp, C++, Docling, Docker",
+      "description": "Fatura, sözleşme, form ve tablolardan JSON şemasına uygun verileri sayfa referansı ve güven puanıyla çıkaran %100 yerel bir belge veri çıkarma sistemi geliştirdim; belgeleri diske yazmadan yalnızca bellekte (RAM) işleyerek tam veri gizliliği ve sıfır bulut API maliyeti sağladım. OCR gerektirmeyen Hibrit Görsel RAG mimarisini (EmbeddingGemma-2 C++ CUDA gömme çekirdeği, BM25, Qwen3-Reranker) kuantize çok modlu LLM (Qwen3.5-4B, llama.cpp cuBLAS/Flash Attention) ile birleştirerek 8 GB VRAM içinde çalıştırdım. 370 belge ve 13.500+ alandan oluşan ExtractBench testinde %81.0 sayfa kaynak doğruluğu ve 50+ sayfalık belgelerde %71.4 F1 skoru elde edildi; 159 hermetik pytest birim testi ve otomatik GitHub Actions CI/CD kontrolleriyle doğrulandı.",
+      "techStack": "Python, FastAPI, Gradio, Multimodal LLM, RAG, llama.cpp, C++, CUDA, Docling, Docker, pytest, GitHub Actions",
       "slug": "docneedle",
       "links": [
         {
@@ -105,8 +112,8 @@
     },
     {
       "title": "Zettelkasten Yapay Zeka Notları (Pupilica Yapay Zeka Hackathonu — İlk 10 Finalist)",
-      "description": "Zettelkasten yöntemi etrafında Python ve Flet ile geliştirilmiş masaüstü bilgi yönetim sistemi. Çift Yapay Zeka Motoru (Google Gemini ve Vulkan GPU hızlandırmalı yerel GGUF) üzerinde İki Kademeli Vektör RAG Havuzu, CPU cross-encoder yeniden sıralama (Qwen3) ve yerel gömme (Harrier-0.6B) ile kavram tekrarsız atomik not sentezi sunar. Etkileşimli kanvas zihin haritası, LaTeX destekli canlı Markdown editörü, çift yönlü WikiLink ve SQLite WAL kalıcılığı içerir.",
-      "techStack": "Python, Flet, SQLite, RAG, llama.cpp, Gemini API, NLP",
+      "description": "Zettelkasten yöntemi etrafında Python ve Flet ile geliştirilmiş masaüstü bilgi yönetim sistemi. Çift Yapay Zeka Motoru (Google Gemini ve Vulkan GPU hızlandırmalı yerel GGUF) üzerinde İki Kademeli Vektör RAG Havuzu, CPU cross-encoder yeniden sıralama (Qwen3) ve yerel gömme (Harrier-0.6B) ile kavram tekrarsız atomik not sentezi sunar. Etkileşimli kanvas zihin haritası, LaTeX destekli canlı Markdown editörü, çift yönlü WikiLink, SQLite WAL kalıcılığı ve 291 pytest birim testi içerir.",
+      "techStack": "Python, Flet, SQLite, RAG, llama.cpp, Gemini API, NLP, pytest",
       "slug": "zettelkasten-ai-notes",
       "links": [
         {

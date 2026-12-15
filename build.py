@@ -211,7 +211,8 @@ class PDFGenerator:
                     custom_metadata=True,
                 )
                 
-                sync_source_mtime(pdf_path, 'templates/cv_pdf.html', 'data/cvData.json', 'data/socialLinks.json')
+                cv_source = os.path.join(BuildConfig.DATA_DIR, 'cvData.json') if lang == 'en' else os.path.join(BuildConfig.DATA_DIR, lang, 'cvData.json')
+                sync_source_mtime(pdf_path, 'templates/cv_pdf.html', cv_source, 'data/socialLinks.json', 'data/translations.json')
                 pdf_size = os.path.getsize(pdf_path)
                 print(f"Generated CV PDF ({lang}): {os.path.relpath(pdf_path)} ({pdf_size / 1024:.0f} KB)")
                 return True

@@ -9,20 +9,7 @@
 <style>
 @page {
     size: A4;
-    margin: 7mm 8mm 6mm 8mm;
-    @bottom-left {
-        content: "{{ cv.personalInfo.firstName }} {{ cv.personalInfo.lastName }} – CV";
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        font-size: 6.5pt;
-        color: #94a3b8;
-    }
-    @bottom-right {
-        content: "{% if lang == 'tr' %}Sayfa {% else %}Page {% endif %}" counter(page) " / " counter(pages);
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        font-size: 6.5pt;
-        font-weight: 500;
-        color: #94a3b8;
-    }
+    margin: 6.5mm 8mm 6.5mm 8mm;
 }
 * {
     margin: 0;
@@ -31,10 +18,11 @@
 }
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    font-size: 7.4pt;
-    line-height: 1.34;
+    font-size: 7.2pt;
+    line-height: 1.3;
     color: #1e293b;
     background: #fff;
+    font-variant-ligatures: none;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
 }
@@ -44,26 +32,30 @@ body {
 
 /* HEADER */
 .header {
-    display: flex;
-    align-items: center;
-    gap: 3.5mm;
-    padding-bottom: 2mm;
+    display: block;
+    padding-bottom: 1.6mm;
     border-bottom: 1.2px solid #cbd5e1;
-    margin-bottom: 2mm;
+    margin-bottom: 1.6mm;
+}
+.header::after {
+    content: "";
+    display: table;
+    clear: both;
 }
 .header-img {
-    width: 22mm;
-    height: 22mm;
+    float: left;
+    width: 20mm;
+    height: 20mm;
     border-radius: 50%;
     object-fit: cover;
     border: 1.5px solid #0284c7;
-    flex-shrink: 0;
+    margin-right: 3mm;
 }
 .header-info {
-    flex: 1;
+    display: block;
 }
 .header-name {
-    font-size: 13.5pt;
+    font-size: 13pt;
     font-weight: 700;
     color: #0f172a;
     line-height: 1.1;
@@ -71,22 +63,21 @@ body {
     letter-spacing: -0.02em;
 }
 .header-sub {
-    display: flex;
-    align-items: baseline;
-    gap: 1.5mm;
-    margin-bottom: 1.2mm;
-    flex-wrap: wrap;
+    display: block;
+    margin-bottom: 0.9mm;
 }
 .header-title {
-    font-size: 7.4pt;
+    font-size: 7.2pt;
     font-weight: 700;
     color: #0284c7;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
 }
-.header-loc-sep {
-    font-size: 6.8pt;
+.header-loc-sep,
+.sep {
+    font-size: 6.6pt;
     color: #94a3b8;
+    margin: 0 0.8mm;
 }
 .header-location {
     font-size: 6.8pt;
@@ -94,19 +85,15 @@ body {
     color: #475569;
 }
 .header-contact {
-    display: flex;
-    justify-content: space-between;
-    gap: 2mm;
-    width: 100%;
-}
-.contact-col {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6mm;
-    font-size: 6.8pt;
+    display: block;
+    font-size: 6.7pt;
+    line-height: 1.32;
     color: #475569;
 }
-.contact-col a {
+.contact-line {
+    display: block;
+}
+.contact-line a {
     color: #0369a1;
     text-decoration: none;
     font-weight: 500;
@@ -114,174 +101,137 @@ body {
 
 /* SECTIONS */
 .section {
-    margin-bottom: 1.8mm;
+    margin-bottom: 1.6mm;
 }
 .section-heading {
-    font-size: 7.8pt;
+    font-size: 7.7pt;
     font-weight: 700;
     color: #0f172a;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    padding-bottom: 0.4mm;
-    margin-bottom: 1mm;
+    padding-bottom: 0.35mm;
+    margin-bottom: 0.85mm;
     border-bottom: 1px solid #cbd5e1;
 }
 
 /* SUMMARY */
 .summary-text {
-    font-size: 7.2pt;
-    line-height: 1.34;
+    font-size: 7.0pt;
+    line-height: 1.32;
     color: #334155;
-    text-align: justify;
+    text-align: left;
+}
+.nowrap {
+    white-space: nowrap;
 }
 
 /* SKILLS */
-.skills-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1mm 2.5mm;
+.skills-list-rows {
+    display: block;
 }
-.skill-group {
-    min-width: 44mm;
-    flex: 1;
+.skill-row {
+    display: block;
+    margin-bottom: 0.8mm;
 }
 .skill-cat {
-    font-size: 6.9pt;
+    display: block;
+    font-size: 6.8pt;
     font-weight: 700;
     color: #0f172a;
-    margin-bottom: 0.2mm;
+    line-height: 1.24;
 }
-.skill-list {
-    font-size: 6.8pt;
+.skill-items {
+    display: block;
+    font-size: 6.75pt;
     color: #475569;
     line-height: 1.28;
 }
-.lang-line {
-    margin-top: 0.8mm;
-    font-size: 6.8pt;
-    color: #475569;
-}
 
-/* EXPERIENCE */
+/* EXPERIENCE & EDUCATION LINEAR BLOCKS */
 .exp-item {
-    margin-bottom: 1mm;
+    margin-bottom: 0.9mm;
 }
-.item-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 2mm;
-}
-.item-title {
-    font-size: 7.4pt;
+.item-title,
+.edu-degree {
+    display: block;
+    font-size: 7.25pt;
     font-weight: 700;
     color: #0f172a;
+    line-height: 1.25;
 }
-.item-date {
-    font-size: 6.8pt;
+.item-date,
+.edu-date {
+    display: block;
+    font-size: 6.6pt;
     color: #64748b;
     font-weight: 600;
-    white-space: nowrap;
+    line-height: 1.22;
+    margin-top: 0.1mm;
 }
 .item-highlights {
     padding-left: 3mm;
     margin: 0.3mm 0 0 0;
 }
 .item-highlights li {
-    font-size: 6.9pt;
+    font-size: 6.75pt;
     color: #475569;
-    line-height: 1.3;
+    line-height: 1.28;
     margin-bottom: 0.2mm;
 }
 
 /* PROJECTS */
 .project-item {
-    margin-bottom: 1.3mm;
-}
-.project-header {
-    display: flex;
-    align-items: baseline;
-    gap: 1.2mm;
-    flex-wrap: wrap;
+    margin-bottom: 1.1mm;
 }
 .project-title {
-    font-size: 7.4pt;
+    display: block;
+    font-size: 7.25pt;
     font-weight: 700;
     color: #0f172a;
-}
-.project-links {
-    display: inline-flex;
-    flex-shrink: 0;
-    gap: 1.2mm;
-    margin-left: 1mm;
-}
-.project-links a {
-    color: #0284c7;
-    font-weight: 600;
-    text-decoration: none;
-    font-size: 6.7pt;
-    white-space: nowrap;
-}
-.project-links a:hover {
-    text-decoration: underline;
+    line-height: 1.25;
 }
 .project-tech {
-    font-size: 6.7pt;
+    display: block;
+    font-size: 6.55pt;
     font-weight: 600;
     color: #0284c7;
+    line-height: 1.24;
+    margin-top: 0.15mm;
+}
+.project-links {
+    display: block;
+    font-size: 6.5pt;
+    line-height: 1.24;
+    margin-top: 0.1mm;
+}
+.project-links a {
+    color: #0369a1;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
 }
 .project-highlights {
     padding-left: 3mm;
-    margin: 0.2mm 0 0 0;
+    margin: 0.25mm 0 0 0;
 }
 .project-highlights li {
-    font-size: 6.9pt;
+    font-size: 6.75pt;
     color: #475569;
-    line-height: 1.3;
-}
-
-/* DUAL SECTION FOR EDUCATION & PUBLICATIONS */
-.dual-section {
-    display: flex;
-    gap: 3.5mm;
-    margin-bottom: 1.8mm;
-}
-.dual-col {
-    flex: 1;
+    line-height: 1.28;
 }
 
 /* EDUCATION */
 .edu-item {
-    font-size: 6.9pt;
+    font-size: 6.75pt;
     color: #475569;
-    line-height: 1.28;
-}
-.edu-degree {
-    font-size: 7.4pt;
-    font-weight: 700;
-    color: #0f172a;
-}
-.edu-date {
-    font-size: 6.8pt;
-    color: #64748b;
-    font-weight: 600;
-    white-space: nowrap;
-}
-.edu-school {
-    font-size: 6.9pt;
-    color: #475569;
-}
-.edu-gpa {
-    font-size: 6.7pt;
-    color: #64748b;
-    font-weight: 500;
+    line-height: 1.26;
 }
 
 /* PUBLICATIONS */
 .pub-item {
-    font-size: 6.9pt;
+    font-size: 6.7pt;
     color: #475569;
-    line-height: 1.28;
+    line-height: 1.26;
 }
 .pub-item strong {
     color: #0f172a;
@@ -290,16 +240,25 @@ body {
 .pub-item em {
     color: #64748b;
 }
+.pub-item a {
+    color: #0369a1;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* LANGUAGES */
+.lang-line {
+    font-size: 6.7pt;
+    color: #475569;
+    line-height: 1.28;
+}
 
 /* REFERENCES */
 .ref-line {
     font-size: 6.8pt;
     color: #475569;
     line-height: 1.3;
-}
-.ref-line strong {
-    color: #0f172a;
-    font-weight: 600;
+    font-style: italic;
 }
 </style>
 </head>
@@ -312,33 +271,16 @@ body {
         <div class="header-info">
             <h1 class="header-name">{{ cv.personalInfo.firstName }} {{ cv.personalInfo.lastName }}</h1>
             <div class="header-sub">
-                <span class="header-title">{{ cv.personalInfo.title }}</span>
-                {% if cv.personalInfo.location %}
-                <span class="header-loc-sep">•</span>
-                <span class="header-location">{{ cv.personalInfo.location }}</span>
-                {% endif %}
+                <span class="header-title">{{ cv.personalInfo.title }}</span>{% if cv.personalInfo.location %}<span class="header-loc-sep">•</span><span class="header-location">{{ cv.personalInfo.location }}</span>{% endif %}
             </div>
             <div class="header-contact">
-                <div class="contact-col">
-                    <a href="mailto:{{ socialLinks.email }}">{{ socialLinks.email }}</a>
-                    <a href="{{ socialLinks.website.url }}">{{ socialLinks.website.display }}</a>
-                </div>
-                <div class="contact-col">
-                    {% for link in socialLinks.links %}{% if link.platform == 'LinkedIn' %}
-                    <a href="{{ link.url }}">{{ link.display }}</a>
+                <div class="contact-line"><a href="mailto:{{ socialLinks.email }}">{{ socialLinks.email }}</a></div>
+                <div class="contact-line"><a href="{{ socialLinks.website.url }}">{{ socialLinks.website.display }}</a></div>
+                {% for plat in ['LinkedIn', 'GitHub', 'Kaggle', 'ORCID'] %}
+                    {% for link in socialLinks.links %}{% if link.platform == plat %}
+                <div class="contact-line"><a href="{{ link.url }}">{{ link.display }}</a></div>
                     {% endif %}{% endfor %}
-                    {% for link in socialLinks.links %}{% if link.platform == 'GitHub' %}
-                    <a href="{{ link.url }}">{{ link.display }}</a>
-                    {% endif %}{% endfor %}
-                </div>
-                <div class="contact-col">
-                    {% for link in socialLinks.links %}{% if link.platform == 'Kaggle' %}
-                    <a href="{{ link.url }}">{{ link.display }}</a>
-                    {% endif %}{% endfor %}
-                    {% for link in socialLinks.links %}{% if link.platform == 'ORCID' %}
-                    <a href="{{ link.url }}">{{ link.display }}</a>
-                    {% endif %}{% endfor %}
-                </div>
+                {% endfor %}
             </div>
         </div>
     </header>
@@ -346,27 +288,21 @@ body {
     {% if cv.professionalSummary or cv.technicalProfile %}
     <section class="section">
         <h2 class="section-heading">{{ t.cv_summary_heading }}</h2>
-        <p class="summary-text">{{ cv.technicalProfile or cv.professionalSummary }}</p>
+        <p class="summary-text">{{ (cv.technicalProfile or cv.professionalSummary) | e | replace('Retrieval-Augmented', '<span class="nowrap">Retrieval-Augmented</span>') | safe }}</p>
     </section>
     {% endif %}
 
     {% if cv.skills %}
     <section class="section">
         <h2 class="section-heading">{{ t.cv_skills_heading }}</h2>
-        <div class="skills-grid">
+        <div class="skills-list-rows">
             {% for skill_group in cv.skills %}
-            <div class="skill-group">
-                <h3 class="skill-cat">{{ skill_group.category }}</h3>
-                <div class="skill-list">{{ skill_group.skill_list | join(', ') }}</div>
+            <div class="skill-row">
+                <div class="skill-cat">{{ skill_group.category }}</div>
+                <div class="skill-items">{{ skill_group.skill_list | join(', ') }}</div>
             </div>
             {% endfor %}
         </div>
-        {% if cv.languages %}
-        <div class="lang-line">
-            <strong style="color:#0f172a;font-weight:600;">{{ t.cv_languages_label }}:</strong>
-            {% for lang_item in cv.languages %}{{ lang_item.language }} ({{ lang_item.level }}){% if not loop.last %}, {% endif %}{% endfor %}
-        </div>
-        {% endif %}
     </section>
     {% endif %}
 
@@ -375,16 +311,14 @@ body {
         <h2 class="section-heading">{{ t.cv_experience_heading }}</h2>
         {% for exp in cv.experiences %}
         <div class="exp-item">
-            <div class="item-row">
-                <span class="item-title">
-                    {% if lang == 'tr' %}
-                    {{ exp.company }} <span style="font-weight:400;color:#64748b;">{{ t.cv_at }}</span> {{ exp.title }}
-                    {% else %}
-                    {{ exp.title }} <span style="font-weight:400;color:#64748b;">{{ t.cv_at }}</span> {{ exp.company }}
-                    {% endif %}
-                </span>
-                <span class="item-date">{{ exp.startDate }} – {{ exp.endDate }}</span>
+            <div class="item-title">
+                {% if lang == 'tr' %}
+                {{ exp.company }} <span style="font-weight:400;color:#64748b;">{{ t.cv_at }}</span> {{ exp.title }}
+                {% else %}
+                {{ exp.title }} <span style="font-weight:400;color:#64748b;">{{ t.cv_at }}</span> {{ exp.company }}
+                {% endif %}
             </div>
+            <div class="item-date">{{ exp.startDate }} – {{ exp.endDate }}</div>
             {% if exp.description %}
             <ul class="item-highlights">
                 {% if exp.description is string %}
@@ -406,17 +340,13 @@ body {
         <h2 class="section-heading">{{ t.cv_projects_heading }}</h2>
         {% for project in cv.projects %}
         <div class="project-item">
-            <div class="project-header">
-                <span class="project-title">{{ project.title }}</span>
-                {% if project.links %}
-                <span class="project-links">
-                    {% for link in project.links %}
-                    <a href="{{ link.url }}">[{{ link.label }}]</a>
-                    {% endfor %}
-                </span>
-                {% endif %}
-            </div>
-            {% if project.techStack %}<div class="project-tech">({{ project.techStack }})</div>{% endif %}
+            <div class="project-title">{{ project.title }}</div>
+            {% if project.techStack %}
+            <div class="project-tech">({{ project.techStack }})</div>
+            {% endif %}
+            {% if project.links %}
+            <div class="project-links">{% for link in project.links %}<a href="{{ link.url }}">{{ link.url | replace('https://', '') | replace('http://', '') | replace('www.', '') }}</a>{% if not loop.last %}<span class="sep">|</span>{% endif %}{% endfor %}</div>
+            {% endif %}
             <ul class="project-highlights">
                 <li>{{ project.description }}</li>
             </ul>
@@ -430,8 +360,7 @@ body {
         <h2 class="section-heading">{{ t.cv_publications_heading }}</h2>
         {% for pub in cv.publications %}
         <div class="pub-item">
-            <strong>{{ pub.title }}</strong>{% if pub.authors %} — {{ pub.authors }}{% endif %}
-            {% if pub.journal or pub.year %} — <em>{{ pub.journal }}{% if pub.year %} ({{ pub.year }}){% endif %}</em>{% endif %}{% if pub.link %} [<a href="{{ pub.link }}" style="color: #0369a1; text-decoration: none;">Link</a>]{% endif %}
+            <strong>{{ pub.title }}</strong>{% if pub.authors %} — {{ pub.authors }}{% endif %}{% if pub.journal or pub.year %} — <em>{{ pub.journal | default('') | e | replace('El-Cezeri', '<span class="nowrap">El-Cezeri</span>') | safe }}{% if pub.year %} ({{ pub.year }}){% endif %}</em>{% endif %}{% if pub.link %} <span class="sep">•</span> <a href="{{ pub.link }}" class="nowrap">{{ pub.link | replace('https://', '') | replace('http://', '') | replace('www.', '') }}</a>{% endif %}
         </div>
         {% endfor %}
     </section>
@@ -448,18 +377,16 @@ body {
         {% for edu in cv.education %}
         {% if edu.degree and edu.institution %}
         <div class="edu-item">
-            <div class="item-row">
-                <span class="edu-degree">
-                    {% if lang == 'tr' %}
-                    {{ edu.field }}{% if edu.degree %} - {{ edu.degree }}{% endif %}
-                    {% else %}
-                    {{ edu.degree }}{% if edu.field %} {{ t.cv_in }} {{ edu.field }}{% endif %}
-                    {% endif %}
-                    <span style="font-weight:400;color:#475569;">— {{ edu.institution }}</span>
-                    {% if edu.gpa %}<span style="font-weight:500;color:#64748b;font-size:6.7pt;margin-left:1mm;">({{ t.cv_gpa }}: {{ edu.gpa }})</span>{% endif %}
-                </span>
-                <span class="edu-date">{{ edu.startYear }} – {{ edu.endYear }}</span>
+            <div class="edu-degree">
+                {% if lang == 'tr' %}
+                {{ edu.field }}{% if edu.degree %} - {{ edu.degree }}{% endif %}
+                {% else %}
+                {{ edu.degree }}{% if edu.field %} {{ t.cv_in }} {{ edu.field }}{% endif %}
+                {% endif %}
+                <span style="font-weight:400;color:#475569;">— {{ edu.institution }}</span>
+                {% if edu.gpa %}<span style="font-weight:500;color:#64748b;font-size:6.6pt;margin-left:1mm;">({{ t.cv_gpa }}: {{ edu.gpa }})</span>{% endif %}
             </div>
+            <div class="edu-date">{{ edu.startYear }} – {{ edu.endYear }}</div>
         </div>
         {% endif %}
         {% endfor %}
@@ -467,10 +394,19 @@ body {
     {% endif %}
     {% endif %}
 
+    {% if cv.languages %}
+    <section class="section"{% if not cv.references %} style="margin-bottom: 0;"{% endif %}>
+        <h2 class="section-heading">{{ t.cv_languages_heading | default('Languages' if lang == 'en' else 'Dil Bilgisi') }}</h2>
+        <div class="lang-line">
+            {% for lang_item in cv.languages %}{{ lang_item.language }} ({{ lang_item.level }}){% if not loop.last %}, {% endif %}{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
     {% if cv.references %}
     <section class="section" style="margin-bottom: 0;">
         <h2 class="section-heading">{{ t.cv_references_heading }}</h2>
-        <div class="ref-line" style="font-size: 7.2pt; color: #475569; font-style: italic;">
+        <div class="ref-line">
             {{ t.cv_references_upon_request | default('References available upon request.' if lang == 'en' else 'Referanslar talep halinde iletilecektir.') }}
         </div>
     </section>
