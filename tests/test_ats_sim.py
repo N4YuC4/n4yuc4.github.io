@@ -10,6 +10,72 @@ import ats_sim
 from ats_sim import DEFAULT_BLOG_ROOT
 
 
+def _build_legacy_defect_pdf(pdf_path: Path, lang: str = "en") -> Path:
+    """Create a synthetic PDF reproducing legacy multi-column, footer-bleed, and pill-link defects."""
+    import html as _html
+    import pymupdf
+
+    doc = pymupdf.open()
+    page = doc.new_page()
+    if lang == "tr":
+        rows = [
+            (40, 30, 565, "Nazmi Yücel Çan"),
+            (40, 48, 565, "Junior Makine Öğrenimi Mühendisi • Türkiye"),
+            (40, 66, 200, "yucelcan028@gmail.com"),
+            (220, 66, 365, "linkedin.com/in/n4yuc4"),
+            (380, 66, 565, "github.com/N4YuC4"),
+            (40, 90, 565, "TEKNİK PROFİL"),
+            (40, 108, 565, "PyTorch, ONNX Runtime ve Docker ile uç yapay zeka geliştiricisi."),
+            (40, 132, 565, "YETENEKLER"),
+            (40, 150, 195, "Programlama Dilleri"),
+            (210, 150, 380, "ML & Yapay Zeka Kütüphaneleri"),
+            (390, 150, 565, "Araçlar & Dağıtım"),
+            (40, 168, 195, "Python, SQL"),
+            (210, 168, 380, "PyTorch, ONNX Runtime"),
+            (390, 168, 565, "Docker, Git"),
+            (40, 188, 565, "Dil Bilgisi: Türkçe (Anadil), İngilizce (İleri-Orta Seviye)"),
+            (40, 212, 565, "PROJELER"),
+            (40, 230, 565, "DocNeedle — Şema Tabanlı Belge Veri Çıkarma Sistemi [GitHub]"),
+            (40, 254, 565, "EĞİTİM BİLGİLERİ"),
+            (40, 272, 565, "Bilişim Sistemleri ve Teknolojileri - Lisans — Burdur Mehmet Akif Ersoy Üniversitesi (GNO: 3.17/4.00)"),
+            (40, 294, 565, "Nazmi Yücel Çan – CV"),
+            (40, 312, 565, "09/2022 – 06/2026"),
+        ]
+    else:
+        rows = [
+            (40, 30, 565, "Nazmi Yücel Çan"),
+            (40, 48, 565, "Junior Machine Learning Engineer • Türkiye"),
+            (40, 66, 200, "yucelcan028@gmail.com"),
+            (220, 66, 365, "linkedin.com/in/n4yuc4"),
+            (380, 66, 565, "github.com/N4YuC4"),
+            (40, 90, 565, "TECHNICAL PROFILE"),
+            (40, 108, 565, "Applied ML engineer working with PyTorch, ONNX Runtime, and Docker."),
+            (40, 132, 565, "SKILLS"),
+            (40, 150, 195, "Programming Languages"),
+            (210, 150, 380, "ML & AI Frameworks"),
+            (390, 150, 565, "Tools & Deployment"),
+            (40, 168, 195, "Python, SQL"),
+            (210, 168, 380, "PyTorch, ONNX Runtime"),
+            (390, 168, 565, "Docker, Git"),
+            (40, 188, 565, "Languages: Turkish (Native), English (Upper-Intermediate)"),
+            (40, 212, 565, "PROJECTS"),
+            (40, 230, 565, "DocNeedle — Schema-Guided Local Document Information Extraction Engine [GitHub]"),
+            (40, 254, 565, "EDUCATION"),
+            (40, 272, 565, "Bachelor of Science in Information Systems and Technologies — Burdur Mehmet Akif Ersoy University (GPA: 3.17/4.00)"),
+            (40, 294, 565, "Nazmi Yücel Çan – CV"),
+            (40, 312, 565, "09/2022 – 06/2026"),
+        ]
+    for x0, y0, x1, txt in rows:
+        page.insert_htmlbox(
+            (x0, y0, x1, y0 + 22),
+            f"<span>{_html.escape(txt)}</span>",
+            css="* { font-family: sans-serif; font-size: 8.5pt; margin: 0; }",
+        )
+    doc.save(str(pdf_path))
+    doc.close()
+    return pdf_path
+
+
 class TestPackageSetup(unittest.TestCase):
     """Verify package exports and environment configuration."""
 
@@ -149,11 +215,12 @@ class TestNativeExtractors(unittest.TestCase):
 
         layout_lines = results["pdftotext_layout"].raw_text.splitlines()
         self.assertTrue(
-            any(
-                "Programming Languages" in line and "ML & AI Frameworks" in line
-                for line in layout_lines
-            ),
-            "Expected Programming Languages and ML & AI Frameworks on the same layout line",
+            any("Programming Languages" in line and "ML & AI Frameworks" not in line for line in layout_lines),
+            "Expected Programming Languages on its own single-column line",
+        )
+        self.assertTrue(
+            any("ML & AI Frameworks" in line for line in layout_lines),
+            "Expected ML & AI Frameworks in pdftotext_layout output",
         )
 
         bbox_res = results["pdftotext_bbox"]
@@ -189,11 +256,12 @@ class TestNativeExtractors(unittest.TestCase):
         self.assertIn("font", first_span)
         self.assertIn("size", first_span)
 
-        # Compiled WeasyPrint PDF only emits an /Annot URI for the non-flex publication link;
-        # flex-wrapped header/project <a> elements lack PDF link annotations.
+        # Clean single-column WeasyPrint build preserves all 12 clickable /Annot URIs.
         uris = {link["uri"] for link in pymupdf_res.links}
         self.assertIn("https://doi.org/10.31202/ecjse.1747013", uris)
-        self.assertEqual(len(pymupdf_res.links), 1)
+        self.assertIn("https://github.com/N4YuC4/DocNeedle", uris)
+        self.assertEqual(len(uris), 12)
+        self.assertEqual(len(pymupdf_res.links), 12)
 
         tr_results = extract_mupdf_pdfminer(tr_pdf)
         pdfminer_tr = tr_results["pdfminer_default"]
@@ -588,7 +656,7 @@ class TestGroundTruthAndIntegrity(unittest.TestCase):
                 "Burdur Mehmet Akif Ersoy Üniversitesi\n"
                 "Nazmi Yücel Çan – CV\n"
                 "09/2022 – 06/2026\n"
-                "TEKNİK PROFİL\n"
+                "ÖZET\n"
                 "Model geliştirme ve Edge AI sistemleri\n"
             ),
             lines=[
@@ -597,7 +665,7 @@ class TestGroundTruthAndIntegrity(unittest.TestCase):
                 "Burdur Mehmet Akif Ersoy Üniversitesi",
                 "Nazmi Yücel Çan – CV",
                 "09/2022 – 06/2026",
-                "TEKNİK PROFİL",
+                "ÖZET",
                 "Model geliştirme ve Edge AI sistemleri",
             ],
         )
@@ -666,19 +734,18 @@ class TestGroundTruthAndIntegrity(unittest.TestCase):
         en_reports = analyze_extraction_integrity(gt_en, en_extractions)
         tr_reports = analyze_extraction_integrity(gt_tr, tr_extractions)
 
-        # pdftotext_layout merges Header & Skills flex columns horizontally;
-        # column-preserving engines like pymupdf_blocks & pdftotext_default must not false-positive
-        # on single-column skill lines such as "Runtime, llama-cpp-python".
+        # Clean linear EN/TR PDFs should have 0 column merges, 0 footer bleed,
+        # 0 reading-order inversions, and all /Annot links visible.
         for reports in (en_reports, tr_reports):
             layout_rep = reports["pdftotext_layout"]
             self.assertEqual(layout_rep.status, "OK")
-            self.assertTrue(layout_rep.horizontal_column_merges)
-            sections_merged = {item["section"] for item in layout_rep.horizontal_column_merges}
-            self.assertTrue(sections_merged & {"header", "skills"})
+            self.assertEqual(layout_rep.horizontal_column_merges, [])
             self.assertGreater(layout_rep.token_recall, 0.95)
             self.assertEqual(layout_rep.ligature_or_encoding_corruptions, [])
             self.assertEqual(reports["pymupdf_blocks"].horizontal_column_merges, [])
             self.assertEqual(reports["pdftotext_default"].horizontal_column_merges, [])
+            self.assertEqual(reports["pdftotext_default"].footer_bleed_events, [])
+            self.assertEqual(reports["pdfminer_default"].reading_order_inversions, 0)
 
         # Verify IntegrityReport objects serialize cleanly to JSON for downstream reporting
         import json
@@ -687,23 +754,23 @@ class TestGroundTruthAndIntegrity(unittest.TestCase):
         json.dumps({eng: asdict(rep) for eng, rep in en_reports.items()}, ensure_ascii=False)
         json.dumps({eng: asdict(rep) for eng, rep in tr_reports.items()}, ensure_ascii=False)
 
-        # pdftotext_default on TR (and EN) interleaves @bottom-left footer inside education
-        tr_default = tr_reports["pdftotext_default"]
-        self.assertTrue(
-            tr_default.footer_bleed_events or tr_default.reading_order_inversions > 0
-        )
-        self.assertTrue(tr_default.footer_bleed_events)
-        self.assertEqual(tr_default.footer_bleed_events[0]["section"], "education")
-
-        # pdfminer_default on TR reorders sections/skills columns
-        self.assertGreater(tr_reports["pdfminer_default"].reading_order_inversions, 0)
-
-        # Link honesty: WeasyPrint dropped flex /Annot URIs, preserving only the DOI link
         pymupdf_en = en_reports["pymupdf_blocks"]
-        self.assertIn("https://github.com/N4YuC4/DocNeedle", pymupdf_en.hidden_link_urls)
-        self.assertIn("https://github.com/N4YuC4/DocNeedle", pymupdf_en.missing_annotation_urls)
-        self.assertNotIn("https://doi.org/10.31202/ecjse.1747013", pymupdf_en.missing_annotation_urls)
-        self.assertIn("https://doi.org/10.31202/ecjse.1747013", pymupdf_en.hidden_link_urls)
+        self.assertEqual(pymupdf_en.hidden_link_urls, [])
+        self.assertEqual(pymupdf_en.missing_annotation_urls, [])
+
+        # Defect detector verification on real Poppler/PyMuPDF extraction over synthetic legacy defect PDFs
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_path = Path(tmpdir)
+            defect_en = _build_legacy_defect_pdf(tmp_path / "defect_en.pdf", lang="en")
+            defect_tr = _build_legacy_defect_pdf(tmp_path / "defect_tr.pdf", lang="tr")
+            def_en_reps = analyze_extraction_integrity(gt_en, run_all_extractors(defect_en, no_java=True, skip_download=True))
+            def_tr_reps = analyze_extraction_integrity(gt_tr, run_all_extractors(defect_tr, no_java=True, skip_download=True))
+            self.assertTrue(def_en_reps["pdftotext_layout"].horizontal_column_merges)
+            self.assertTrue(def_tr_reps["pdftotext_layout"].horizontal_column_merges)
+            self.assertTrue(def_tr_reps["pdftotext_default"].footer_bleed_events)
+            self.assertEqual(def_tr_reps["pdftotext_default"].footer_bleed_events[0]["section"], "education")
+            self.assertIn("https://github.com/N4YuC4/DocNeedle", def_en_reps["pymupdf_blocks"].hidden_link_urls)
+            self.assertIn("https://github.com/N4YuC4/DocNeedle", def_en_reps["pymupdf_blocks"].missing_annotation_urls)
 
     def test_audit_links_handles_uppercase_i_in_turkish_mode(self):
         from dataclasses import replace
@@ -885,7 +952,7 @@ class TestGroundTruthAndIntegrity(unittest.TestCase):
         self.assertEqual(pdfbox_sorted.status, "OK")
         self.assertGreater(pdfbox_sorted.token_recall, 0.95)
         self.assertEqual(pdfbox_sorted.reading_order_inversions, 0)
-        self.assertGreaterEqual(len(pdfbox_sorted.horizontal_column_merges), 4)
+        self.assertEqual(pdfbox_sorted.horizontal_column_merges, [])
         self.assertEqual(pdfbox_sorted.footer_bleed_events, [])
         self.assertEqual(pdfbox_sorted.ligature_or_encoding_corruptions, [])
 
@@ -895,14 +962,23 @@ class TestGroundTruthAndIntegrity(unittest.TestCase):
         self.assertEqual(tika_xml.reading_order_inversions, 0)
         self.assertEqual(tika_xml.horizontal_column_merges, [])
         self.assertEqual(tika_xml.footer_bleed_events, [])
-        self.assertIn("https://github.com/N4YuC4/DocNeedle", tika_xml.hidden_link_urls)
-        self.assertIn("https://github.com/N4YuC4/DocNeedle", tika_xml.missing_annotation_urls)
-        self.assertNotIn("https://doi.org/10.31202/ecjse.1747013", tika_xml.missing_annotation_urls)
+        self.assertEqual(tika_xml.hidden_link_urls, [])
+        self.assertEqual(tika_xml.missing_annotation_urls, [])
 
         tika_text = reports["tika_text"]
         self.assertEqual(tika_text.status, "OK")
-        self.assertNotIn("https://doi.org/10.31202/ecjse.1747013", tika_text.hidden_link_urls)
-        self.assertIn("https://github.com/N4YuC4/DocNeedle", tika_text.hidden_link_urls)
+        self.assertEqual(tika_text.hidden_link_urls, [])
+
+        # Also verify Java PDFBox & Tika detect column merges / hidden URLs on a legacy defect PDF
+        with tempfile.TemporaryDirectory() as tmpdir:
+            defect_en = _build_legacy_defect_pdf(Path(tmpdir) / "defect_java_en.pdf", lang="en")
+            def_reports = analyze_extraction_integrity(
+                gt_en,
+                extract_pdfbox_tika(defect_en, skip_download=True),
+            )
+            self.assertGreaterEqual(len(def_reports["pdfbox_sorted"].horizontal_column_merges), 2)
+            self.assertIn("https://github.com/N4YuC4/DocNeedle", def_reports["tika_xml"].hidden_link_urls)
+            self.assertIn("https://github.com/N4YuC4/DocNeedle", def_reports["tika_text"].hidden_link_urls)
 
 
 def _java_jars_ready() -> bool:
@@ -950,16 +1026,17 @@ class TestATSProfiles(unittest.TestCase):
         self.assertEqual(wd.fields.get("experience_months"), 4)
         self.assertEqual(wd.fields["experiences"][0]["company"], "Deep Think Technology")
         self.assertEqual(wd.fields["experiences"][0]["title"], "Machine Learning Intern")
-        self.assertIn(wd.field_statuses["summary"]["status"], {"Misclassified", "Dropped"})
-        self.assertIn(wd.field_statuses["projects"]["status"], {"Misclassified", "Dropped"})
-        self.assertIn(wd.field_statuses["publications"]["status"], {"Misclassified", "Dropped"})
+        self.assertEqual(wd.field_statuses["summary"]["status"], "Matched")
+        self.assertEqual(wd.field_statuses["skills"]["status"], "Matched")
+        self.assertEqual(wd.field_statuses["languages"]["status"], "Matched")
+        self.assertEqual(wd.field_statuses["projects"]["status"], "Misclassified")
+        self.assertEqual(wd.field_statuses["publications"]["status"], "Misclassified")
 
         joined_anomalies = "\n".join(wd.anomalies)
         self.assertTrue(
-            "TECHNICAL PROFILE" in joined_anomalies or "PROJECTS" in joined_anomalies,
-            f"Expected non-standard header warning in anomalies, got: {wd.anomalies}",
+            "PROJECTS" in joined_anomalies and "PUBLICATIONS" in joined_anomalies,
+            f"Expected PROJECTS/PUBLICATIONS non-standard header warnings in anomalies, got: {wd.anomalies}",
         )
-        self.assertIn(wd.field_statuses["skills"]["status"], {"Corrupted", "Misclassified"})
 
     @unittest.skipUnless(shutil.which("pdftotext") is not None, "pdftotext not available")
     def test_workday_cross_check_on_tr_pdf_drops_turkish_sections(self):
@@ -1025,12 +1102,21 @@ class TestATSProfiles(unittest.TestCase):
         self.assertIn("09/2022", edu_rec["dates"])
         self.assertIn("06/2026", edu_rec["dates"])
 
-        joined_anomalies = "\n".join(tr_prof.anomalies)
-        self.assertIn("Nazmi Yücel Çan – CV", joined_anomalies)
-        self.assertTrue(
-            "education" in joined_anomalies.lower() or "eğitim" in joined_anomalies.lower(),
-            f"Expected footer bleed inside education in anomalies, got: {tr_prof.anomalies}",
-        )
+        self.assertEqual(tr_prof.field_statuses["education"]["status"], "Matched")
+        self.assertEqual(tr_prof.field_statuses["skills"]["status"], "Matched")
+        self.assertNotIn("Nazmi Yücel Çan – CV", "\n".join(tr_prof.anomalies))
+
+        # Verify footer bleed inside TR education is caught on a synthetic footer-interrupted fixture
+        with tempfile.TemporaryDirectory() as tmpdir:
+            defect_tr = _build_legacy_defect_pdf(Path(tmpdir) / "defect_tr.pdf", lang="tr")
+            def_ext = run_all_extractors(defect_tr, no_java=True, skip_download=True)
+            def_prof = run_ats_profiles(gt_tr, def_ext, reference_date=date(2026, 12, 14))["tr_kariyer_hrpeak_class"]
+            def_anomalies = "\n".join(def_prof.anomalies)
+            self.assertIn("Nazmi Yücel Çan – CV", def_anomalies)
+            self.assertTrue(
+                "education" in def_anomalies.lower() or "eğitim" in def_anomalies.lower(),
+                f"Expected footer bleed inside education in anomalies, got: {def_prof.anomalies}",
+            )
 
     @unittest.skipUnless(shutil.which("pdftotext") is not None, "pdftotext not available")
     def test_greenhouse_ashby_recovers_embedded_uris(self):
@@ -1054,12 +1140,18 @@ class TestATSProfiles(unittest.TestCase):
         real_gh = real_profiles["greenhouse_ashby_class"]
         real_wd = real_profiles["workday_taleo_class"]
 
-        # (a) On real compiled EN PDF: WeasyPrint emitted only the DOI /Annot URI
-        self.assertIn("[Link] (https://doi.org/10.31202/ecjse.1747013)", real_gh.recovered_text)
+        # (a) On real compiled EN PDF: single-column HTML preserves all 12 /Annot URIs and visible handles
+        self.assertEqual(real_gh.field_statuses["links"]["status"], "Matched")
+        self.assertEqual(len(real_gh.fields["links"]["annotation_uris"]), 12)
+        self.assertIn("doi.org/10.31202/ecjse.1747013 (https://doi.org/10.31202/ecjse.1747013)", real_gh.recovered_text)
         self.assertIn("WikiLinks", real_gh.recovered_text)
-        self.assertNotIn("[Link]", real_gh.fields["links"]["unlinked_labels"])
+        self.assertEqual(real_gh.fields["links"]["unlinked_labels"], [])
         self.assertIn(
             "https://doi.org/10.31202/ecjse.1747013",
+            real_gh.fields["links"]["annotation_uris"],
+        )
+        self.assertIn(
+            "https://github.com/N4YuC4/DocNeedle",
             real_gh.fields["links"]["annotation_uris"],
         )
         self.assertTrue(real_gh.fields["publications"])
@@ -1067,13 +1159,18 @@ class TestATSProfiles(unittest.TestCase):
             real_gh.fields["publications"][0]["uris"],
             ["https://doi.org/10.31202/ecjse.1747013"],
         )
-        self.assertNotIn("https://doi.org/10.31202/ecjse.1747013", real_wd.recovered_text)
-        self.assertIn("[Link]", real_wd.recovered_text)
-        self.assertIn("[GitHub]", real_wd.recovered_text)
-        self.assertTrue(
-            any("[GitHub]" in msg for msg in real_gh.anomalies),
-            f"Expected unlinked [GitHub] label warning in anomalies, got: {real_gh.anomalies}",
-        )
+        self.assertNotIn("https://github.com/N4YuC4/DocNeedle", real_wd.recovered_text)
+        self.assertIn("github.com/N4YuC4/DocNeedle", real_wd.recovered_text)
+
+        # Synthetic unlinked [GitHub] pill fixture triggers hidden-label warning in Greenhouse/Ashby
+        with tempfile.TemporaryDirectory() as tmpdir_pill:
+            pill_pdf = _build_legacy_defect_pdf(Path(tmpdir_pill) / "pill_en.pdf", lang="en")
+            pill_ext = run_all_extractors(pill_pdf, no_java=True, skip_download=True)
+            pill_gh = run_ats_profiles(gt_en, pill_ext)["greenhouse_ashby_class"]
+            self.assertTrue(
+                any("[GitHub]" in msg for msg in pill_gh.anomalies),
+                f"Expected unlinked [GitHub] label warning in anomalies, got: {pill_gh.anomalies}",
+            )
 
         # (b) On annotated PyMuPDF PDF fixture: Greenhouse/Ashby recovers GitHub + mailto URIs
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -2726,9 +2823,9 @@ class TestCLIReporterE2E(unittest.TestCase):
                 priority_ranks = [{"P0": 0, "P1": 1, "P2": 2}.get(f["priority"], 99) for f in payload["findings"]]
                 self.assertEqual(priority_ranks, sorted(priority_ranks))
                 by_finding_id = {f["id"]: f for f in payload["findings"]}
-                self.assertIn("multi_column_layout_merges", by_finding_id)
-                self.assertIn("header", by_finding_id["multi_column_layout_merges"]["observed_evidence"])
-                self.assertIn("skills", by_finding_id["multi_column_layout_merges"]["observed_evidence"])
+                self.assertNotIn("multi_column_layout_merges", by_finding_id)
+                self.assertNotIn("hidden_or_unannotated_links", by_finding_id)
+                self.assertIn("downstream_boolean_knockout_and_skill_gaps", by_finding_id)
                 for banned_key in ("ats_score", "overall_score", "percentage_score"):
                     self.assertNotIn(banned_key, payload)
 
@@ -3145,11 +3242,14 @@ class TestCLIReporterE2E(unittest.TestCase):
             )
             out_dir = tmp_path / "reports"
 
+            defect_pdf = _build_legacy_defect_pdf(tmp_path / "defect_finding3.pdf", lang="en")
             with patch("ats_sim.cli.get_builtin_jds", return_value=[]):
                 exit_code = cli.main(
                     [
                         "--lang",
                         "en",
+                        "--pdf",
+                        str(defect_pdf),
                         "--blog-root",
                         str(DEFAULT_BLOG_ROOT),
                         "--jd",
@@ -3172,7 +3272,6 @@ class TestCLIReporterE2E(unittest.TestCase):
             self.assertTrue(f3["affected_engines"])
             for eng in f3["affected_engines"]:
                 self.assertEqual(payload["extractors"][eng]["status"], "OK")
-            self.assertIn("WeasyPrint 70.0", f3["root_cause"])
 
             # Finding #6: custom JD without Kubernetes / 4 months must not inject hardcoded claims
             self.assertIn("downstream_boolean_knockout_and_skill_gaps", by_id)
@@ -3361,18 +3460,16 @@ class TestCLIReporterE2E(unittest.TestCase):
             tr_report = json.loads((default_out / "ats_report_tr.json").read_text(encoding="utf-8"))
 
             tr_by_id = {f["id"]: f for f in tr_report["findings"]}
-            self.assertIn("multi_column_layout_merges", tr_by_id)
-            tr_f2 = tr_by_id["multi_column_layout_merges"]
-            self.assertTrue(tr_f2["affected_profiles"])
-            self.assertIn("workday_taleo_class", tr_f2["affected_profiles"])
+            self.assertNotIn("multi_column_layout_merges", tr_by_id)
 
             en_by_id = {f["id"]: f for f in en_report["findings"]}
+            self.assertNotIn("multi_column_layout_merges", en_by_id)
             self.assertIn("non_standard_headings_and_inline_languages", en_by_id)
             en_f4 = en_by_id["non_standard_headings_and_inline_languages"]
             en_f4_text = " ".join(
                 [en_f4["title"], en_f4["observed_evidence"], en_f4["root_cause"], en_f4["recommended_fix"]]
             )
-            for expected_en_term in ("TECHNICAL PROFILE", "PROJECTS", "PUBLICATIONS", "Title at Company"):
+            for expected_en_term in ("PROJECTS", "PUBLICATIONS", "Title at Company"):
                 self.assertIn(expected_en_term, en_f4_text)
             for forbidden_tr_term in (
                 "YETENEKLER",
