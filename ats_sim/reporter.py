@@ -602,10 +602,13 @@ def _derive_findings(
     extractors: dict[str, dict[str, Any]],
     profiles: dict[str, dict[str, Any]],
     all_jds: list[dict[str, Any]],
+    is_custom_pdf: bool = False,
 ) -> list[dict[str, Any]]:
     """Derive concrete, prioritized root-cause findings strictly from observed run data."""
     findings: list[dict[str, Any]] = []
     ok_extractors = {k: v for k, v in extractors.items() if v.get("status") == "OK"}
+    resolved_lang = (getattr(ground_truth, "lang", None) or lang or "en").strip().lower()
+    producer_name = _resolve_pdf_producer(pdf_structure)
 
     # 1. Running footer bleed (@bottom-left / @bottom-right)
     bleed_engines: list[str] = []
@@ -625,6 +628,23 @@ def _derive_findings(
         or pinfo.get("fields", {}).get("experience_footer_interrupted")
     ]
     if bleed_engines or edu_footer_profs:
+        f1_root = (
+            f"Sayfa kenar boşluğu altbilgi/üstbilgi (running footer) öğeleri {producer_name} çıktısındaki metin akışında "
+            "eğitim veya deneyim satırlarının arasına gömülü metin olarak çıkarılıyor."
+            if is_custom_pdf
+            else (
+                "templates/cv_pdf.html içindeki @page {@bottom-left / @bottom-right} kuralları "
+                f"{producer_name} çıktısındaki metin akışında eğitim veya deneyim satırlarının arasına gömülü metin olarak çıkarılıyor."
+            )
+        )
+        f1_fix = (
+            "CV PDF şablonunda sayfa altı/üstü (running footer) metin kutularını kaldırın veya gövde metni akışından izole edin."
+            if is_custom_pdf
+            else (
+                "Tek sayfalık CV PDF şablonunda @bottom-left ve @bottom-right marjin kutularını kaldırın "
+                "(veya yalnızca görünür olmayan dekoratif meta yerine sayfa numarasını dışarıda bırakın)."
+            )
+        )
         findings.append(
             {
                 "id": "footer_bleed",
@@ -636,14 +656,8 @@ def _derive_findings(
                     f"{len(bleed_engines)} çıkarma motorunda altbilgi sızıntısı gözlendi: "
                     + ("; ".join(bleed_samples[:3]) if bleed_samples else ", ".join(edu_footer_profs))
                 ),
-                "root_cause": (
-                    "templates/cv_pdf.html içindeki @page {@bottom-left / @bottom-right} kuralları "
-                    "WeasyPrint PDF metin akışında eğitim veya deneyim satırlarının arasına gömülü metin olarak çıkarılıyor."
-                ),
-                "recommended_fix": (
-                    "Tek sayfalık CV PDF şablonunda @bottom-left ve @bottom-right marjin kutularını kaldırın "
-                    "(veya yalnızca görünür olmayan dekoratif meta yerine sayfa numarasını dışarıda bırakın)."
-                ),
+                "root_cause": f1_root,
+                "recommended_fix": f1_fix,
             }
         )
 
@@ -666,10 +680,30 @@ def _derive_findings(
         for eng, info in ok_extractors.items()
         if (info.get("reading_order_inversions") or 0) > 0
     ]
-    merged_skill_profiles = [
-        pid for pid, pinfo in profiles.items() if pinfo.get("fields", {}).get("skills_column_merged")
+    layout_affected_engines = set(merge_engines) | {e.split(" ")[0] for e in reordered_engines}
+
+    def _has_direct_merge_anomaly(anomalies: list[str]) -> bool:
+        for anom in anomalies:
+            low = anom.lower()
+            if "cross-check" in low:
+                continue
+            if (
+                "horizontal" in low
+                or "multi-column" in low
+                or "column merge" in low
+                or "merged across columns" in low
+            ):
+                return True
+        return False
+
+    merged_affected_profiles = [
+        pid
+        for pid, pinfo in profiles.items()
+        if pinfo.get("fields", {}).get("skills_column_merged")
+        or pinfo.get("engine_used") in layout_affected_engines
+        or _has_direct_merge_anomaly(pinfo.get("anomalies") or [])
     ]
-    if merge_engines or reordered_engines or merged_skill_profiles:
+    if merge_engines or reordered_engines or merged_affected_profiles:
         evidence_parts: list[str] = []
         if merge_engines:
             evidence_parts.append(
@@ -679,23 +713,35 @@ def _derive_findings(
             evidence_parts.append("Okuma sırası tersinmesi: " + ", ".join(reordered_engines))
         if merge_samples:
             evidence_parts.append("Örnek: " + merge_samples[0])
+        f2_root = (
+            "İncelenen PDF içindeki çok sütunlu iletişim ve yetenek yerleşimi, satır/koordinat bazlı ATS parser'larında "
+            "aynı Y bandındaki hücreleri tek satırda birleştiriyor ve blok okuma sırasını bozuyor."
+            if is_custom_pdf
+            else (
+                "templates/cv_pdf.html içindeki 3 sütunlu .header-contact ve 4 sütunlu .skills-grid "
+                "(display: flex; flex-wrap: wrap) düzeni, satır/koordinat bazlı ATS parser'larında aynı Y bandındaki "
+                "hücreleri tek satırda birleştiriyor ve pdfminer.six blok sırasını bozuyor."
+            )
+        )
+        f2_fix = (
+            "Çok sütunlu iletişim ve yetenek bloklarını tek sütunlu dikey listeye veya temiz satır içi "
+            "kategori satırlarına dönüştürün."
+            if is_custom_pdf
+            else (
+                ".header-contact ve .skills-grid bölümlerini tek sütunlu dikey liste veya temiz satır içi "
+                "kategori satırlarına ('Kategori: beceri1, beceri2') dönüştürün."
+            )
+        )
         findings.append(
             {
                 "id": "multi_column_layout_merges",
                 "priority": "P0",
                 "title": "Çok Sütunlu CSS Flex Düzeni Yatay Satır Birleşmesi ve Sıra Tersinmesi Üretiyor",
                 "affected_engines": sorted(set(merge_engines + [e.split(" ")[0] for e in reordered_engines])),
-                "affected_profiles": merged_skill_profiles,
+                "affected_profiles": merged_affected_profiles,
                 "observed_evidence": "; ".join(evidence_parts),
-                "root_cause": (
-                    "templates/cv_pdf.html içindeki 3 sütunlu .header-contact ve 4 sütunlu .skills-grid "
-                    "(display: flex; flex-wrap: wrap) düzeni, satır/koordinat bazlı ATS parser'larında aynı Y bandındaki "
-                    "hücreleri tek satırda birleştiriyor ve pdfminer.six blok sırasını bozuyor."
-                ),
-                "recommended_fix": (
-                    ".header-contact ve .skills-grid bölümlerini tek sütunlu dikey liste veya temiz satır içi "
-                    "kategori satırlarına ('Kategori: beceri1, beceri2') dönüştürün."
-                ),
+                "root_cause": f2_root,
+                "recommended_fix": f2_fix,
             }
         )
 
@@ -723,7 +769,6 @@ def _derive_findings(
     ) or bool(missing_annot_union)
     has_hidden_pills = bool(hidden_urls_union) or bool(unlinked_pills_profiles)
     if has_missing_annot or has_hidden_pills:
-        producer_name = _resolve_pdf_producer(pdf_structure)
         affected_link_engines: list[str] = []
         if pdf_structure.get("status") == "OK" and has_missing_annot:
             affected_link_engines.append("pdf_structure")
@@ -773,15 +818,29 @@ def _derive_findings(
 
         root_parts_f3: list[str] = []
         if has_missing_annot:
-            root_parts_f3.append(
-                f"templates/cv_pdf.html içindeki .header-contact / .project-links flex kapsayıcılarında bulunan "
-                f"<a> etiketleri {producer_name} çıktısında PDF /Annot nesnesi oluşturmuyor"
-            )
+            if is_custom_pdf:
+                root_parts_f3.append(
+                    f"İncelenen PDF kaynağındaki bağlantılar {producer_name} çıktısında beklenen tüm PDF /Annot URI nesnelerini oluşturmuyor"
+                )
+            else:
+                root_parts_f3.append(
+                    f"templates/cv_pdf.html içindeki .header-contact / .project-links flex kapsayıcılarında bulunan "
+                    f"<a> etiketleri {producer_name} çıktısında PDF /Annot nesnesi oluşturmuyor"
+                )
         if has_hidden_pills:
             root_parts_f3.append(
                 "[GitHub] / [Link] gibi pill etiketleri /Annot okumayan klasik ATS'lerde hedef adresi gizliyor"
             )
         f3_root_cause = "; ".join(root_parts_f3) + "."
+        f3_fix = (
+            "Bağlantı öğelerinin düzenli metin akışı içinde geçerli PDF /Annot URI nesnesi ürettiğinden emin olun ve "
+            "kritik profil/proje URL'lerini açık veya kısa domain/path formatında metne yazın."
+            if is_custom_pdf
+            else (
+                "Flex kapsayıcı içindeki <a> öğelerini block/inline-block düzenli akışa alın ve kritik GitHub/proje "
+                "URL'lerini açık veya kısa domain/path formatında metne yazın."
+            )
+        )
 
         findings.append(
             {
@@ -792,10 +851,7 @@ def _derive_findings(
                 "affected_profiles": affected_link_profiles,
                 "observed_evidence": f3_evidence,
                 "root_cause": f3_root_cause,
-                "recommended_fix": (
-                    "Flex kapsayıcı içindeki <a> öğelerini block/inline-block düzenli akışa alın ve kritik GitHub/proje "
-                    "URL'lerini açık veya kısa domain/path formatında metne yazın."
-                ),
+                "recommended_fix": f3_fix,
             }
         )
 
@@ -824,6 +880,53 @@ def _derive_findings(
             heading_evidence.append(f"Eşlenmeyen başlıklar: {unmapped_by_profile}")
         if strict_failures:
             heading_evidence.append("Düşen/yanlış sınıflanan alanlar: " + ", ".join(strict_failures[:8]))
+
+        observed_unmapped = list(dict.fromkeys(h for hs in unmapped_by_profile.values() for h in hs))
+        if resolved_lang == "en":
+            if is_custom_pdf:
+                unmapped_desc = ", ".join(observed_unmapped[:6]) if observed_unmapped else "TECHNICAL PROFILE, PROJECTS, PUBLICATIONS"
+                f4_root = (
+                    f"İncelenen İngilizce PDF standart SUMMARY/LANGUAGES yerine özel bölüm başlıkları ({unmapped_desc}) "
+                    "veya SKILLS içine gömülü dil satırı kullanıyor; WORKDAY sınıfı yalnızca dar standart İngilizce "
+                    "şemayı (SUMMARY, EXPERIENCE, EDUCATION, SKILLS, LANGUAGES, REFERENCES ve 'Title at Company') kabul "
+                    "ettiği için bu bölümler eşlenemiyor."
+                )
+            else:
+                f4_root = (
+                    "templates/cv_pdf.html ve data/translations.json standart SUMMARY/LANGUAGES yerine "
+                    "TECHNICAL PROFILE, PROJECTS, PUBLICATIONS ve SKILLS içine gömülü .lang-line kullanıyor; "
+                    "WORKDAY sınıfı yalnızca dar standart İngilizce şemayı (SUMMARY, EXPERIENCE, EDUCATION, SKILLS, "
+                    "LANGUAGES, REFERENCES ve 'Title at Company') kabul ettiği için bu bölümler eşlenemiyor."
+                )
+            f4_fix = (
+                "İngilizce CV'de 'TECHNICAL PROFILE' başlığını 'SUMMARY' veya 'PROFESSIONAL SUMMARY' yapın; "
+                "diller için ayrı bir 'LANGUAGES' bölümü açın; Workday/Taleo uyumluluğu için deneyimlerde "
+                "'Title at Company' yapısını koruyup kritik proje ve yayın içeriklerini standart bölümlerde de özetleyin."
+            )
+        else:
+            if is_custom_pdf:
+                unmapped_desc = (
+                    ", ".join(observed_unmapped[:6])
+                    if observed_unmapped
+                    else "TEKNİK PROFİL, YETENEKLER, MESLEKİ DENEYİM, EĞİTİM BİLGİLERİ"
+                )
+                f4_root = (
+                    f"İncelenen Türkçe PDF standart İngilizce SUMMARY/LANGUAGES şeması yerine Türkçe bölüm başlıkları ({unmapped_desc}), "
+                    "yetenekler içine gömülü dil satırı veya 'bünyesinde' kalıbı kullanıyor; WORKDAY sınıfı yalnızca dar "
+                    "standart İngilizce şemayı kabul ettiği için bu bölümler eşlenemiyor."
+                )
+            else:
+                f4_root = (
+                    "templates/cv_pdf.html ve data/translations.json standart SUMMARY/LANGUAGES yerine TEKNİK PROFİL "
+                    "ve YETENEKLER içine gömülü .lang-line kullanıyor; ayrıca WORKDAY sınıfı Türkçe başlıkları "
+                    "(TEKNİK PROFİL, YETENEKLER, MESLEKİ DENEYİM, PROJELER, YAYINLAR, EĞİTİM BİLGİLERİ) ve 'bünyesinde' kalıbını tanımıyor."
+                )
+            f4_fix = (
+                "Türkçe CV'de diller için ayrı bir 'DİL BİLGİSİ' bölümü açın; İngilizce ve uluslararası kurumsal ATS "
+                "(Workday/Taleo) başvurularında standart İngilizce başlıklı ('SUMMARY', 'EXPERIENCE', 'EDUCATION', 'SKILLS', "
+                "'LANGUAGES' ve 'Title at Company') CV kullanın."
+            )
+
         findings.append(
             {
                 "id": "non_standard_headings_and_inline_languages",
@@ -832,16 +935,8 @@ def _derive_findings(
                 "affected_engines": sorted({p["engine_used"] for p in profiles.values() if p.get("engine_used") != "NONE"}),
                 "affected_profiles": sorted(set(unmapped_by_profile.keys()) | {s.split(".")[0] for s in strict_failures}),
                 "observed_evidence": "; ".join(heading_evidence),
-                "root_cause": (
-                    "templates/cv_pdf.html ve data/translations.json standart SUMMARY/LANGUAGES yerine TECHNICAL PROFILE "
-                    "ve YETENEKLER içine gömülü .lang-line kullanıyor; ayrıca WORKDAY sınıfı Türkçe başlıkları "
-                    "(MESLEKİ DENEYİM, EĞİTİM BİLGİLERİ) ve 'bünyesinde' kalıbını tanımıyor."
-                ),
-                "recommended_fix": (
-                    "İngilizce CV'de 'TECHNICAL PROFILE' başlığını 'SUMMARY' veya 'PROFESSIONAL SUMMARY' yapın; "
-                    "diller için ayrı bir 'LANGUAGES' ('DİL BİLGİSİ') bölümü açın; İngilizce kurumsal ATS başvurularında "
-                    "mutlaka EN PDF kullanın."
-                ),
+                "root_cause": f4_root,
+                "recommended_fix": f4_fix,
             }
         )
 
@@ -851,7 +946,24 @@ def _derive_findings(
         for pid, pinfo in profiles.items()
         if (pinfo.get("field_statuses") or {}).get("phone", {}).get("status") == "Dropped"
     ]
-    if ground_truth.phone is None or phone_dropped_profs:
+    if (not is_custom_pdf and ground_truth.phone is None) or phone_dropped_profs:
+        f5_evidence = (
+            f"{len(phone_dropped_profs)}/{len(profiles)} ATS profilinde 'phone' alanı Dropped "
+            "(incelenen PDF iletişim bloğundan telefon numarası çıkarılamadı)."
+            if is_custom_pdf
+            else (
+                f"Kaynak JSON'da phone={ground_truth.phone!r}; "
+                f"{len(phone_dropped_profs)}/{len(profiles)} ATS profilinde 'phone' alanı Dropped."
+            )
+        )
+        f5_root = (
+            "İncelenen PDF iletişim bloğunda telefon numarası bulunmuyor veya ATS ayrıştırıcıları tarafından tanınan biçimde çıkarılamıyor."
+            if is_custom_pdf
+            else (
+                "data/cvData.json ve data/tr/cvData.json dosyalarındaki personalInfo / socialLinks yapısında "
+                "telefon numarası alanı tanımlı değil."
+            )
+        )
         findings.append(
             {
                 "id": "missing_phone_number",
@@ -859,14 +971,8 @@ def _derive_findings(
                 "title": "CV İletişim Bloğunda Telefon Numarası Bulunmuyor",
                 "affected_engines": [],
                 "affected_profiles": phone_dropped_profs,
-                "observed_evidence": (
-                    f"Kaynak JSON'da phone={ground_truth.phone!r}; "
-                    f"{len(phone_dropped_profs)}/{len(profiles)} ATS profilinde 'phone' alanı Dropped."
-                ),
-                "root_cause": (
-                    "data/cvData.json ve data/tr/cvData.json dosyalarındaki personalInfo / socialLinks yapısında "
-                    "telefon numarası alanı tanımlı değil."
-                ),
+                "observed_evidence": f5_evidence,
+                "root_cause": f5_root,
                 "recommended_fix": (
                     "Başvurularda iletişim alanı zorunlu tutuluyorsa CV şablonuna telefon alanı ekleyin "
                     "(veya portal formunda manuel tamamlanacağını göz önünde bulundurun)."
@@ -953,9 +1059,27 @@ def build_simulation_report(
     jd_results: list[dict[str, Any]],
     semantic_config: dict[str, Any] | None = None,
     generated_at: str | None = None,
+    is_custom_pdf: bool | None = None,
 ) -> dict[str, Any]:
     """Assemble the complete, strictly truthful JSON diagnostic payload for one CV language."""
     resolved_lang = lang.strip().lower()
+    if is_custom_pdf is None:
+        default_rel = {
+            "en": Path("docs") / "Nazmi-Yucel-Can_CV_EN.pdf",
+            "tr": Path("docs") / "tr" / "Nazmi-Yucel-Can_CV_TR.pdf",
+        }.get(resolved_lang)
+        if default_rel is not None:
+            try:
+                resolved_is_custom_pdf = (
+                    Path(pdf_path).resolve() != (Path(blog_root) / default_rel).resolve()
+                )
+            except OSError:
+                resolved_is_custom_pdf = True
+        else:
+            resolved_is_custom_pdf = True
+    else:
+        resolved_is_custom_pdf = bool(is_custom_pdf)
+
     pdf_structure = _serialize_pdf_structure(extractions, ground_truth)
     serialized_extractors = _serialize_extractors(extractions, integrity_reports)
     serialized_profiles = _serialize_profiles(profile_results)
@@ -971,6 +1095,7 @@ def build_simulation_report(
         extractors=serialized_extractors,
         profiles=serialized_profiles,
         all_jds=serialized_jds,
+        is_custom_pdf=resolved_is_custom_pdf,
     )
 
     return {
@@ -978,6 +1103,7 @@ def build_simulation_report(
         "lang": resolved_lang,
         "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
         "pdf_path": str(pdf_path),
+        "is_custom_pdf": resolved_is_custom_pdf,
         "blog_root": str(blog_root),
         "semantic_config": _json_safe(
             semantic_config
@@ -1278,6 +1404,12 @@ def _format_semantic_cell(pm: dict[str, Any]) -> str:
     return str(st or "SKIPPED")
 
 
+def _format_ratio(ratio: Any) -> str:
+    if isinstance(ratio, (int, float)) and not isinstance(ratio, bool):
+        return f"%{float(ratio) * 100:.1f}"
+    return "N/A"
+
+
 def _render_single_jd_detail(jd: dict[str, Any], is_custom_section: bool = False) -> list[str]:
     lines: list[str] = []
     heading_prefix = "###"
@@ -1316,6 +1448,22 @@ def _render_single_jd_detail(jd: dict[str, Any], is_custom_section: bool = False
                         st_sym = "PASS" if qr.get("stemmed_taxonomy_passed") else f"FAIL({','.join(qr.get('stemmed_taxonomy_missing') or [])})"
                         status_bits.append(f"{_PROFILE_SHORT_NAMES.get(pid, pid)}: exact={ex_sym} / tax={st_sym}")
                 lines.append(f"- Sorgu: `{_md_prose(query_str)}` → " + " | ".join(status_bits))
+        else:
+            lines.append("- Tanımlı Boolean sorgu yok.")
+
+        # Criteria summary ratios per profile
+        summary_bits: list[str] = []
+        for pid in prof_ids:
+            csum = profiles_map[pid].get("criteria_summary")
+            if isinstance(csum, dict):
+                m_str = _format_ratio(csum.get("must_have_ratio"))
+                o_str = _format_ratio(csum.get("overall_ratio"))
+                summary_bits.append(
+                    f"{_PROFILE_SHORT_NAMES.get(pid, pid)}: zorunlu={m_str} / genel={o_str}"
+                )
+        if summary_bits:
+            lines.append("")
+            lines.append("**Kriter Karşılama Oranları:** " + " | ".join(summary_bits))
 
         # Knockout breakdown across profiles
         lines.append("")

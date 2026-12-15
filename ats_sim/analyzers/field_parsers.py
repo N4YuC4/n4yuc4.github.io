@@ -543,8 +543,7 @@ def prepare_engine_stream(
     plain_urls: list[str] = []
     unlinked_labels: list[str] = []
     for ln in lines:
-        for match in _URL_SCHEME_OR_HANDLE_RE.finditer(ln):
-            val = match.group(0).rstrip(".,);")
+        for val in _extract_clean_urls(ln):
             if val not in plain_urls:
                 plain_urls.append(val)
         for lbl_match in _BRACKET_LABEL_RE.finditer(ln):
@@ -743,6 +742,16 @@ def segment_sections(
     }
 
 
+def _extract_clean_urls(text: str) -> list[str]:
+    """Extract URLs/handles while stripping trailing punctuation such as `.,);`."""
+    urls: list[str] = []
+    for match in _URL_SCHEME_OR_HANDLE_RE.finditer(text):
+        val = match.group(0).rstrip(".,);")
+        if val and val not in urls:
+            urls.append(val)
+    return urls
+
+
 def extract_contact_fields(header_lines: list[str]) -> dict[str, Any]:
     """Extract name, title, location, email, phone, and plain links from header lines."""
     name: str | None = None
@@ -762,8 +771,7 @@ def extract_contact_fields(header_lines: list[str]) -> dict[str, Any]:
             if em:
                 email = em.group(0)
 
-        for match in _URL_SCHEME_OR_HANDLE_RE.finditer(stripped):
-            val = match.group(0).rstrip(".,);")
+        for val in _extract_clean_urls(stripped):
             if val not in links:
                 links.append(val)
 
@@ -1158,7 +1166,7 @@ def extract_publications(
 
     combined = " ".join(cleaned)
     pills = [f"[{m.group(1)}]" for m in _BRACKET_LABEL_RE.finditer(combined)]
-    uris = _URL_SCHEME_OR_HANDLE_RE.findall(combined)
+    uris = _extract_clean_urls(combined)
     scrubbed = re.sub(
         r"\s*\[[^\]]+\](?:\s*\((?:https?://|mailto:)[^)]+\))?",
         "",

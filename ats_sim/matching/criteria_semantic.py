@@ -725,8 +725,10 @@ def _summarize_criteria(criteria_matrix: list[dict[str, Any]]) -> dict[str, Any]
     m_tot, m_meets, m_part, m_miss = _counts(must_rows)
     n_tot, n_meets, n_part, n_miss = _counts(nice_rows)
     all_tot = m_tot + n_tot
-    must_ratio = round((m_meets + 0.5 * m_part) / m_tot, 4) if m_tot else 1.0
-    overall_ratio = round((m_meets + n_meets + 0.5 * (m_part + n_part)) / all_tot, 4) if all_tot else 0.0
+    must_ratio = round((m_meets + 0.5 * m_part) / m_tot, 4) if m_tot else None
+    overall_ratio = (
+        round((m_meets + n_meets + 0.5 * (m_part + n_part)) / all_tot, 4) if all_tot else None
+    )
 
     return {
         "must_have_total": m_tot,
@@ -740,6 +742,42 @@ def _summarize_criteria(criteria_matrix: list[dict[str, Any]]) -> dict[str, Any]
         "must_have_ratio": must_ratio,
         "overall_ratio": overall_ratio,
     }
+
+
+def _band_from_text_signals(
+    tfidf_cosine: float,
+    semantic_status: str,
+    semantic_prob: float | None,
+    taxonomy_hits: dict[str, Any],
+) -> str:
+    jd_concepts = taxonomy_hits.get("jd_concepts") or []
+    cov = float(taxonomy_hits.get("coverage") or 0.0)
+
+    if semantic_status == "OK" and semantic_prob is not None:
+        if semantic_prob >= 0.75 and (tfidf_cosine >= 0.20 or cov >= 0.60 or not jd_concepts):
+            return "Strong Match"
+        if semantic_prob >= 0.45 or (tfidf_cosine >= 0.25 and cov >= 0.50):
+            return "Good Match"
+        if semantic_prob >= 0.15 or tfidf_cosine >= 0.15 or cov >= 0.25:
+            return "Partial Match"
+        return "Limited Match"
+
+    if jd_concepts:
+        if tfidf_cosine >= 0.30 and cov >= 0.70:
+            return "Strong Match"
+        if tfidf_cosine >= 0.22 and cov >= 0.45:
+            return "Good Match"
+        if tfidf_cosine >= 0.12 or cov >= 0.20:
+            return "Partial Match"
+        return "Limited Match"
+
+    if tfidf_cosine >= 0.35:
+        return "Strong Match"
+    if tfidf_cosine >= 0.22:
+        return "Good Match"
+    if tfidf_cosine >= 0.12:
+        return "Partial Match"
+    return "Limited Match"
 
 
 def _determine_match_band(
@@ -760,24 +798,56 @@ def _determine_match_band(
 
     sem_str = f"{semantic_prob:.4f}" if semantic_prob is not None else "SKIPPED"
     if is_structured and isinstance(criteria_summary, dict):
-        m_ratio = float(criteria_summary["must_have_ratio"])
-        o_ratio = float(criteria_summary["overall_ratio"])
-        m_meets = criteria_summary["must_have_meets"]
-        m_tot = criteria_summary["must_have_total"]
-        basis = (
-            f"must_have={m_meets}/{m_tot} ({m_ratio:.2%}), overall_ratio={o_ratio:.2%}, "
-            f"tfidf_cosine={tfidf_cosine:.4f}, semantic_prob={sem_str}"
-        )
+        m_tot = int(criteria_summary["must_have_total"])
+        n_tot = int(criteria_summary["nice_to_have_total"])
+        m_meets = int(criteria_summary["must_have_meets"])
+        n_meets = int(criteria_summary["nice_to_have_meets"])
+        m_ratio = criteria_summary["must_have_ratio"]
+        o_ratio = criteria_summary["overall_ratio"]
         has_text_support = tfidf_cosine >= 0.18 or (
             semantic_status == "OK" and semantic_prob is not None and semantic_prob >= 0.50
         )
-        if m_ratio >= 0.85 and o_ratio >= 0.65 and has_text_support:
-            return "Strong Match", basis
-        if m_ratio >= 0.65 and o_ratio >= 0.45:
-            return "Good Match", basis
-        if m_ratio >= 0.40 or o_ratio >= 0.30:
-            return "Partial Match", basis
-        return "Limited Match", basis
+
+        if m_tot > 0:
+            m_ratio_f = float(m_ratio)
+            o_ratio_f = float(o_ratio)
+            basis = (
+                f"must_have={m_meets}/{m_tot} ({m_ratio_f:.2%}), overall_ratio={o_ratio_f:.2%}, "
+                f"tfidf_cosine={tfidf_cosine:.4f}, semantic_prob={sem_str}"
+            )
+            if m_ratio_f >= 0.85 and o_ratio_f >= 0.65 and has_text_support:
+                return "Strong Match", basis
+            if m_ratio_f >= 0.65 and o_ratio_f >= 0.45:
+                return "Good Match", basis
+            if m_ratio_f >= 0.40 or o_ratio_f >= 0.30:
+                return "Partial Match", basis
+            return "Limited Match", basis
+
+        if n_tot > 0:
+            o_ratio_f = float(o_ratio)
+            basis = (
+                f"must_have=0/0 (N/A), nice_to_have={n_meets}/{n_tot} ({o_ratio_f:.2%}), "
+                f"overall_ratio={o_ratio_f:.2%}, tfidf_cosine={tfidf_cosine:.4f}, semantic_prob={sem_str}"
+            )
+            if o_ratio_f >= 0.85 and has_text_support:
+                return "Strong Match", basis
+            if o_ratio_f >= 0.65:
+                return "Good Match", basis
+            if o_ratio_f >= 0.30:
+                return "Partial Match", basis
+            return "Limited Match", basis
+
+        jd_concepts = taxonomy_hits.get("jd_concepts") or []
+        cov = float(taxonomy_hits.get("coverage") or 0.0)
+        basis = (
+            f"must_have=0/0 (N/A), overall_ratio=N/A, tfidf_cosine={tfidf_cosine:.4f}, "
+            f"taxonomy_coverage={cov:.2%} ({len(taxonomy_hits.get('matched_concepts') or [])}/{len(jd_concepts)}), "
+            f"semantic_prob={sem_str}"
+        )
+        return (
+            _band_from_text_signals(tfidf_cosine, semantic_status, semantic_prob, taxonomy_hits),
+            basis,
+        )
 
     # Unstructured .txt JD: rely strictly on observed TF-IDF, taxonomy coverage, and semantic prob
     jd_concepts = taxonomy_hits.get("jd_concepts") or []
@@ -787,32 +857,10 @@ def _determine_match_band(
         f"taxonomy_coverage={cov:.2%} ({len(taxonomy_hits.get('matched_concepts') or [])}/{len(jd_concepts)}), "
         f"semantic_prob={sem_str}"
     )
-
-    if semantic_status == "OK" and semantic_prob is not None:
-        if semantic_prob >= 0.75 and (tfidf_cosine >= 0.20 or cov >= 0.60 or not jd_concepts):
-            return "Strong Match", basis
-        if semantic_prob >= 0.45 or (tfidf_cosine >= 0.25 and cov >= 0.50):
-            return "Good Match", basis
-        if semantic_prob >= 0.15 or tfidf_cosine >= 0.15 or cov >= 0.25:
-            return "Partial Match", basis
-        return "Limited Match", basis
-
-    if jd_concepts:
-        if tfidf_cosine >= 0.30 and cov >= 0.70:
-            return "Strong Match", basis
-        if tfidf_cosine >= 0.22 and cov >= 0.45:
-            return "Good Match", basis
-        if tfidf_cosine >= 0.12 or cov >= 0.20:
-            return "Partial Match", basis
-        return "Limited Match", basis
-
-    if tfidf_cosine >= 0.35:
-        return "Strong Match", basis
-    if tfidf_cosine >= 0.22:
-        return "Good Match", basis
-    if tfidf_cosine >= 0.12:
-        return "Partial Match", basis
-    return "Limited Match", basis
+    return (
+        _band_from_text_signals(tfidf_cosine, semantic_status, semantic_prob, taxonomy_hits),
+        basis,
+    )
 
 
 def run_criteria_and_semantic_match(

@@ -786,27 +786,27 @@ def _term_matches_views(
                 return True
         if mode != "stemmed_taxonomy":
             return False
+    else:
+        if mode == "exact":
+            needle = tokenize_text(term, lang=lang, stemmed=False)
+            return _contains_token_sequence(needle, views.exact_tokens, views.exact_set)
 
-    if mode == "exact":
-        needle = tokenize_text(term, lang=lang, stemmed=False)
-        return _contains_token_sequence(needle, views.exact_tokens, views.exact_set)
-
-    needle_exact = tokenize_text(term, lang=lang, stemmed=False)
-    needle_stem = _stem_exact_tokens(needle_exact, _STEMMERS[lang], fold_turkish_i=False)
-    if _contains_token_sequence(needle_stem, views.stemmed_tokens, views.stemmed_set):
-        return True
-
-    if lang == "tr":
-        folded_needle_stem = _stem_exact_tokens(
-            needle_exact, _STEMMERS["tr"], fold_turkish_i=True
-        )
-        if _contains_token_sequence(
-            folded_needle_stem, views.folded_stemmed_tokens, views.folded_stemmed_set
-        ):
+        needle_exact = tokenize_text(term, lang=lang, stemmed=False)
+        needle_stem = _stem_exact_tokens(needle_exact, _STEMMERS[lang], fold_turkish_i=False)
+        if _contains_token_sequence(needle_stem, views.stemmed_tokens, views.stemmed_set):
             return True
 
-    if mode == "stemmed":
-        return False
+        if lang == "tr":
+            folded_needle_stem = _stem_exact_tokens(
+                needle_exact, _STEMMERS["tr"], fold_turkish_i=True
+            )
+            if _contains_token_sequence(
+                folded_needle_stem, views.folded_stemmed_tokens, views.folded_stemmed_set
+            ):
+                return True
+
+        if mode == "stemmed":
+            return False
 
     # mode == "stemmed_taxonomy": expand via canonical EN/TR skill taxonomy concepts
     for canonical in _term_maps_to_concepts(term, lang):

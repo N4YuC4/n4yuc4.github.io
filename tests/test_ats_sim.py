@@ -1062,6 +1062,11 @@ class TestATSProfiles(unittest.TestCase):
             "https://doi.org/10.31202/ecjse.1747013",
             real_gh.fields["links"]["annotation_uris"],
         )
+        self.assertTrue(real_gh.fields["publications"])
+        self.assertEqual(
+            real_gh.fields["publications"][0]["uris"],
+            ["https://doi.org/10.31202/ecjse.1747013"],
+        )
         self.assertNotIn("https://doi.org/10.31202/ecjse.1747013", real_wd.recovered_text)
         self.assertIn("[Link]", real_wd.recovered_text)
         self.assertIn("[GitHub]", real_wd.recovered_text)
@@ -1291,6 +1296,25 @@ class TestATSProfiles(unittest.TestCase):
         self.assertEqual(parse_date_range_months("02/2026", "06/2026", date(2026, 12, 14)), 4)
         self.assertEqual(parse_date_range_months("02/2026", "Devam Ediyor", date(2026, 12, 14)), 10)
         self.assertEqual(parse_date_range_months("May 2025", "Present", date(2026, 12, 14)), 19)
+
+    def test_extract_publications_strips_trailing_punctuation_from_injected_uris(self):
+        from ats_sim.analyzers.field_parsers import extract_publications
+
+        pub_lines = [
+            "Deep Learning Models Integrating Attention Mechanisms — Nilgün Şengöz, Nazmi Yücel Çan — "
+            "El-Cezeri Journal (2026) [Link] (https://doi.org/10.31202/ecjse.1747013)"
+        ]
+        pubs = extract_publications(pub_lines, parsed_name="Nazmi Yücel Çan")
+        self.assertEqual(len(pubs), 1)
+        self.assertEqual(pubs[0]["link_labels"], ["[Link]"])
+        self.assertEqual(pubs[0]["uris"], ["https://doi.org/10.31202/ecjse.1747013"])
+        self.assertNotIn(")", pubs[0]["uris"][0])
+
+        pub_lines_punct = [
+            "Paper Title — Author — Journal (2025) (https://example.org/paper/123).,;"
+        ]
+        pubs_punct = extract_publications(pub_lines_punct)
+        self.assertEqual(pubs_punct[0]["uris"], ["https://example.org/paper/123"])
 
 
 class TestMatchingCorpus(unittest.TestCase):
@@ -2112,6 +2136,39 @@ class TestLexicalBooleanAndIsolation(unittest.TestCase):
         )
         self.assertTrue(wb_bool_true)
 
+    def test_wb_ampersand_guard_in_stemmed_taxonomy_mode(self):
+        from ats_sim.matching.lexical_boolean import evaluate_boolean_query
+
+        for lang in ("en", "tr"):
+            false_hit, missing = evaluate_boolean_query(
+                '"Weights & Biases"',
+                "Neural network weights, biases, and gradient updates.",
+                lang=lang,
+                mode="stemmed_taxonomy",
+            )
+            self.assertFalse(
+                false_hit,
+                msg=f"Weights & Biases must not match 'weights, biases' in {lang} stemmed_taxonomy",
+            )
+            self.assertIn("Weights & Biases", missing)
+
+            for valid_text in (
+                "Tracked ablations using W&B and PyTorch.",
+                "Logged training metrics via wandb.",
+                "Experiment tracking with Weights & Biases.",
+                "Experiment tracking with Weights and Biases.",
+            ):
+                ok_hit, missing_ok = evaluate_boolean_query(
+                    '"Weights & Biases"',
+                    valid_text,
+                    lang=lang,
+                    mode="stemmed_taxonomy",
+                )
+                self.assertTrue(
+                    ok_hit,
+                    msg=f"Expected 'Weights & Biases' to match {valid_text!r} in {lang} stemmed_taxonomy (missing={missing_ok})",
+                )
+
 
 def _qwen3_reranker_weights_available() -> bool:
     import importlib.util
@@ -2401,6 +2458,102 @@ class TestCriteriaAndSemanticMatcher(unittest.TestCase):
             res_txt["match_band"],
             {"Strong Match", "Good Match", "Partial Match", "Limited Match"},
         )
+
+    def test_empty_must_have_skills_structured_jds_ratio_and_match_band(self):
+        from ats_sim.analyzers.profiles import ParsedProfileResult
+        from ats_sim.matching.corpus import JobPosting
+        from ats_sim.matching.criteria_semantic import run_criteria_and_semantic_match
+
+        long_cv_text = (
+            "SUMMARY\n"
+            "Machine Learning Engineer building PyTorch, FastAPI, and NLP Transformers pipelines "
+            "with reproducible Docker containers and REST API inference endpoints."
+        )
+        parsed_long = ParsedProfileResult(
+            profile_id="greenhouse_ashby_class",
+            label="Greenhouse Class",
+            lang="en",
+            engine_used="pymupdf_blocks",
+            recovered_text=long_cv_text,
+            fields={},
+        )
+
+        # (must=[], nice=[...]) must NOT inflate must_have_ratio to 1.0
+        jd_nice_only = JobPosting(
+            jd_id="nice_only_jd",
+            title="Platform ML Engineer",
+            lang="en",
+            is_structured=True,
+            raw_jd_text="Seeking engineer experienced with Kubernetes, Terraform, and AWS EKS.",
+            must_have_skills=[],
+            nice_to_have_skills=["Kubernetes", "Terraform", "AWS"],
+        )
+        res_nice_miss = run_criteria_and_semantic_match(parsed_long, jd_nice_only, use_semantic=False)
+        self.assertIsNone(res_nice_miss["criteria_summary"]["must_have_ratio"])
+        self.assertEqual(res_nice_miss["criteria_summary"]["overall_ratio"], 0.0)
+        self.assertEqual(res_nice_miss["match_band"], "Limited Match")
+
+        parsed_partial_nice = ParsedProfileResult(
+            profile_id="greenhouse_ashby_class",
+            label="Greenhouse Class",
+            lang="en",
+            engine_used="pymupdf_blocks",
+            recovered_text=(
+                "EXPERIENCE\n"
+                "Deployed containerized ML services on Kubernetes clusters and Terraform modules "
+                "for reproducible cloud infrastructure delivery."
+            ),
+            fields={},
+        )
+        res_nice_two = run_criteria_and_semantic_match(parsed_partial_nice, jd_nice_only, use_semantic=False)
+        self.assertIsNone(res_nice_two["criteria_summary"]["must_have_ratio"])
+        self.assertEqual(res_nice_two["criteria_summary"]["overall_ratio"], round(2 / 3, 4))
+        self.assertEqual(res_nice_two["match_band"], "Good Match")
+
+        # (must=[], nice=[]) must set both ratios to None and score via text/semantic signals
+        jd_no_criteria = JobPosting(
+            jd_id="empty_criteria_jd",
+            title="Applied NLP & PyTorch Engineer",
+            lang="en",
+            is_structured=True,
+            raw_jd_text=(
+                "Applied NLP & PyTorch Engineer building Transformers pipelines, FastAPI REST API "
+                "inference microservices, and reproducible Docker deployments."
+            ),
+            must_have_skills=[],
+            nice_to_have_skills=[],
+        )
+        res_empty_crit_tfidf = run_criteria_and_semantic_match(
+            parsed_long, jd_no_criteria, use_semantic=False
+        )
+        self.assertIsNone(res_empty_crit_tfidf["criteria_summary"]["must_have_ratio"])
+        self.assertIsNone(res_empty_crit_tfidf["criteria_summary"]["overall_ratio"])
+        self.assertIn(res_empty_crit_tfidf["match_band"], {"Strong Match", "Good Match"})
+
+        class _HighProbReranker:
+            model_name = "mock/qwen3-reranker"
+
+            def score_pairs(self, pairs, instruction=None, batch_size=4):
+                return [{"logit": 2.4, "prob": 0.9168} for _ in pairs]
+
+        res_empty_crit_sem = run_criteria_and_semantic_match(
+            parsed_long, jd_no_criteria, use_semantic=True, reranker=_HighProbReranker()
+        )
+        self.assertIsNone(res_empty_crit_sem["criteria_summary"]["must_have_ratio"])
+        self.assertIsNone(res_empty_crit_sem["criteria_summary"]["overall_ratio"])
+        self.assertEqual(res_empty_crit_sem["match_band"], "Strong Match")
+
+        # Short recovered text (< 100 chars) must still require manual review
+        parsed_short = ParsedProfileResult(
+            profile_id="workday_taleo_class",
+            label="Workday Class",
+            lang="en",
+            engine_used="NONE",
+            recovered_text="PyTorch Docker",
+            fields={},
+        )
+        res_short = run_criteria_and_semantic_match(parsed_short, jd_no_criteria, use_semantic=False)
+        self.assertEqual(res_short["match_band"], "Needs Manual Review")
 
     @unittest.skipUnless(
         _qwen3_reranker_weights_available(),
@@ -3173,6 +3326,241 @@ class TestCLIReporterE2E(unittest.TestCase):
         self.assertNotIn("WeasyPrint", by_id_custom_prod["hidden_or_unannotated_links"]["root_cause"])
         self.assertIn("CustomPDF 2.1", by_id_custom_prod["pdf_structure_and_font_encoding"]["root_cause"])
         self.assertNotIn("WeasyPrint", by_id_custom_prod["pdf_structure_and_font_encoding"]["root_cause"])
+
+    @unittest.skipUnless(shutil.which("pdftotext") is not None, "pdftotext not available")
+    def test_final_wave_reporter_tr_affected_profiles_en_no_turkish_leak_custom_pdf_and_none_ratios(self):
+        import json
+        import pymupdf
+
+        from ats_sim import cli
+        from ats_sim.analyzers.integrity import IntegrityReport
+        from ats_sim.analyzers.profiles import ParsedProfileResult
+        from ats_sim.extractors.base import ExtractionResult
+        from ats_sim.ground_truth import load_ground_truth
+        from ats_sim.reporter import build_simulation_report, render_markdown_report
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_path = Path(tmpdir)
+
+            # 1. Live EN and TR reports: EN Finding #4 has zero Turkish heading leakage; TR Finding #2 has non-empty affected_profiles
+            default_out = tmp_path / "default_reports"
+            argv_both = [
+                "--lang",
+                "both",
+                "--blog-root",
+                str(DEFAULT_BLOG_ROOT),
+                "--out-dir",
+                str(default_out),
+                "--no-semantic",
+            ]
+            if not _java_jars_ready():
+                argv_both.extend(["--no-java", "--skip-download"])
+            self.assertEqual(cli.main(argv_both), 0)
+
+            en_report = json.loads((default_out / "ats_report_en.json").read_text(encoding="utf-8"))
+            tr_report = json.loads((default_out / "ats_report_tr.json").read_text(encoding="utf-8"))
+
+            tr_by_id = {f["id"]: f for f in tr_report["findings"]}
+            self.assertIn("multi_column_layout_merges", tr_by_id)
+            tr_f2 = tr_by_id["multi_column_layout_merges"]
+            self.assertTrue(tr_f2["affected_profiles"])
+            self.assertIn("workday_taleo_class", tr_f2["affected_profiles"])
+
+            en_by_id = {f["id"]: f for f in en_report["findings"]}
+            self.assertIn("non_standard_headings_and_inline_languages", en_by_id)
+            en_f4 = en_by_id["non_standard_headings_and_inline_languages"]
+            en_f4_text = " ".join(
+                [en_f4["title"], en_f4["observed_evidence"], en_f4["root_cause"], en_f4["recommended_fix"]]
+            )
+            for expected_en_term in ("TECHNICAL PROFILE", "PROJECTS", "PUBLICATIONS", "Title at Company"):
+                self.assertIn(expected_en_term, en_f4_text)
+            for forbidden_tr_term in (
+                "YETENEKLER",
+                "MESLEKİ DENEYİM",
+                "EĞİTİM BİLGİLERİ",
+                "DİL BİLGİSİ",
+                "TEKNİK PROFİL",
+                "PROJELER",
+                "YAYINLAR",
+                "bünyesinde",
+            ):
+                self.assertNotIn(forbidden_tr_term, en_f4_text)
+
+            self.assertIn("non_standard_headings_and_inline_languages", tr_by_id)
+            tr_f4 = tr_by_id["non_standard_headings_and_inline_languages"]
+            tr_f4_text = " ".join([tr_f4["root_cause"], tr_f4["recommended_fix"]])
+            self.assertIn("MESLEKİ DENEYİM", tr_f4_text)
+            self.assertIn("EĞİTİM BİLGİLERİ", tr_f4_text)
+            self.assertIn("bünyesinde", tr_f4_text)
+
+            # 2. Custom --pdf override must NOT hardcode templates/cv_pdf.html or data/cvData.json paths in findings
+            custom_pdf = tmp_path / "external_candidate.pdf"
+            doc = pymupdf.open()
+            page = doc.new_page()
+            # Two-column header/skills + footer bleed + unlinked pill + non-standard EN heading
+            lines_with_coords = [
+                (40, 30, "Nazmi Yücel Çan"),
+                (40, 50, "Junior Machine Learning Engineer | Türkiye"),
+                (40, 70, "yucelcan028@gmail.com"),
+                (220, 70, "linkedin.com/in/n4yuc4"),
+                (380, 70, "github.com/N4YuC4"),
+                (40, 95, "TECHNICAL PROFILE"),
+                (40, 115, "Applied ML engineer working with PyTorch, ONNX Runtime, and Docker."),
+                (40, 140, "SKILLS"),
+                (40, 160, "Programming Languages"),
+                (200, 160, "ML & AI Frameworks"),
+                (380, 160, "Tools & Deployment"),
+                (40, 178, "Python, SQL"),
+                (200, 178, "PyTorch, ONNX Runtime"),
+                (380, 178, "Docker, Git"),
+                (40, 198, "Languages: Turkish (Native), English (Upper-Intermediate)"),
+                (40, 222, "PROJECTS"),
+                (40, 240, "DocNeedle — Schema-Guided Extraction [GitHub]"),
+                (40, 265, "EDUCATION"),
+                (40, 285, "B.S. in Information Systems — Burdur Mehmet Akif Ersoy University (GPA: 3.17/4.00)"),
+                (40, 305, "Nazmi Yücel Çan – CV"),
+                (40, 325, "09/2022 – 06/2026"),
+            ]
+            for x0, y0, txt in lines_with_coords:
+                page.insert_text((x0, y0), txt, fontsize=9)
+            doc.save(str(custom_pdf))
+            doc.close()
+
+            custom_jd = tmp_path / "empty_must_custom_jd.json"
+            custom_jd.write_text(
+                json.dumps(
+                    {
+                        "title": "Applied ML Engineer",
+                        "lang": "en",
+                        "raw_jd_text": "Seeking Applied ML Engineer skilled in PyTorch, Docker, and Kubernetes.",
+                        "must_have_skills": [],
+                        "nice_to_have_skills": ["PyTorch", "Kubernetes"],
+                        "boolean_queries": ["PyTorch AND Kubernetes"],
+                        "knockout_rules": {"min_experience_months": 6, "requires_degree": True},
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            custom_out = tmp_path / "custom_reports"
+            with patch("ats_sim.cli.get_builtin_jds", return_value=[]):
+                rc = cli.main(
+                    [
+                        "--lang",
+                        "en",
+                        "--pdf",
+                        str(custom_pdf),
+                        "--jd",
+                        str(custom_jd),
+                        "--blog-root",
+                        str(DEFAULT_BLOG_ROOT),
+                        "--out-dir",
+                        str(custom_out),
+                        "--no-semantic",
+                        "--no-java",
+                    ]
+                )
+            self.assertEqual(rc, 0)
+
+            custom_report = json.loads((custom_out / "ats_report_en.json").read_text(encoding="utf-8"))
+            self.assertTrue(custom_report.get("is_custom_pdf"))
+            custom_by_id = {f["id"]: f for f in custom_report["findings"]}
+            for fid in (
+                "footer_bleed",
+                "multi_column_layout_merges",
+                "hidden_or_unannotated_links",
+                "non_standard_headings_and_inline_languages",
+                "missing_phone_number",
+                "downstream_boolean_knockout_and_skill_gaps",
+            ):
+                self.assertIn(fid, custom_by_id, msg=f"Expected finding {fid} on custom PDF fixture")
+                fobj = custom_by_id[fid]
+                ftext = " ".join(
+                    [fobj["title"], fobj["observed_evidence"], fobj["root_cause"], fobj["recommended_fix"]]
+                )
+                for repo_path in (
+                    "templates/cv_pdf.html",
+                    "data/cvData.json",
+                    "data/tr/cvData.json",
+                    "data/translations.json",
+                ):
+                    self.assertNotIn(repo_path, ftext, msg=f"Custom --pdf finding {fid} leaked {repo_path}")
+
+            custom_md = (custom_out / "ats_report_en.md").read_text(encoding="utf-8")
+            self.assertIn("N/A", custom_md)
+
+            # 3. Direct reporter check: None ratios format cleanly as N/A without raising TypeError
+            gt_en = load_ground_truth("en", DEFAULT_BLOG_ROOT)
+            rep_none_ratios = build_simulation_report(
+                lang="en",
+                pdf_path=custom_pdf,
+                blog_root=DEFAULT_BLOG_ROOT,
+                ground_truth=gt_en,
+                extractions={
+                    "pymupdf_blocks": ExtractionResult(
+                        engine="pymupdf_blocks",
+                        status="OK",
+                        raw_text="Nazmi Yücel Çan\nPyTorch Docker",
+                        lines=["Nazmi Yücel Çan", "PyTorch Docker"],
+                    )
+                },
+                integrity_reports={
+                    "pymupdf_blocks": IntegrityReport(engine="pymupdf_blocks", status="OK", token_recall=0.5)
+                },
+                profile_results={
+                    "greenhouse_ashby_class": ParsedProfileResult(
+                        profile_id="greenhouse_ashby_class",
+                        label="Greenhouse / Ashby Class",
+                        lang="en",
+                        engine_used="pymupdf_blocks",
+                        recovered_text="Nazmi Yücel Çan\nPyTorch Docker",
+                        field_statuses={"name": {"status": "Matched"}},
+                    )
+                },
+                jd_results=[
+                    {
+                        "jd_id": "none_ratio_jd",
+                        "title": "No Criteria Role",
+                        "lang": "en",
+                        "is_custom": True,
+                        "is_structured": True,
+                        "pool_size": 2,
+                        "profiles": {
+                            "greenhouse_ashby_class": {
+                                "engine_used": "pymupdf_blocks",
+                                "recovered_text_chars": 30,
+                                "bm25": {
+                                    "exact": {"rank": 1, "total_pool": 2, "candidate_score": 1.0},
+                                    "stemmed": {"rank": 1, "total_pool": 2, "candidate_score": 1.0},
+                                },
+                                "boolean_results": {"total_queries": 0, "exact_passed_count": 0, "stemmed_taxonomy_passed_count": 0, "per_query": []},
+                                "knockout_results": {"overall_status": "PASS", "checks": {}, "failed_reasons": [], "unknown_reasons": []},
+                                "tfidf_cosine": 0.4,
+                                "semantic_status": "SKIPPED",
+                                "semantic_prob": None,
+                                "criteria_matrix": [],
+                                "criteria_summary": {
+                                    "must_have_total": 0,
+                                    "must_have_meets": 0,
+                                    "must_have_partial": 0,
+                                    "must_have_missing": 0,
+                                    "nice_to_have_total": 0,
+                                    "nice_to_have_meets": 0,
+                                    "nice_to_have_partial": 0,
+                                    "nice_to_have_missing": 0,
+                                    "must_have_ratio": None,
+                                    "overall_ratio": None,
+                                },
+                                "match_band": "Strong Match",
+                                "match_band_basis": "no criteria",
+                            }
+                        },
+                    }
+                ],
+            )
+            rendered_none = render_markdown_report(rep_none_ratios)
+            self.assertIn("N/A", rendered_none)
+            self.assertNotIn("None", rendered_none)
 
 
 if __name__ == "__main__":

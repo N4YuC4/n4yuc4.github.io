@@ -305,6 +305,7 @@ def main(argv: list[str] | None = None) -> int:
                 profile_results=profile_results,
                 jd_results=jd_results,
                 semantic_config=semantic_config,
+                is_custom_pdf=(args.pdf is not None),
             )
             markdown_text = render_markdown_report(report)
 
