@@ -1,0 +1,6 @@
+.venv-ats/
+.cache/
+reports/
+.superpowers/
+__pycache__/
+*.pyc
