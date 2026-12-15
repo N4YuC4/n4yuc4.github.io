@@ -26,3 +26,10 @@ AGENTS.md
 pyproject.toml
 .python-version
 uv.lock
+
+# ATS Simulation local artifacts
+tools/ats-sim/.venv-ats/
+tools/ats-sim/.cache/
+tools/ats-sim/reports/
+tools/ats-sim/specs/
+tools/ats-sim/.superpowers/
