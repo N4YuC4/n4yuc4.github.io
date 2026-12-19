@@ -46,7 +46,7 @@ Modüler kod mimarisi, çekirdek güvenliğinden C++ çıkarım katmanına kadar
 DocNeedle/
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                # CI: Lint, 159 hermetik test, konteyner ve fail-fast denetimi
+│       └── ci.yml                # CI: Lint, hermetik testler, konteyner ve fail-fast denetimi
 ├── assets/
 │   ├── logo.svg / logo.png       # Vektör ve raster marka logoları
 │   ├── favicon.svg               # Uygulama favicon ikonu
@@ -211,4 +211,4 @@ Resmi ExtractBench liderlik tablosu (`leaderboard.csv`) karşılaştırması:
 * **Belge Ayrıştırma ve İşleme:** Docling Core 2.15+, `pypdfium2` (AcroForm ayrıştırıcı ve 108 DPI rasterizer), `python-docx`, `openpyxl`, Pillow
 * **Arama ve Yeniden Sıralama:** Okapi BM25 (`rank-bm25`), Reciprocal Rank Fusion (RRF), Qwen3-Reranker-0.6B GGUF
 * **Güvenlik ve Konteyner:** Linux `prctl(PR_SET_DUMPABLE, 0)`, Docker, Docker Compose (GPU/CPU donanım profilleri), Hugging Face Spaces (ZeroGPU)
-* **Test ve Kalite:** Pytest (159 hermetik birim testi), Ruff, Sıfır-Disk CI doğrulaması
+* **Test ve Kalite:** Pytest (hermetik birim testleri), Ruff, Sıfır-Disk CI doğrulaması

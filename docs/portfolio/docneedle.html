@@ -277,7 +277,7 @@
 <div class="codehilite"><pre><span></span><code><span class="n">DocNeedle</span><span class="o">/</span>
 <span class="err">├──</span><span class="w"> </span><span class="o">.</span><span class="n">github</span><span class="o">/</span>
 <span class="err">│</span><span class="w">   </span><span class="err">└──</span><span class="w"> </span><span class="n">workflows</span><span class="o">/</span>
-<span class="err">│</span><span class="w">       </span><span class="err">└──</span><span class="w"> </span><span class="n">ci</span><span class="o">.</span><span class="n">yml</span><span class="w">                </span><span class="c1"># CI: lint, 159 unit tests, container enforcement, smoke</span>
+<span class="err">│</span><span class="w">       </span><span class="err">└──</span><span class="w"> </span><span class="n">ci</span><span class="o">.</span><span class="n">yml</span><span class="w">                </span><span class="c1"># CI: lint, unit tests, container enforcement, smoke</span>
 <span class="err">├──</span><span class="w"> </span><span class="n">assets</span><span class="o">/</span>
 <span class="err">│</span><span class="w">   </span><span class="err">├──</span><span class="w"> </span><span class="n">logo</span><span class="o">.</span><span class="n">svg</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">logo</span><span class="o">.</span><span class="n">png</span><span class="w">       </span><span class="c1"># Vector and raster brand logos</span>
 <span class="err">│</span><span class="w">   </span><span class="err">├──</span><span class="w"> </span><span class="n">favicon</span><span class="o">.</span><span class="n">svg</span><span class="w">               </span><span class="c1"># Application favicon</span>
@@ -579,7 +579,7 @@
 <li><strong>Document Ingestion:</strong> Docling Core 2.15+, <code>pypdfium2</code> (AcroForm parser &amp; 108 DPI rasterizer), <code>python-docx</code>, <code>openpyxl</code>, Pillow</li>
 <li><strong>Retrieval &amp; Reranking:</strong> Okapi BM25 (<code>rank-bm25</code>), Reciprocal Rank Fusion (RRF), Qwen3-Reranker-0.6B GGUF</li>
 <li><strong>Security &amp; Containerization:</strong> Linux <code>prctl(PR_SET_DUMPABLE, 0)</code>, Docker, Docker Compose (GPU/CPU hardware profiles), Hugging Face Spaces (ZeroGPU)</li>
-<li><strong>Testing &amp; Quality Assurance:</strong> Pytest (159 hermetic unit tests), Ruff, Zero-Disk CI validation</li>
+<li><strong>Testing &amp; Quality Assurance:</strong> Pytest (hermetic unit tests), Ruff, Zero-Disk CI validation</li>
 </ul>
     </div>
 </article>
