@@ -1,23 +1,23 @@
 {
   "home": {
-    "title": "N4YuC4 - Ana Sayfa | Yazılım, Teknoloji ve Yapay Zeka",
-    "description": "N4YuC4'ün kişisel web sitesi ve portfolyosu. Yazılım geliştirme, yapay zeka, veri bilimi ve makine öğrenimi üzerine yazılar ve projeler.",
-    "keywords": "n4yuc4, portfolyo, yazılım, teknoloji, yapay zeka, makine öğrenimi, programlama, kodlama"
+    "title": "N4YuC4 - Backend ve Yapay Zeka Sistemleri Mühendisi | Python, FastAPI & LLM/RAG",
+    "description": "Nazmi Yücel Çan'ın kişisel web sitesi ve portfolyosu. Python backend servisleri, FastAPI, Docker, yerel LLM/RAG sistemleri ve Edge AI üzerine projeler ve yazılar.",
+    "keywords": "n4yuc4, Nazmi Yücel Çan, backend mühendisi, yapay zeka sistemleri, Python, FastAPI, Docker, Linux, LLM, RAG, CI/CD, makine öğrenimi, bilgisayarlı görü, edge AI"
   },
   "blog": {
-    "title": "N4YuC4 - Blog | Son Yazılar",
-    "description": "Yazılım, veri bilimi, yapay zeka ve teknoloji üzerine en güncel ve bilgilendirici blog yazıları.",
-    "keywords": "teknoloji blogu, yazılım makaleleri, yapay zeka, veri bilimi, python, javascript"
+    "title": "N4YuC4 - Yazılar | Son Makaleler",
+    "description": "Python backend mühendisliği, FastAPI, Docker, LLM/RAG mimarileri, model optimizasyonu ve yapay zeka üzerine yazılar.",
+    "keywords": "teknoloji blogu, Python, FastAPI, backend, LLM, RAG, Docker, yapay zeka, makine öğrenimi"
   },
   "portfolio": {
     "title": "N4YuC4 - Portfolyo | Projelerim",
-    "description": "Yazılım ve teknoloji alanında geliştirdiğim projelerin bir derlemesi. Web uygulamaları, mobil uygulamalar ve açık kaynaklı katkılar.",
-    "keywords": "yazılım portfolyosu, projeler, github, web geliştirme, mobil geliştirme, açık kaynak"
+    "description": "Seçili mühendislik projeleri: Python backend servisleri, yerel LLM/RAG belge çıkarma motorları, model optimizasyonu, endüstriyel bilgisayarlı görü ve TinyML sistemleri.",
+    "keywords": "yazılım portfolyosu, projeler, github, Python, FastAPI, Docker, LLM, RAG, bilgisayarlı görü, edge AI, açık kaynak"
   },
   "about": {
-    "title": "N4YuC4 - Hakkımda | Hikayem",
-    "description": "Yeteneklerim, deneyimlerim ve teknolojiye olan tutkum hakkında daha fazla bilgi edinin.",
-    "keywords": "n4yuc4 kimdir, hakkında, biyografi, yazılım geliştirici, özgeçmiş"
+    "title": "N4YuC4 - Hakkımda | Backend ve Yapay Zeka Sistemleri Mühendisi",
+    "description": "Nazmi Yücel Çan'ın geçmişi, mühendislik deneyimi ve Python backend servisleri ile yerel yapay zeka sistemleri üzerine çalışmaları hakkında bilgi edinin.",
+    "keywords": "n4yuc4 kimdir, Nazmi Yücel Çan, hakkında, backend mühendisi, yapay zeka sistemleri mühendisi, özgeçmiş"
   },
   "contact": {
     "title": "N4YuC4 - İletişim | Bağlantı Kurun",
@@ -26,8 +26,8 @@
   },
   "publications": {
     "title": "N4YuC4 - Yayınlar | Akademik Çalışmalar",
-    "description": "Yazılım ve teknoloji alanındaki akademik yayınlarımın, araştırma makalelerimin ve çalışmalarımın bir koleksiyonu.",
-    "keywords": "akademik yayınlar, araştırma makaleleri, makine öğrenimi makaleleri, yapay zeka araştırmaları"
+    "description": "Derin öğrenme, bilgisayarlı görü ve dikkat mekanizmaları alanındaki hakemli akademik yayınlarım.",
+    "keywords": "akademik yayınlar, araştırma makaleleri, derin öğrenme, bilgisayarlı görü, dikkat mekanizmaları, El-Cezeri"
   },
   "privacy": {
     "title": "N4YuC4 - Gizlilik Politikası",

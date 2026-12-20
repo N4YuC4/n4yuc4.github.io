@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ t.nav_blog }} - N4YuC4{% endblock %}
+{% block title %}{% if seo.title %}{{ seo.title }}{% else %}{{ t.nav_blog }} - N4YuC4{% endif %}{% endblock %}
 
 {% block content %}
 <div class="max-w-5xl mx-auto">

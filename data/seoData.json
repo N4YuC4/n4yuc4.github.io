@@ -1,24 +1,23 @@
-
 {
   "home": {
-    "title": "N4YuC4 - Home | Software, Technology and AI",
-    "description": "N4YuC4's personal website and portfolio. Articles and projects on software development, artificial intelligence, data science and machine learning.",
-    "keywords": "n4yuc4, portfolio, software, technology, artificial intelligence, machine learning, programming, coding"
+    "title": "N4YuC4 - Backend & AI Systems Engineer | Python, FastAPI & LLM/RAG",
+    "description": "Nazmi Yücel Çan's personal website and portfolio. Projects and articles on Python backend services, FastAPI, Docker, local LLM/RAG systems, and Edge AI.",
+    "keywords": "n4yuc4, Nazmi Yücel Çan, backend engineer, AI systems, Python, FastAPI, Docker, Linux, LLM, RAG, CI/CD, machine learning, computer vision, edge AI"
   },
   "blog": {
     "title": "N4YuC4 - Blog | Latest Articles",
-    "description": "The latest and most informative blog posts on software, data science, artificial intelligence, and technology.",
-    "keywords": "technology blog, software articles, artificial intelligence, data science, python, javascript"
+    "description": "Articles on Python backend engineering, FastAPI, Docker, LLM/RAG architectures, model optimization, and artificial intelligence.",
+    "keywords": "technology blog, Python, FastAPI, backend, LLM, RAG, Docker, artificial intelligence, machine learning"
   },
   "portfolio": {
     "title": "N4YuC4 - Portfolio | My Projects",
-    "description": "A compilation of projects I've developed in the field of software and technology. Web applications, mobile applications, and open-source contributions.",
-    "keywords": "software portfolio, projects, github, web development, mobile development, open source"
+    "description": "Selected engineering projects: Python backend services, local LLM/RAG extraction engines, model optimization, industrial computer vision, and TinyML systems.",
+    "keywords": "software portfolio, projects, github, Python, FastAPI, Docker, LLM, RAG, computer vision, edge AI, open source"
   },
   "about": {
-    "title": "N4YuC4 - About Me | My Story",
-    "description": "Learn more about my skills, experience, and passion for technology.",
-    "keywords": "who is n4yuc4, about, biography, software developer, resume"
+    "title": "N4YuC4 - About Me | Backend & AI Systems Engineer",
+    "description": "Learn more about Nazmi Yücel Çan's background, engineering experience, and work on Python backend services and local AI systems.",
+    "keywords": "who is n4yuc4, Nazmi Yücel Çan, about, backend engineer, AI systems engineer, resume"
   },
   "contact": {
     "title": "N4YuC4 - Contact | Get in Touch",
@@ -27,8 +26,8 @@
   },
   "publications": {
     "title": "N4YuC4 - Publications | Academic Works",
-    "description": "A collection of my academic publications, research papers, and articles in the field of software and technology.",
-    "keywords": "academic publications, research papers, machine learning papers, artificial intelligence research"
+    "description": "Peer-reviewed academic publications and research in deep learning, computer vision, and attention mechanisms.",
+    "keywords": "academic publications, research papers, deep learning, computer vision, attention mechanisms, El-Cezeri"
   },
   "privacy": {
     "title": "N4YuC4 - Privacy Policy",

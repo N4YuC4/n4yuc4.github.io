@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% import "_macros.html" as macros with context %}
 
-{% block title %}Contact - N4YuC4{% endblock %}
+{% block title %}{% if seo.title %}{{ seo.title }}{% else %}{{ data.title }} - N4YuC4{% endif %}{% endblock %}
 
 {% block content %}
 <section id="contact-section" class="container mx-auto p-6 md:p-8 cyber-card rounded-xl shadow-lg border border-slate-800/80 flex-grow">

@@ -7,8 +7,8 @@
     <title>mT5 Bidirectional EN-TR Machine Translation (ONNX INT8 & ORT Mobile) - N4YuC4</title>
 
     <!-- SEO Meta Tags -->
-    <meta name="description" content="Fine-tuned an mT5-small model with 8-bit LoRA for bidirectional English-Turkish translation, achieving a 0.6245 METEOR score. Reduced model size 5x (from 500MB to 100MB) and optimized performance for resource-constrained environments by applying model pruning, ONNX compilation, and INT8 quantization for mobile deployment via ONNX Runtime (ORT Mobile).">
-    <meta name="keywords" content="software portfolio, projects, github, web development, mobile development, open source">
+    <meta name="description" content="Fine-tuned an mT5-small model with 8-bit LoRA for bidirectional English-Turkish translation, achieving a 0.6245 METEOR score. Reduced model size 5x (from 500 MB to 100 MB) and optimized performance for resource-constrained environments by applying model pruning, ONNX compilation, and INT8 quantization for mobile deployment via ONNX Runtime (ORT Mobile).">
+    <meta name="keywords" content="software portfolio, projects, github, Python, FastAPI, Docker, LLM, RAG, computer vision, edge AI, open source">
     <meta name="author" content="Nazmi Yücel Çan">
     <!-- Canonical and Multilingual SEO -->
     <link rel="canonical" href="https://n4yuc4.github.io/portfolio/mt5-en-tr-translation.html">
@@ -26,16 +26,19 @@
         "@type": "Person",
         "name": "Nazmi Yücel Çan",
         "url": "https://n4yuc4.github.io/",
-        "image": "https://n4yuc4.github.io/static/images/profile.png",
+        "image": "https://n4yuc4.github.io/static/images/profile.jpg",
         "sameAs": [
             "https://github.com/N4YuC4",
             "https://www.linkedin.com/in/n4yuc4/",
+            "https://huggingface.co/N4YuC4",
             "https://medium.com/@n4yuc4",
             "https://kaggle.com/n4yuc4",
+            "https://orcid.org/0009-0009-5885-7406",
+            "https://dergipark.org.tr/tr/pub/@nayuca",
             "https://x.com/N4YuC4"
         ],
-        "jobTitle": "Data Scientist & AI Researcher",
-        "knowsAbout": ["Artificial Intelligence", "Machine Learning", "Deep Learning", "Natural Language Processing", "Computer Vision", "TinyML", "Python"]
+        "jobTitle": "Backend & AI Systems Engineer",
+        "knowsAbout": ["Python", "FastAPI", "Docker", "Linux", "REST API", "CI/CD", "Large Language Models", "Retrieval-Augmented Generation", "Artificial Intelligence", "Machine Learning", "Computer Vision", "Edge AI"]
     }
     </script>
     <script type="application/ld+json">
@@ -49,7 +52,7 @@
 
     <!-- Open Graph Meta Tags -->
     <meta property="og:title" content="mT5 Bidirectional EN-TR Machine Translation (ONNX INT8 & ORT Mobile) - N4YuC4">
-    <meta property="og:description" content="Fine-tuned an mT5-small model with 8-bit LoRA for bidirectional English-Turkish translation, achieving a 0.6245 METEOR score. Reduced model size 5x (from 500MB to 100MB) and optimized performance for resource-constrained environments by applying model pruning, ONNX compilation, and INT8 quantization for mobile deployment via ONNX Runtime (ORT Mobile).">
+    <meta property="og:description" content="Fine-tuned an mT5-small model with 8-bit LoRA for bidirectional English-Turkish translation, achieving a 0.6245 METEOR score. Reduced model size 5x (from 500 MB to 100 MB) and optimized performance for resource-constrained environments by applying model pruning, ONNX compilation, and INT8 quantization for mobile deployment via ONNX Runtime (ORT Mobile).">
     <meta property="og:image" content="https://n4yuc4.github.io/static/images/og-cover.png">
     <meta property="og:url" content="https://n4yuc4.github.io/portfolio/mt5-en-tr-translation.html">
     <meta property="og:type" content="website">
@@ -59,7 +62,7 @@
     <meta name="twitter:site" content="@N4YuC4">
     <meta name="twitter:creator" content="@N4YuC4">
     <meta name="twitter:title" content="mT5 Bidirectional EN-TR Machine Translation (ONNX INT8 & ORT Mobile) - N4YuC4">
-    <meta name="twitter:description" content="Fine-tuned an mT5-small model with 8-bit LoRA for bidirectional English-Turkish translation, achieving a 0.6245 METEOR score. Reduced model size 5x (from 500MB to 100MB) and optimized performance for resource-constrained environments by applying model pruning, ONNX compilation, and INT8 quantization for mobile deployment via ONNX Runtime (ORT Mobile).">
+    <meta name="twitter:description" content="Fine-tuned an mT5-small model with 8-bit LoRA for bidirectional English-Turkish translation, achieving a 0.6245 METEOR score. Reduced model size 5x (from 500 MB to 100 MB) and optimized performance for resource-constrained environments by applying model pruning, ONNX compilation, and INT8 quantization for mobile deployment via ONNX Runtime (ORT Mobile).">
     <meta name="twitter:image" content="https://n4yuc4.github.io/static/images/og-cover.png">
 
     <!-- Tailwind CSS CDN and Typography Plugin -->
@@ -88,11 +91,14 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
     <!-- Highlight.js JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-    <!-- Extra support for Python and other data science languages -->
+    <!-- Extra support for Python, systems, and config languages -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/r.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -109,7 +115,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/static/images/icon-180.png">
     <link rel="shortcut icon" href="/static/images/icon-32.png">
 
-    <!-- Google Analytics -->
+    <!-- Google Search Console Verification -->
     <meta name="google-site-verification" content="g34xvCdWWaT9GpwC59QGEXDgzUx8oqQ_O9i_ZnvX4cM" />
 </head>
 

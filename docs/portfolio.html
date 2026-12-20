@@ -4,11 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portfolio - N4YuC4</title>
+    <title>N4YuC4 - Portfolio | My Projects</title>
 
     <!-- SEO Meta Tags -->
-    <meta name="description" content="A compilation of projects I've developed in the field of software and technology. Web applications, mobile applications, and open-source contributions.">
-    <meta name="keywords" content="software portfolio, projects, github, web development, mobile development, open source">
+    <meta name="description" content="Selected engineering projects: Python backend services, local LLM/RAG extraction engines, model optimization, industrial computer vision, and TinyML systems.">
+    <meta name="keywords" content="software portfolio, projects, github, Python, FastAPI, Docker, LLM, RAG, computer vision, edge AI, open source">
     <meta name="author" content="Nazmi Yücel Çan">
     <!-- Canonical and Multilingual SEO -->
     <link rel="canonical" href="https://n4yuc4.github.io/portfolio.html">
@@ -26,16 +26,19 @@
         "@type": "Person",
         "name": "Nazmi Yücel Çan",
         "url": "https://n4yuc4.github.io/",
-        "image": "https://n4yuc4.github.io/static/images/profile.png",
+        "image": "https://n4yuc4.github.io/static/images/profile.jpg",
         "sameAs": [
             "https://github.com/N4YuC4",
             "https://www.linkedin.com/in/n4yuc4/",
+            "https://huggingface.co/N4YuC4",
             "https://medium.com/@n4yuc4",
             "https://kaggle.com/n4yuc4",
+            "https://orcid.org/0009-0009-5885-7406",
+            "https://dergipark.org.tr/tr/pub/@nayuca",
             "https://x.com/N4YuC4"
         ],
-        "jobTitle": "Data Scientist & AI Researcher",
-        "knowsAbout": ["Artificial Intelligence", "Machine Learning", "Deep Learning", "Natural Language Processing", "Computer Vision", "TinyML", "Python"]
+        "jobTitle": "Backend & AI Systems Engineer",
+        "knowsAbout": ["Python", "FastAPI", "Docker", "Linux", "REST API", "CI/CD", "Large Language Models", "Retrieval-Augmented Generation", "Artificial Intelligence", "Machine Learning", "Computer Vision", "Edge AI"]
     }
     </script>
     <script type="application/ld+json">
@@ -49,7 +52,7 @@
 
     <!-- Open Graph Meta Tags -->
     <meta property="og:title" content="N4YuC4 - Portfolio | My Projects">
-    <meta property="og:description" content="A compilation of projects I've developed in the field of software and technology. Web applications, mobile applications, and open-source contributions.">
+    <meta property="og:description" content="Selected engineering projects: Python backend services, local LLM/RAG extraction engines, model optimization, industrial computer vision, and TinyML systems.">
     <meta property="og:image" content="https://n4yuc4.github.io/static/images/og-cover.png">
     <meta property="og:url" content="https://n4yuc4.github.io/portfolio.html">
     <meta property="og:type" content="website">
@@ -59,7 +62,7 @@
     <meta name="twitter:site" content="@N4YuC4">
     <meta name="twitter:creator" content="@N4YuC4">
     <meta name="twitter:title" content="N4YuC4 - Portfolio | My Projects">
-    <meta name="twitter:description" content="A compilation of projects I've developed in the field of software and technology. Web applications, mobile applications, and open-source contributions.">
+    <meta name="twitter:description" content="Selected engineering projects: Python backend services, local LLM/RAG extraction engines, model optimization, industrial computer vision, and TinyML systems.">
     <meta name="twitter:image" content="https://n4yuc4.github.io/static/images/og-cover.png">
 
     <!-- Tailwind CSS CDN and Typography Plugin -->
@@ -98,7 +101,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/static/images/icon-180.png">
     <link rel="shortcut icon" href="/static/images/icon-32.png">
 
-    <!-- Google Analytics -->
+    <!-- Google Search Console Verification -->
     <meta name="google-site-verification" content="g34xvCdWWaT9GpwC59QGEXDgzUx8oqQ_O9i_ZnvX4cM" />
 </head>
 
@@ -197,19 +200,25 @@
             
             <button type="button" class="filter-btn" data-tag="FastAPI">FastAPI</button>
             
-            <button type="button" class="filter-btn" data-tag="Gradio">Gradio</button>
-            
-            <button type="button" class="filter-btn" data-tag="Multimodal LLM">Multimodal LLM</button>
+            <button type="button" class="filter-btn" data-tag="Docker">Docker</button>
             
             <button type="button" class="filter-btn" data-tag="RAG">RAG</button>
+            
+            <button type="button" class="filter-btn" data-tag="Multimodal LLM">Multimodal LLM</button>
             
             <button type="button" class="filter-btn" data-tag="llama.cpp">llama.cpp</button>
             
             <button type="button" class="filter-btn" data-tag="C++">C++</button>
             
+            <button type="button" class="filter-btn" data-tag="CUDA">CUDA</button>
+            
             <button type="button" class="filter-btn" data-tag="Docling">Docling</button>
             
-            <button type="button" class="filter-btn" data-tag="Docker">Docker</button>
+            <button type="button" class="filter-btn" data-tag="Gradio">Gradio</button>
+            
+            <button type="button" class="filter-btn" data-tag="pytest">pytest</button>
+            
+            <button type="button" class="filter-btn" data-tag="GitHub Actions">GitHub Actions</button>
             
             <button type="button" class="filter-btn" data-tag="PyTorch">PyTorch</button>
             
@@ -249,7 +258,7 @@
 
     <div id="portfolio-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 xl:gap-8">
     
-    <div class="cyber-card portfolio-card p-6 md:p-8 rounded-xl shadow-lg relative border border-slate-800/80 flex flex-col" data-tags="Python,FastAPI,Gradio,Multimodal LLM,RAG,llama.cpp,C++,Docling,Docker">
+    <div class="cyber-card portfolio-card p-6 md:p-8 rounded-xl shadow-lg relative border border-slate-800/80 flex flex-col" data-tags="Python,FastAPI,Docker,RAG,Multimodal LLM,llama.cpp,C++,CUDA,Docling,Gradio,pytest,GitHub Actions">
         <img src="/static/images/portfolio-images/docneedle.jpg" 
              alt="DocNeedle — Schema-Guided Local Document Information Extraction Engine" 
              loading="lazy"
@@ -259,7 +268,7 @@
         
         <p class="text-sky-400 text-sm font-medium mb-3">November 2026</p>
         
-        <p class="text-gray-700 mb-4 flex-grow">A privacy-first local document data extraction engine that extracts structured key-value pairs from PDFs, scanned forms, and spreadsheets strictly governed by a JSON schema. Features auditable page citations, statistical confidence scores, zero-disk volatile RAM guarantees, native C++ embeddings, direct PDF AcroForm parsing, and spatial collision resolution—benchmarked across 370 documents in ExtractBench.</p>
+        <p class="text-gray-700 mb-4 flex-grow">A 100% local, zero-disk, air-gapped document extraction microservice that turns PDFs, scanned forms, and spreadsheets into schema-validated JSON with verified page citations and confidence scores. Pairs Hybrid Visual RAG with a quantized multimodal LLM within 8 GB VRAM (81.0% citation accuracy, 71.4% F1 / +44 pts on 50+ page ExtractBench docs); verified with pytest and GitHub Actions CI/CD.</p>
 
         
         <div class="flex flex-wrap gap-1.5 mb-6">
@@ -268,19 +277,25 @@
             
             <span class="px-2 py-0.5 bg-sky-950/60 text-sky-300 text-xs font-medium rounded border border-sky-800/40">FastAPI</span>
             
-            <span class="px-2 py-0.5 bg-sky-950/60 text-sky-300 text-xs font-medium rounded border border-sky-800/40">Gradio</span>
-            
-            <span class="px-2 py-0.5 bg-sky-950/60 text-sky-300 text-xs font-medium rounded border border-sky-800/40">Multimodal LLM</span>
+            <span class="px-2 py-0.5 bg-sky-950/60 text-sky-300 text-xs font-medium rounded border border-sky-800/40">Docker</span>
             
             <span class="px-2 py-0.5 bg-sky-950/60 text-sky-300 text-xs font-medium rounded border border-sky-800/40">RAG</span>
+            
+            <span class="px-2 py-0.5 bg-sky-950/60 text-sky-300 text-xs font-medium rounded border border-sky-800/40">Multimodal LLM</span>
             
             <span class="px-2 py-0.5 bg-sky-950/60 text-sky-300 text-xs font-medium rounded border border-sky-800/40">llama.cpp</span>
             
             <span class="px-2 py-0.5 bg-sky-950/60 text-sky-300 text-xs font-medium rounded border border-sky-800/40">C++</span>
             
+            <span class="px-2 py-0.5 bg-sky-950/60 text-sky-300 text-xs font-medium rounded border border-sky-800/40">CUDA</span>
+            
             <span class="px-2 py-0.5 bg-sky-950/60 text-sky-300 text-xs font-medium rounded border border-sky-800/40">Docling</span>
             
-            <span class="px-2 py-0.5 bg-sky-950/60 text-sky-300 text-xs font-medium rounded border border-sky-800/40">Docker</span>
+            <span class="px-2 py-0.5 bg-sky-950/60 text-sky-300 text-xs font-medium rounded border border-sky-800/40">Gradio</span>
+            
+            <span class="px-2 py-0.5 bg-sky-950/60 text-sky-300 text-xs font-medium rounded border border-sky-800/40">pytest</span>
+            
+            <span class="px-2 py-0.5 bg-sky-950/60 text-sky-300 text-xs font-medium rounded border border-sky-800/40">GitHub Actions</span>
             
         </div>
         
@@ -311,7 +326,7 @@
              class="w-full h-48 object-cover rounded-lg mb-4 shadow-md">
         <h3 class="text-2xl font-bold text-gray-800 mb-2">mT5 Bidirectional EN-TR Machine Translation (ONNX INT8 & ORT Mobile)</h3>
         
-        <p class="text-gray-700 mb-4 flex-grow">Fine-tuned an mT5-small model with 8-bit LoRA for bidirectional English-Turkish translation, achieving a 0.6245 METEOR score. Reduced model size 5x (from 500MB to 100MB) and optimized performance for resource-constrained environments by applying model pruning, ONNX compilation, and INT8 quantization for mobile deployment via ONNX Runtime (ORT Mobile).</p>
+        <p class="text-gray-700 mb-4 flex-grow">Fine-tuned an mT5-small model with 8-bit LoRA for bidirectional English-Turkish translation, achieving a 0.6245 METEOR score. Reduced model size 5x (from 500 MB to 100 MB) and optimized performance for resource-constrained environments by applying model pruning, ONNX compilation, and INT8 quantization for mobile deployment via ONNX Runtime (ORT Mobile).</p>
 
         
         <div class="flex flex-wrap gap-1.5 mb-6">
@@ -347,7 +362,7 @@
         </div>
     </div>
     
-    <div class="cyber-card portfolio-card p-6 md:p-8 rounded-xl shadow-lg relative border border-slate-800/80 flex flex-col" data-tags="Python,Flet,SQLite,RAG,llama.cpp,Gemini API,NLP">
+    <div class="cyber-card portfolio-card p-6 md:p-8 rounded-xl shadow-lg relative border border-slate-800/80 flex flex-col" data-tags="Python,Flet,SQLite,RAG,llama.cpp,Gemini API,NLP,pytest">
         <img src="/static/images/portfolio-images/zettelkasten-ai-notes-ss.jpg" 
              alt="Zettelkasten AI Notes (Pupilica AI Hackathon — Top 10 Finalist)" 
              loading="lazy"
@@ -357,7 +372,7 @@
         
         <p class="text-sky-400 text-sm font-medium mb-3">27 October 2025</p>
         
-        <p class="text-gray-700 mb-4 flex-grow">A desktop knowledge management application implementing the Zettelkasten method using Python and Flet. Features a Dual AI Engine (Google Gemini and Vulkan-accelerated local GGUF models) with a Two-Tier In-Memory Vector RAG Pool, CPU cross-encoder reranking (Qwen3), and local embeddings (Harrier-0.6B) to synthesize atomic notes without duplicate concepts. Includes an interactive canvas mind map, live Markdown editor with LaTeX, smart WikiLinks, and SQLite WAL persistence.</p>
+        <p class="text-gray-700 mb-4 flex-grow">A desktop knowledge management application implementing the Zettelkasten method using Python and Flet. Features a Dual AI Engine (Google Gemini and Vulkan-accelerated local GGUF models) with a Two-Tier In-Memory Vector RAG Pool, CPU cross-encoder reranking (Qwen3), and local embeddings (Harrier-0.6B) to synthesize atomic notes without duplicate concepts. Includes an interactive canvas mind map, live Markdown editor with LaTeX, smart WikiLinks, SQLite WAL persistence, and pytest unit tests.</p>
 
         
         <div class="flex flex-wrap gap-1.5 mb-6">
@@ -375,6 +390,8 @@
             <span class="px-2 py-0.5 bg-sky-950/60 text-sky-300 text-xs font-medium rounded border border-sky-800/40">Gemini API</span>
             
             <span class="px-2 py-0.5 bg-sky-950/60 text-sky-300 text-xs font-medium rounded border border-sky-800/40">NLP</span>
+            
+            <span class="px-2 py-0.5 bg-sky-950/60 text-sky-300 text-xs font-medium rounded border border-sky-800/40">pytest</span>
             
         </div>
         
@@ -403,7 +420,7 @@
         
         <p class="text-sky-400 text-sm font-medium mb-3">March 2026</p>
         
-        <p class="text-gray-700 mb-4 flex-grow">An industrial computer vision application featuring real-time object detection, physical dimension measurement, and CIEDE2000 color quality analysis. Focused on system integration, designing the application architecture, and orchestrating the end-to-end pipeline—integrating the camera SDK, real-time YOLOv8-seg model inference, and measurement modules into a unified desktop interface.</p>
+        <p class="text-gray-700 mb-4 flex-grow">An industrial computer vision desktop application featuring real-time object detection, physical dimension measurement, and CIEDE2000 color quality analysis. My contribution focused on the PyQt5 interface, core system architecture, asynchronous multithreading, and HikRobot MVS camera SDK integration—combining teammates' YOLOv8-seg model and CIEDE2000 color analysis modules into a unified pipeline.</p>
 
         
         <div class="flex flex-wrap gap-1.5 mb-6">

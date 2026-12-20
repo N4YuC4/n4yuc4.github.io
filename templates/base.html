@@ -4,11 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{% if seo.title %}{{ seo.title }}{% else %}N4YuC4 - AI, Data Science, Machine Learning, Deep Learning{% endif %}{% endblock %}</title>
+    <title>{% block title %}{% if seo.title %}{{ seo.title }}{% else %}N4YuC4 - Backend & AI Systems Engineer{% endif %}{% endblock %}</title>
 
     <!-- SEO Meta Tags -->
-    <meta name="description" content="{% if seo.description %}{{ seo.description }}{% else %}Current and in-depth articles and works on AI, data science, machine learning, and deep learning.{% endif %}">
-    <meta name="keywords" content="{% if seo.keywords %}{{ seo.keywords }}{% else %}data science, machine learning, deep learning, artificial intelligence, AI, ML, DL, Python, algorithms{% endif %}">
+    <meta name="description" content="{% if seo.description %}{{ seo.description }}{% else %}Portfolio, projects, and articles on Python backend services, FastAPI, Docker, local LLM/RAG systems, and Edge AI.{% endif %}">
+    <meta name="keywords" content="{% if seo.keywords %}{{ seo.keywords }}{% else %}Backend, AI Systems, Python, FastAPI, Docker, Linux, LLM, RAG, CI/CD, Machine Learning, Computer Vision, Edge AI{% endif %}">
     <meta name="author" content="Nazmi Yücel Çan">
     <!-- Canonical and Multilingual SEO -->
     <link rel="canonical" href="{{ canonical_url }}">
@@ -26,16 +26,19 @@
         "@type": "Person",
         "name": "Nazmi Yücel Çan",
         "url": "https://n4yuc4.github.io/",
-        "image": "https://n4yuc4.github.io/static/images/profile.png",
+        "image": "https://n4yuc4.github.io/static/images/profile.jpg",
         "sameAs": [
             "https://github.com/N4YuC4",
             "https://www.linkedin.com/in/n4yuc4/",
+            "https://huggingface.co/N4YuC4",
             "https://medium.com/@n4yuc4",
             "https://kaggle.com/n4yuc4",
+            "https://orcid.org/0009-0009-5885-7406",
+            "https://dergipark.org.tr/tr/pub/@nayuca",
             "https://x.com/N4YuC4"
         ],
-        "jobTitle": "Data Scientist & AI Researcher",
-        "knowsAbout": ["Artificial Intelligence", "Machine Learning", "Deep Learning", "Natural Language Processing", "Computer Vision", "TinyML", "Python"]
+        "jobTitle": "Backend & AI Systems Engineer",
+        "knowsAbout": ["Python", "FastAPI", "Docker", "Linux", "REST API", "CI/CD", "Large Language Models", "Retrieval-Augmented Generation", "Artificial Intelligence", "Machine Learning", "Computer Vision", "Edge AI"]
     }
     </script>
     <script type="application/ld+json">
@@ -48,8 +51,8 @@
     </script>
 
     <!-- Open Graph Meta Tags -->
-    <meta property="og:title" content="{% if seo.title %}{{ seo.title }}{% else %}N4YuC4 - Data Science and Machine Learning{% endif %}">
-    <meta property="og:description" content="{% if seo.description %}{{ seo.description }}{% else %}Current and in-depth articles and works on AI, data science, machine learning, and deep learning.{% endif %}">
+    <meta property="og:title" content="{% if seo.title %}{{ seo.title }}{% else %}N4YuC4 - Backend & AI Systems Engineer{% endif %}">
+    <meta property="og:description" content="{% if seo.description %}{{ seo.description }}{% else %}Portfolio, projects, and articles on Python backend services, FastAPI, Docker, local LLM/RAG systems, and Edge AI.{% endif %}">
     <meta property="og:image" content="https://n4yuc4.github.io/static/images/og-cover.png">
     <meta property="og:url" content="{{ canonical_url }}">
     <meta property="og:type" content="website">
@@ -58,8 +61,8 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@N4YuC4">
     <meta name="twitter:creator" content="@N4YuC4">
-    <meta name="twitter:title" content="{% if seo.title %}{{ seo.title }}{% else %}N4YuC4 - Data Science and Machine Learning{% endif %}">
-    <meta name="twitter:description" content="{% if seo.description %}{{ seo.description }}{% else %}Current and in-depth articles and works on AI, data science, machine learning, and deep learning.{% endif %}">
+    <meta name="twitter:title" content="{% if seo.title %}{{ seo.title }}{% else %}N4YuC4 - Backend & AI Systems Engineer{% endif %}">
+    <meta name="twitter:description" content="{% if seo.description %}{{ seo.description }}{% else %}Portfolio, projects, and articles on Python backend services, FastAPI, Docker, local LLM/RAG systems, and Edge AI.{% endif %}">
     <meta name="twitter:image" content="https://n4yuc4.github.io/static/images/og-cover.png">
 
     <!-- Tailwind CSS CDN and Typography Plugin -->
@@ -88,11 +91,14 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
     <!-- Highlight.js JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-    <!-- Extra support for Python and other data science languages -->
+    <!-- Extra support for Python, systems, and config languages -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/r.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
     {% endif %}
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -109,7 +115,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/static/images/icon-180.png">
     <link rel="shortcut icon" href="/static/images/icon-32.png">
 
-    <!-- Google Analytics -->
+    <!-- Google Search Console Verification -->
     <meta name="google-site-verification" content="g34xvCdWWaT9GpwC59QGEXDgzUx8oqQ_O9i_ZnvX4cM" />
 </head>
 

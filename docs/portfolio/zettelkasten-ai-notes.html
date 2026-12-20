@@ -7,8 +7,8 @@
     <title>Zettelkasten AI Notes (Pupilica AI Hackathon — Top 10 Finalist) - N4YuC4</title>
 
     <!-- SEO Meta Tags -->
-    <meta name="description" content="A desktop knowledge management application implementing the Zettelkasten method using Python and Flet. Features a Dual AI Engine (Google Gemini and Vulkan-accelerated local GGUF models) with a Two-Tier In-Memory Vector RAG Pool, CPU cross-encoder reranking (Qwen3), and local embeddings (Harrier-0.6B) to synthesize atomic notes without duplicate concepts. Includes an interactive canvas mind map, live Markdown editor with LaTeX, smart WikiLinks, and SQLite WAL persistence.">
-    <meta name="keywords" content="software portfolio, projects, github, web development, mobile development, open source">
+    <meta name="description" content="A desktop knowledge management application implementing the Zettelkasten method using Python and Flet. Features a Dual AI Engine (Google Gemini and Vulkan-accelerated local GGUF models) with a Two-Tier In-Memory Vector RAG Pool, CPU cross-encoder reranking (Qwen3), and local embeddings (Harrier-0.6B) to synthesize atomic notes without duplicate concepts. Includes an interactive canvas mind map, live Markdown editor with LaTeX, smart WikiLinks, SQLite WAL persistence, and pytest unit tests.">
+    <meta name="keywords" content="software portfolio, projects, github, Python, FastAPI, Docker, LLM, RAG, computer vision, edge AI, open source">
     <meta name="author" content="Nazmi Yücel Çan">
     <!-- Canonical and Multilingual SEO -->
     <link rel="canonical" href="https://n4yuc4.github.io/portfolio/zettelkasten-ai-notes.html">
@@ -26,16 +26,19 @@
         "@type": "Person",
         "name": "Nazmi Yücel Çan",
         "url": "https://n4yuc4.github.io/",
-        "image": "https://n4yuc4.github.io/static/images/profile.png",
+        "image": "https://n4yuc4.github.io/static/images/profile.jpg",
         "sameAs": [
             "https://github.com/N4YuC4",
             "https://www.linkedin.com/in/n4yuc4/",
+            "https://huggingface.co/N4YuC4",
             "https://medium.com/@n4yuc4",
             "https://kaggle.com/n4yuc4",
+            "https://orcid.org/0009-0009-5885-7406",
+            "https://dergipark.org.tr/tr/pub/@nayuca",
             "https://x.com/N4YuC4"
         ],
-        "jobTitle": "Data Scientist & AI Researcher",
-        "knowsAbout": ["Artificial Intelligence", "Machine Learning", "Deep Learning", "Natural Language Processing", "Computer Vision", "TinyML", "Python"]
+        "jobTitle": "Backend & AI Systems Engineer",
+        "knowsAbout": ["Python", "FastAPI", "Docker", "Linux", "REST API", "CI/CD", "Large Language Models", "Retrieval-Augmented Generation", "Artificial Intelligence", "Machine Learning", "Computer Vision", "Edge AI"]
     }
     </script>
     <script type="application/ld+json">
@@ -49,7 +52,7 @@
 
     <!-- Open Graph Meta Tags -->
     <meta property="og:title" content="Zettelkasten AI Notes (Pupilica AI Hackathon — Top 10 Finalist) - N4YuC4">
-    <meta property="og:description" content="A desktop knowledge management application implementing the Zettelkasten method using Python and Flet. Features a Dual AI Engine (Google Gemini and Vulkan-accelerated local GGUF models) with a Two-Tier In-Memory Vector RAG Pool, CPU cross-encoder reranking (Qwen3), and local embeddings (Harrier-0.6B) to synthesize atomic notes without duplicate concepts. Includes an interactive canvas mind map, live Markdown editor with LaTeX, smart WikiLinks, and SQLite WAL persistence.">
+    <meta property="og:description" content="A desktop knowledge management application implementing the Zettelkasten method using Python and Flet. Features a Dual AI Engine (Google Gemini and Vulkan-accelerated local GGUF models) with a Two-Tier In-Memory Vector RAG Pool, CPU cross-encoder reranking (Qwen3), and local embeddings (Harrier-0.6B) to synthesize atomic notes without duplicate concepts. Includes an interactive canvas mind map, live Markdown editor with LaTeX, smart WikiLinks, SQLite WAL persistence, and pytest unit tests.">
     <meta property="og:image" content="https://n4yuc4.github.io/static/images/og-cover.png">
     <meta property="og:url" content="https://n4yuc4.github.io/portfolio/zettelkasten-ai-notes.html">
     <meta property="og:type" content="website">
@@ -59,7 +62,7 @@
     <meta name="twitter:site" content="@N4YuC4">
     <meta name="twitter:creator" content="@N4YuC4">
     <meta name="twitter:title" content="Zettelkasten AI Notes (Pupilica AI Hackathon — Top 10 Finalist) - N4YuC4">
-    <meta name="twitter:description" content="A desktop knowledge management application implementing the Zettelkasten method using Python and Flet. Features a Dual AI Engine (Google Gemini and Vulkan-accelerated local GGUF models) with a Two-Tier In-Memory Vector RAG Pool, CPU cross-encoder reranking (Qwen3), and local embeddings (Harrier-0.6B) to synthesize atomic notes without duplicate concepts. Includes an interactive canvas mind map, live Markdown editor with LaTeX, smart WikiLinks, and SQLite WAL persistence.">
+    <meta name="twitter:description" content="A desktop knowledge management application implementing the Zettelkasten method using Python and Flet. Features a Dual AI Engine (Google Gemini and Vulkan-accelerated local GGUF models) with a Two-Tier In-Memory Vector RAG Pool, CPU cross-encoder reranking (Qwen3), and local embeddings (Harrier-0.6B) to synthesize atomic notes without duplicate concepts. Includes an interactive canvas mind map, live Markdown editor with LaTeX, smart WikiLinks, SQLite WAL persistence, and pytest unit tests.">
     <meta name="twitter:image" content="https://n4yuc4.github.io/static/images/og-cover.png">
 
     <!-- Tailwind CSS CDN and Typography Plugin -->
@@ -88,11 +91,14 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
     <!-- Highlight.js JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-    <!-- Extra support for Python and other data science languages -->
+    <!-- Extra support for Python, systems, and config languages -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/r.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -109,7 +115,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/static/images/icon-180.png">
     <link rel="shortcut icon" href="/static/images/icon-32.png">
 
-    <!-- Google Analytics -->
+    <!-- Google Search Console Verification -->
     <meta name="google-site-verification" content="g34xvCdWWaT9GpwC59QGEXDgzUx8oqQ_O9i_ZnvX4cM" />
 </head>
 
@@ -215,6 +221,8 @@
             
             <span class="px-3 py-1 bg-sky-900/30 text-sky-300 text-sm font-medium rounded-full border border-sky-700/50">NLP</span>
             
+            <span class="px-3 py-1 bg-sky-900/30 text-sky-300 text-sm font-medium rounded-full border border-sky-700/50">pytest</span>
+            
         </div>
         
         
@@ -317,8 +325,8 @@
 </ul>
 <h3>11. Comprehensive Testing &amp; Engineering Rigor</h3>
 <ul>
-<li><strong>Extensive Automated Test Suite:</strong> <strong>291 passing automated unit tests</strong> across 23 test suites covering domain models, UI view components, AI parsers, RAG vector retrieval, cross-encoder reranking, and SQLite transactions.</li>
-<li><strong>Fast Test Execution:</strong> Entire test suite runs hermetically in ~15-16 seconds.</li>
+<li><strong>Extensive Automated Test Suite:</strong> Automated pytest unit test suite covering domain models, UI view components, AI parsers, RAG vector retrieval, cross-encoder reranking, and SQLite transactions.</li>
+<li><strong>Fast Test Execution:</strong> Entire test suite runs hermetically without external cloud calls.</li>
 </ul>
 <hr />
 <h2>Technologies Used</h2>
@@ -328,7 +336,7 @@
 <li><strong>RAG &amp; NLP:</strong> Microsoft Harrier 0.6B (Embeddings), Qwen3-Reranker 0.6B (Cross-Encoder), NumPy</li>
 <li><strong>Document &amp; Graph Processing:</strong> PyPDF, PyGraphviz, Python-Markdown, KaTeX</li>
 <li><strong>Storage &amp; Systems:</strong> SQLite (WAL mode, Thread-Local Connections), psutil, requests</li>
-<li><strong>Testing:</strong> Pytest (291 unit tests)</li>
+<li><strong>Testing:</strong> pytest (hermetic unit tests)</li>
 </ul>
     </div>
 </article>

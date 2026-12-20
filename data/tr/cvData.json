@@ -7,7 +7,7 @@
     "profileImage": "",
     "location": "Giresun, Türkiye (Ankara/İstanbul'a Taşınmaya Açık · Uzaktan)"
   },
-  "technicalProfile": "Uçtan uca Python servisleri ve yerel çıkarım hatları geliştiren Backend ve Yapay Zeka Sistemleri Mühendisi (FastAPI, Docker, Linux, CI/CD, pytest). DocNeedle: Hibrit Görsel RAG + kuantize multimodal LLM ile %100 yerel, zero-disk belge çıkarım mikroservisi (8 GB VRAM, 50+ sayfalık ExtractBench belgelerinde +44 F1 puanı; sıfır bulut API ücreti, air-gapped çalışabilir). mT5 modelini 8-bit LoRA + INT8 ile 5x küçülttüm (500 MB'tan 100 MB'a); stajımda endüstriyel uç çıkarım hattı kurdum. El-Cezeri (2026) ortak yazarı; Pupilica hackathon ilk 10.",
+  "technicalProfile": "Uçtan uca Python servisleri ve yerel çıkarım hatları geliştiren Backend ve Yapay Zeka Sistemleri Mühendisi (FastAPI, Docker, Linux, CI/CD, pytest). DocNeedle: Hibrit Görsel RAG + kuantize multimodal LLM ile %100 yerel, zero-disk belge çıkarım mikroservisi (8 GB VRAM, 50+ sayfalık ExtractBench belgelerinde +44 F1 puanı; sıfır bulut API ücreti, air-gapped çalışabilir). mT5 modelini 8-bit LoRA + INT8 ile 5x küçülttüm (500 MB'tan 100 MB'a); stajımda endüstriyel uç çıkarım hattı ve kamera SDK entegrasyonu geliştirdim. El-Cezeri (2026) ortak yazarı; Pupilica hackathon ilk 10.",
   "skills": [
     {
       "category": "Programlama Dilleri",
@@ -75,9 +75,9 @@
       "startDate": "02/2026",
       "endDate": "06/2026",
       "description": [
-        "Endüstriyel 'Elma Tespit ve Kalite Analizi Sistemi' için YOLOv8-seg örnek segmentasyonu (instance segmentation), aydınlatma değişimlerine dayanıklı CIEDE2000 renk farkı formülü ve fiziksel boyut ölçüm algoritmalarını endüstriyel kamera SDK'sı ile entegre ederek PyQt5 tabanlı uçtan uca masaüstü analiz mimarisini geliştirdim.",
-        "Kaynak kısıtlı gömülü donanımlar üzerinde gerçek zamanlı uç çıkarım (Edge AI) elde etmek amacıyla YOLOv8-seg modelini eğittim; görüntü işleme hattındaki veri aktarım darboğazlarını optimize ederek canlı kamera akışında kesintisiz çıkarım sağladım.",
-        "Endüstriyel kamera akışlarından elde edilen görüntülerin önişleme ve veri artırma (data augmentation) süreçlerini kurguladım; model doğrulama aşamalarını yürüterek zorlu aydınlatma koşullarında kararlı çalışmasını sağladım."
+        "Endüstriyel 'Elma Tespit ve Kalite Analizi Sistemi'nin PyQt5 masaüstü arayüzünü ve çekirdek sistem mimarisini geliştirdim; ekip arkadaşlarımın eğittiği YOLOv8-seg segmentasyon ve CIEDE2000 renk analizi modüllerini HikRobot MVS endüstriyel kamera SDK'sı ile entegre ettim.",
+        "OpenCV ile asenkron çoklu iş parçacığı (multithreading) ve kuyruk tabanlı canlı/toplu akış işleme hattı kurarak GPU çıkarımının arayüzü kilitlemesini önledim ve veri aktarım darboğazlarını giderdim.",
+        "Sensör seviyesinde kamera kontrolleri (Exposure, Gain, White Balance), etkileşimli ROI referans havuzu görselleştirmesi, YAML yapılandırma yönetimi ve CSV sonuç günlükleme modüllerini geliştirdim."
       ]
     }
   ],

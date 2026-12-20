@@ -16,7 +16,7 @@ Bu web sitemizdeki metinler, projeler ve görseller de dahil olmak üzere tüm i
 
 ## 3. Sorumluluk Reddi
 
-Bu web sitesindeki bilgiler yalnızca genel bilgilendirme amacıyla \"olduğu gibi\" sunulmaktadır.
+Bu web sitesindeki bilgiler yalnızca genel bilgilendirme amacıyla "olduğu gibi" sunulmaktadır.
 
 *   **Doğruluk:** Doğruluk için çaba göstersem de, web sitesi sahibi bilgilerin eksiksizliği veya güncelliği konusunda hiçbir garanti vermez.
 *   **Teknik Sorunlar:** Web sitesi sahibi, bu web sitesinin kullanılmasından veya harici bağlantıların takip edilmesinden kaynaklanabilecek herhangi bir teknik sorundan, virüsten veya hasardan sorumlu değildir.

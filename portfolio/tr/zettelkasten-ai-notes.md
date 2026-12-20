@@ -82,8 +82,8 @@ Kullanıcıların harici sunucular kurmasına ya da terminal komutlarıyla uğra
 * **Yerel Veri İzolasyonu:** Tüm veritabanları ve günlük kayıtları yerel tutulur ve Git sürüm kontrolünden tamamen hariç tutulur.
 
 ### 11. Kapsamlı Otomasyon Test Paketi ve Mühendislik Disiplini
-* **Genişletilmiş Test Kapsamı:** Domain modelleri, UI bileşenleri, yapay zeka ayrıştırıcıları, RAG vektör havuzu, cross-encoder yeniden sıralayıcı ve SQLite işlemlerini kapsayan 23 dosyada **291 başarılı otomatik birim test**.
-* **Hızlı Yürütme:** Tüm test paketi yaklaşık 15-16 saniyede başarıyla tamamlanır.
+* **Genişletilmiş Test Kapsamı:** Domain modelleri, UI bileşenleri, yapay zeka ayrıştırıcıları, RAG vektör havuzu, cross-encoder yeniden sıralayıcı ve SQLite işlemlerini kapsayan otomatik pytest birim test paketi.
+* **Hızlı Yürütme:** Tüm test paketi harici bulut çağrısı olmadan hermetik biçimde çalışır.
 
 ---
 
@@ -94,4 +94,4 @@ Kullanıcıların harici sunucular kurmasına ya da terminal komutlarıyla uğra
 * **RAG ve NLP:** Microsoft Harrier 0.6B (Gömme), Qwen3-Reranker 0.6B (Cross-Encoder), NumPy
 * **Belge ve Grafik İşleme:** PyPDF, PyGraphviz, Python-Markdown, KaTeX
 * **Depolama ve Sistem:** SQLite (WAL modu, Thread-Local Bağlantılar), psutil, requests
-* **Test:** Pytest (291 birim test)
+* **Test:** pytest (hermetik birim testler)

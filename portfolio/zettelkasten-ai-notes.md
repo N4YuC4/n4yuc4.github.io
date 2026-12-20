@@ -82,8 +82,8 @@ Enables users to discover, download, and configure local models without external
 * **Local Data Isolation:** All databases and logs reside locally and are strictly excluded from version control.
 
 ### 11. Comprehensive Testing & Engineering Rigor
-* **Extensive Automated Test Suite:** **291 passing automated unit tests** across 23 test suites covering domain models, UI view components, AI parsers, RAG vector retrieval, cross-encoder reranking, and SQLite transactions.
-* **Fast Test Execution:** Entire test suite runs hermetically in ~15-16 seconds.
+* **Extensive Automated Test Suite:** Automated pytest unit test suite covering domain models, UI view components, AI parsers, RAG vector retrieval, cross-encoder reranking, and SQLite transactions.
+* **Fast Test Execution:** Entire test suite runs hermetically without external cloud calls.
 
 ---
 
@@ -94,4 +94,4 @@ Enables users to discover, download, and configure local models without external
 * **RAG & NLP:** Microsoft Harrier 0.6B (Embeddings), Qwen3-Reranker 0.6B (Cross-Encoder), NumPy
 * **Document & Graph Processing:** PyPDF, PyGraphviz, Python-Markdown, KaTeX
 * **Storage & Systems:** SQLite (WAL mode, Thread-Local Connections), psutil, requests
-* **Testing:** Pytest (291 unit tests)
+* **Testing:** pytest (hermetic unit tests)
