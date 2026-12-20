@@ -3,11 +3,11 @@
   "personalInfo": {
     "firstName": "Nazmi Yücel",
     "lastName": "Çan",
-    "title": "Yapay Zeka / ML Mühendisi — LLM, RAG & Çıkarım Optimizasyonu",
+    "title": "Backend ve Yapay Zeka Sistemleri Mühendisi",
     "profileImage": "",
-    "location": "Giresun, Ankara, İstanbul, Türkiye (Taşınmaya Açık / Uzaktan Çalışabilir)"
+    "location": "Giresun, Türkiye (Ankara/İstanbul'a Taşınmaya Açık · Uzaktan)"
   },
-  "technicalProfile": "Uçtan uca, deploy edilebilir yapay zeka sistemleri geliştiriyorum. DocNeedle: Hibrit Görsel Retrieval-Augmented Generation (RAG) + kuantize multimodal LLM ile %100 yerel, zero-disk belge çıkarım mikroservisi (50+ sayfalık ExtractBench belgelerinde +44 F1 puanı) — 8 GB VRAM, FastAPI, Docker, CUDA C++, pytest birim testleri, GitHub Actions CI/CD; sıfır bulut API ücreti, air-gapped çalışabilir. mT5 modelini 8-bit LoRA + INT8 ile 5x küçülttüm (500 MB'tan 100 MB'a); Edge AI stajında endüstriyel uç çıkarım hattı kurdum. El-Cezeri (2026) ortak yazarı; Pupilica hackathon ilk 10 (Zettelkasten AI Notes).",
+  "technicalProfile": "Uçtan uca Python servisleri ve yerel çıkarım hatları geliştiren Backend ve Yapay Zeka Sistemleri Mühendisi (FastAPI, Docker, Linux, CI/CD, pytest). DocNeedle: Hibrit Görsel RAG + kuantize multimodal LLM ile %100 yerel, zero-disk belge çıkarım mikroservisi (8 GB VRAM, 50+ sayfalık ExtractBench belgelerinde +44 F1 puanı; sıfır bulut API ücreti, air-gapped çalışabilir). mT5 modelini 8-bit LoRA + INT8 ile 5x küçülttüm (500 MB'tan 100 MB'a); stajımda endüstriyel uç çıkarım hattı kurdum. El-Cezeri (2026) ortak yazarı; Pupilica hackathon ilk 10.",
   "skills": [
     {
       "category": "Programlama Dilleri",
@@ -15,6 +15,22 @@
         "Python (İleri Seviye)",
         "SQL",
         "Bash/Shell Scripting"
+      ]
+    },
+    {
+      "category": "Araçlar & Dağıtım",
+      "skill_list": [
+        "FastAPI",
+        "Docker",
+        "Linux (Ubuntu/Debian)",
+        "REST API",
+        "CI/CD (GitHub Actions)",
+        "pytest (Birim Testi / Unit Testing)",
+        "Git",
+        "GitHub",
+        "PyQt5",
+        "Flet",
+        "Google Gemini API"
       ]
     },
     {
@@ -39,22 +55,6 @@
         "Model Optimizasyonu (Kuantizasyon, Budama, LoRA/PEFT)",
         "Edge AI & Çıkarım Optimizasyonu",
         "Veri Önişleme, Doğrulama & Veri Artırma (Augmentation)"
-      ]
-    },
-    {
-      "category": "Araçlar & Dağıtım",
-      "skill_list": [
-        "Git",
-        "GitHub",
-        "Linux (Ubuntu/Debian)",
-        "Docker",
-        "FastAPI",
-        "REST API",
-        "pytest (Birim Testi / Unit Testing)",
-        "CI/CD (GitHub Actions)",
-        "PyQt5",
-        "Flet",
-        "Google Gemini API"
       ]
     }
   ],
@@ -84,7 +84,11 @@
   "projects": [
     {
       "title": "DocNeedle — Şema Tabanlı Belge Veri Çıkarma Sistemi",
-      "description": "Fatura, sözleşme, form ve tablolardan JSON şemasına uygun verileri sayfa referansı ve güven puanıyla çıkaran %100 yerel bir belge veri çıkarma sistemi geliştirdim; belgeleri diske yazmadan yalnızca bellekte (RAM) işleyerek dış bulut API'sine veri çıkmadan sıfır bulut API ücretiyle (KVKK hassas / regüle senaryolar için air-gapped çalışabilir) işleme sağladım. OCR gerektirmeyen Hibrit Görsel RAG mimarisini (EmbeddingGemma-2 C++ CUDA gömme çekirdeği, BM25, Qwen3-Reranker) kuantize çok modlu LLM (Qwen3.5-4B, llama.cpp cuBLAS/Flash Attention) ile birleştirerek 8 GB VRAM içinde çalıştırdım. 370 belge ve 13.500+ alandan oluşan ExtractBench testinde %81.0 sayfa kaynak doğruluğu ve 50+ sayfalık belgelerde %71.4 F1 skoru elde edildi; hermetik pytest birim testleri ve otomatik GitHub Actions CI/CD kontrolleriyle doğrulandı.",
+      "description": [
+        "Fatura, sözleşme, form ve tablolardan sayfa referanslı ve güven skorlu JSON şeması çıkaran %100 yerel, zero-disk mikroservis geliştirdim; veriler yalnızca RAM'de işlenir, sıfır bulut API ücretiyle çalışır (KVKK hassas/regüle ortamlar için air-gapped).",
+        "OCR gerektirmeyen Hibrit Görsel RAG (EmbeddingGemma-2 C++ CUDA, BM25, Qwen3-Reranker) ile kuantize çok modlu LLM'i (Qwen3.5-4B, llama.cpp cuBLAS/Flash Attention) 8 GB VRAM sınırında birleştirdim.",
+        "ExtractBench (370 belge, 13.500+ alan): %81.0 sayfa kaynak doğruluğu ve 50+ sayfalık belgelerde %71.4 F1 (temel modellere göre +44 puan); hermetik pytest birim testleri ve GitHub Actions CI/CD ile doğrulandı."
+      ],
       "techStack": "Python, FastAPI, Gradio, Multimodal LLM, RAG, llama.cpp, C++, CUDA, Docling, Docker, pytest, GitHub Actions",
       "slug": "docneedle",
       "links": [

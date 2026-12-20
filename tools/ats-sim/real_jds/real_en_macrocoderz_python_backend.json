@@ -1,0 +1,31 @@
+{
+  "jd_id": "real_en_macrocoderz_python_backend",
+  "title": "Python Developer (Remote AI Backend) — MacroCoderz",
+  "lang": "en",
+  "raw_jd_text": "Python Developer (Entry level, 0-2 years, Remote worldwide) - MacroCoderz\nEvery AI system we ship sits on a Python backend: APIs that serve the model, pipelines that ingest documents, and jobs that sync data from client systems. As a Python Developer you build and maintain that backbone.\nWhat you will do:\n- Build REST APIs with FastAPI or Django.\n- Write data ingestion and processing pipelines.\n- Integrate with databases, queues and third-party APIs.\n- Write tests and fix bugs in the code you own.\n- Take part in code review with senior engineers.\nWhat we are looking for:\n- Solid Python fundamentals: data structures, error handling, packaging.\n- Has built at least one API or backend project end to end.\n- Basic SQL and Git.\n- Recent graduates and career switchers with real projects are welcome.\nNice to have:\n- Experience with FastAPI, async Python or Celery.\n- Has called an LLM API from code.\n- Docker basics.\nSkills and tools: Python, FastAPI, Django, SQL, REST APIs, Git, Docker.",
+  "must_have_skills": [
+    "Python",
+    "SQL",
+    "REST API",
+    "Git"
+  ],
+  "nice_to_have_skills": [
+    "FastAPI",
+    "Django",
+    "Celery",
+    "LLM",
+    "Docker"
+  ],
+  "boolean_queries": [
+    "Python AND SQL AND (\"REST API\" OR FastAPI) AND Git",
+    "Python AND (FastAPI OR Django) AND Docker"
+  ],
+  "knockout_rules": {
+    "min_experience_months": 0,
+    "requires_degree": true,
+    "required_languages": [
+      "English"
+    ],
+    "location_requirement": "Remote (worldwide)"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "jd_id": "real_tr_openzeka_ai_labs",
+  "title": "OpenZeka AI Labs Programı — OpenZeka",
+  "lang": "tr",
+  "raw_jd_text": "OpenZeka AI Labs Programı (Ankara, Ofisten Çalışma, Üniversite 4. sınıf / Uzun Dönem)\nGüçlü yazılım mühendisliği altyapısına sahip, geliştirdiği yazılımın koduna ve mimarisine hakim adaylar arıyoruz.\nYazılım Mühendisliği ve Programlama:\n- Python ile bağımsız yazılım geliştirebilmek, OOP, veri yapıları ve algoritmalar.\n- Clean Code, SOLID, Design Patterns, Refactoring, Debugging ve yazılım test süreçleri.\n- Yazılım mimarisi ve sistem tasarımı.\nYapay Zeka Destekli Yazılım Geliştirme:\n- AI ajanları (AI Agents), Cursor/Claude Code/Copilot deneyimi.\nTeknik Yetkinlikler:\n- Linux (Ubuntu) ve terminal kullanımına aşina olmak.\n- Docker ve Docker Compose hakkında bilgi sahibi olmak.\n- Git ve GitHub kullanabilmek.\n- REST API ve FastAPI hakkında bilgi sahibi olmak.\n- Görüntü işleme konusunda temel bilgi sahibi olmak.\n- LLM/VLM modellerinin kurulumu ve çalıştırılması hakkında bilgi sahibi olmak.\nTeknolojiler: Python, FastAPI, Docker, Linux, Git, LLM / VLM, Görüntü İşleme, AI Agents.",
+  "must_have_skills": [
+    "Python",
+    "Linux",
+    "Docker",
+    "Git",
+    "REST API",
+    "FastAPI",
+    "LLM"
+  ],
+  "nice_to_have_skills": [
+    "Bilgisayarlı Görü",
+    "OpenCV",
+    "unit testing"
+  ],
+  "boolean_queries": [
+    "Python AND FastAPI AND Docker AND Linux AND Git",
+    "LLM AND (\"Bilgisayarlı Görü\" OR \"görüntü işleme\" OR OpenCV)"
+  ],
+  "knockout_rules": {
+    "min_experience_months": 0,
+    "requires_degree": false,
+    "required_languages": [
+      "Turkish"
+    ],
+    "location_requirement": "Ofisten Çalışma (Ankara)"
+  }
+}

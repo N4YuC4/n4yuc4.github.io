@@ -1,0 +1,28 @@
+{
+  "jd_id": "real_tr_quatvision_cv",
+  "title": "Bilgisayar Görüşü (Computer Vision) Mühendisi — QuatVision",
+  "lang": "tr",
+  "raw_jd_text": "Bilgisayar Görüşü (Computer Vision) Mühendisi - QuatVision (Sakarya TEKNOKENT, Tam Zamanlı, 2-5 yıl)\nGereksinimler:\n- Bilgisayar Mühendisliği, Elektrik-Elektronik Mühendisliği veya ilgili bölüm mezunu.\n- Python, OpenCV, TensorFlow/PyTorch deneyimi.\n- Görüntü işleme ve derin öğrenme projeleri portföyü.\n- Takım çalışmasına yatkın, analitik düşünme becerisi.",
+  "must_have_skills": [
+    "Python",
+    "OpenCV",
+    "PyTorch",
+    "Bilgisayarlı Görü"
+  ],
+  "nice_to_have_skills": [
+    "TensorFlow",
+    "CUDA",
+    "ONNX Runtime"
+  ],
+  "boolean_queries": [
+    "Python AND OpenCV AND (PyTorch OR TensorFlow)"
+  ],
+  "knockout_rules": {
+    "min_experience_months": 24,
+    "requires_degree": true,
+    "required_languages": [
+      "Turkish"
+    ],
+    "location_requirement": "Tam Zamanlı Ofis (Sakarya TEKNOKENT)"
+  }
+}

@@ -412,8 +412,11 @@ def _build_canonical_text(
             lines.append(title_line)
             if project.get("techStack"):
                 lines.append(f"({project['techStack']})")
-            if project.get("description"):
-                lines.append(str(project["description"]))
+            desc = project.get("description")
+            if isinstance(desc, str) and desc:
+                lines.append(desc)
+            elif isinstance(desc, list):
+                lines.extend(str(item) for item in desc if item)
 
     if "publications" in expected_headings:
         lines.append(expected_headings["publications"])

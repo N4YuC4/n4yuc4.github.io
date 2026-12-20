@@ -3,11 +3,11 @@
   "personalInfo": {
     "firstName": "Nazmi Yücel",
     "lastName": "Çan",
-    "title": "AI / ML Engineer — LLM, RAG & Inference Optimization",
+    "title": "Backend & AI Systems Engineer — Python, FastAPI & LLM/RAG",
     "profileImage": "",
-    "location": "Giresun, Ankara, Istanbul, Türkiye (Open to Relocation & Remote)"
+    "location": "Giresun, Türkiye (Open to Relocation to Ankara/Istanbul · Remote)"
   },
-  "technicalProfile": "AI / ML Engineer building end-to-end, deployable AI systems. DocNeedle: fully local, zero-disk document extraction microservice combining Hybrid Visual Retrieval-Augmented Generation (RAG) with a quantized multimodal LLM in 8 GB VRAM (+44 F1 pts on 50+ page ExtractBench docs) — FastAPI, Docker, CUDA C++, pytest unit tests, GitHub Actions CI/CD; zero external cloud API cost, air-gapped capable. Shrank the mT5 model 5x (500 MB to 100 MB) via 8-bit LoRA + INT8; built industrial edge-inference pipelines during my Edge AI internship. Co-authored a paper in El-Cezeri Journal (2026); Pupilica AI Hackathon top-10 (Zettelkasten AI Notes).",
+  "technicalProfile": "Backend & AI Systems Engineer building end-to-end Python services and local inference pipelines (FastAPI, Docker, Linux, CI/CD, pytest). DocNeedle: zero-disk, air-gapped document extraction microservice combining Hybrid Visual RAG and a quantized multimodal LLM within 8 GB VRAM (+44 F1 pts on 50+ page ExtractBench docs, zero cloud API cost). Shrank mT5 5x (500 MB to 100 MB) via 8-bit LoRA + INT8 and built edge-inference pipelines during my internship. Co-authored a paper in El-Cezeri Journal (2026); Pupilica AI Hackathon top-10.",
   "skills": [
     {
       "category": "Programming Languages",
@@ -15,6 +15,22 @@
         "Python (Advanced)",
         "SQL",
         "Bash/Shell Scripting"
+      ]
+    },
+    {
+      "category": "Tools & Deployment",
+      "skill_list": [
+        "FastAPI",
+        "Docker",
+        "Linux (Ubuntu/Debian)",
+        "REST API",
+        "CI/CD (GitHub Actions)",
+        "pytest (Unit Testing)",
+        "Git",
+        "GitHub",
+        "PyQt5",
+        "Flet",
+        "Google Gemini API"
       ]
     },
     {
@@ -39,22 +55,6 @@
         "Model Optimization (Quantization, Pruning, LoRA/PEFT)",
         "Edge AI & Inference Optimization",
         "Data Preprocessing, Validation & Augmentation"
-      ]
-    },
-    {
-      "category": "Tools & Deployment",
-      "skill_list": [
-        "Git",
-        "GitHub",
-        "Linux (Ubuntu/Debian)",
-        "Docker",
-        "FastAPI",
-        "REST API",
-        "pytest (Unit Testing)",
-        "CI/CD (GitHub Actions)",
-        "PyQt5",
-        "Flet",
-        "Google Gemini API"
       ]
     }
   ],
@@ -84,7 +84,11 @@
   "projects": [
     {
       "title": "DocNeedle — Schema-Guided Local Document Information Extraction Engine",
-      "description": "Engineered a 100% local document extraction system that converts invoices, contracts, forms, and tables into schema-validated JSON with verified page citations and confidence scores—processing files strictly in memory with zero disk storage or external cloud API costs (air-gapped capable for privacy-sensitive workflows). Combined an OCR-free Hybrid Visual RAG pipeline (EmbeddingGemma-2 C++ CUDA engine, BM25, Qwen3-Reranker) with a quantized multimodal LLM (Qwen3.5-4B via llama.cpp cuBLAS/Flash Attention) to run within 8 GB VRAM. Benchmarked on ExtractBench (370 docs, 13k+ fields), achieving 81.0% page citation accuracy and 71.4% F1 on 50+ page docs (+44 pts over base models); verified with hermetic pytest unit tests and automated GitHub Actions CI/CD checks.",
+      "description": [
+        "Built a 100% local, zero-disk microservice converting invoices, contracts, forms, and tables into schema-validated JSON with verified page citations and confidence scores; runs strictly in RAM with zero external cloud API cost (air-gapped capable).",
+        "Combined OCR-free Hybrid Visual RAG (EmbeddingGemma-2 C++ CUDA, BM25, Qwen3-Reranker) with a quantized multimodal LLM (Qwen3.5-4B via llama.cpp cuBLAS/Flash Attention) within 8 GB VRAM.",
+        "ExtractBench (370 docs, 13,500+ fields): 81.0% page citation accuracy and 71.4% F1 on 50+ page docs (+44 pts over base models); verified with hermetic pytest unit tests and GitHub Actions CI/CD."
+      ],
       "techStack": "Python, FastAPI, Gradio, Multimodal LLM, RAG, llama.cpp, C++, CUDA, Docling, Docker, pytest, GitHub Actions",
       "slug": "docneedle",
       "links": [
@@ -100,7 +104,7 @@
     },
     {
       "title": "mT5 Bidirectional EN-TR Machine Translation (ONNX INT8 & ORT Mobile)",
-      "description": "Fine-tuned an mT5-small model with 8-bit LoRA for bidirectional English-Turkish translation, achieving a 0.6245 METEOR score. Reduced model size 5x (from 500MB to 100MB) and optimized performance for resource-constrained environments by applying model pruning, ONNX compilation, and INT8 quantization for mobile deployment via ONNX Runtime (ORT Mobile).",
+      "description": "Fine-tuned an mT5-small model with 8-bit LoRA for bidirectional English-Turkish translation, achieving a 0.6245 METEOR score. Reduced model size 5x (from 500 MB to 100 MB) and optimized performance for resource-constrained environments by applying model pruning, ONNX compilation, and INT8 quantization for mobile deployment via ONNX Runtime (ORT Mobile).",
       "techStack": "Python, PyTorch, Transformers, LoRA, Fine-Tuning, ONNX Runtime, NLP",
       "slug": "mt5-en-tr-translation",
       "links": [

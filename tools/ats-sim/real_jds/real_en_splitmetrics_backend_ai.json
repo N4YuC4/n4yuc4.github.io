@@ -1,0 +1,34 @@
+{
+  "jd_id": "real_en_splitmetrics_backend_ai",
+  "title": "Senior Backend Engineer (Python) - AI — SplitMetrics",
+  "lang": "en",
+  "raw_jd_text": "Senior Backend Engineer (Python) - AI - SplitMetrics (Remote - Europe Time Zones)\nWhat will you do:\n- Design and build backend services in Python (FastAPI).\n- Implement async job execution and status tracking (Redis/Celery/Kafka).\n- Integrate with LLM services (internal & external).\n- Develop APIs for Creative Dashboard and internal AI agents, and build external MCP servers.\n- Develop ETL pipelines and ensure stability, observability, and cost-efficient inference.\nRequirements:\n- 5+ years Python backend experience.\n- Strong FastAPI experience.\n- Solid PostgreSQL + S3 (or equivalents).\n- Experience with async task queues (Celery, Redis, Kafka).\n- Production experience with microservices, long-running jobs, retries, failure handling.\n- Hands-on experience with agentic AI / MCP servers.\n- Experience with AWS infrastructure, Docker, Kubernetes.",
+  "must_have_skills": [
+    "Python",
+    "FastAPI",
+    "PostgreSQL",
+    "Redis",
+    "Docker",
+    "Kubernetes",
+    "AWS",
+    "LLM"
+  ],
+  "nice_to_have_skills": [
+    "Celery",
+    "Kafka",
+    "MCP",
+    "ClickHouse"
+  ],
+  "boolean_queries": [
+    "Python AND FastAPI AND PostgreSQL AND Docker",
+    "Docker AND Kubernetes AND AWS AND LLM"
+  ],
+  "knockout_rules": {
+    "min_experience_months": 60,
+    "requires_degree": false,
+    "required_languages": [
+      "English"
+    ],
+    "location_requirement": "Remote (Europe Time Zones)"
+  }
+}

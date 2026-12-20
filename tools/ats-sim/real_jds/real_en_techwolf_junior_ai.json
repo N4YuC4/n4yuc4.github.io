@@ -1,0 +1,32 @@
+{
+  "jd_id": "real_en_techwolf_junior_ai",
+  "title": "Junior AI Engineer — TechWolf BV",
+  "lang": "en",
+  "raw_jd_text": "Junior AI Engineer (Hybrid, Ghent Belgium) - TechWolf BV\nAs a Junior AI Engineer, you will learn how to turn an idea into an AI feature that customers use every day.\nWhat you will do:\n- Model Development: Help improve the models and pipelines that infer skills using Transformers, PyTorch and LLMs.\n- Agent Engineering: Help build agentic features with LLMs (AWS Bedrock) and modern agent SDKs.\n- Evaluation: Build eval sets and offline evaluations.\n- Productization: Ship your work as tested, observable Python services (FastAPI, Docker, Kubernetes) in AWS.\nWho you are:\n- Soon-to-be graduate in CS or Engineering, or up to 2 years of experience.\n- Built something with LLMs or ML (thesis, internship, side project or hackathon).\n- Solid Python, comfortable with Git and writing tests.\n- Based in Belgium (Ghent office 3 days/week).",
+  "must_have_skills": [
+    "Python",
+    "PyTorch",
+    "Transformers",
+    "LLM",
+    "Git",
+    "unit testing"
+  ],
+  "nice_to_have_skills": [
+    "FastAPI",
+    "Docker",
+    "Kubernetes",
+    "AWS"
+  ],
+  "boolean_queries": [
+    "Python AND PyTorch AND (Transformers OR LLM) AND Git",
+    "(FastAPI AND Docker) AND (Kubernetes OR AWS)"
+  ],
+  "knockout_rules": {
+    "min_experience_months": 0,
+    "requires_degree": true,
+    "required_languages": [
+      "English"
+    ],
+    "location_requirement": "Hybrid (Ghent, Belgium)"
+  }
+}

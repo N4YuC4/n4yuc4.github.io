@@ -567,8 +567,8 @@ def _detect_horizontal_column_merges(
             if norm_line.startswith(lang_label_norm) or norm_line.startswith("languages:") or norm_line.startswith("dil bilgisi:"):
                 continue
             matched_cols = _map_segment_to_gt_columns(stripped, gt)
-            header_hits = [c for c in matched_cols if c.startswith("header_col")]
-            skill_hits = [c for c in matched_cols if c.startswith("skills_col")]
+            header_hits = [c for c in matched_cols if c.startswith("header_col")] if current_section == "header" else []
+            skill_hits = [c for c in matched_cols if c.startswith("skills_col")] if current_section == "skills" else []
             if len(header_hits) >= 2 or len(skill_hits) >= 2:
                 merges.append(
                     {

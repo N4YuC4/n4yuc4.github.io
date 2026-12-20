@@ -1,0 +1,30 @@
+{
+  "jd_id": "real_en_lemrock_junior_ai",
+  "title": "Junior AI Engineer — Lemrock",
+  "lang": "en",
+  "raw_jd_text": "Junior AI Engineer (Hybrid, Paris) - Lemrock\n0 to 3 years of experience, internships and work-study included. Fresh graduates are welcome.\nWhat you will do:\n- Explore conversational and behavioural data alongside campaign performance.\n- Turn findings into improvements to recommendation algorithms and agents in production.\n- Measure impact with A/B tests and industrialize analyses into automated pipelines.\n- Maintain and improve agents: prompts, tools, evaluation, and surrounding code.\nMust-have:\n- 0 to 3 years experience, fresh graduates welcome.\n- Personal projects building LLM agents end to end (prompts, tools, evaluation).\n- Solid SQL and Python for analysis.\n- Basics of statistics and A/B testing.\n- Fluent French and professional English.\nNice to have: Hackathons, open source, TypeScript, recommender systems, BigQuery, dbt, PostHog.",
+  "must_have_skills": [
+    "Python",
+    "SQL",
+    "LLM"
+  ],
+  "nice_to_have_skills": [
+    "TypeScript",
+    "BigQuery",
+    "dbt",
+    "PostHog"
+  ],
+  "boolean_queries": [
+    "Python AND SQL AND LLM",
+    "(hackathon OR \"open source\") AND Python"
+  ],
+  "knockout_rules": {
+    "min_experience_months": 0,
+    "requires_degree": false,
+    "required_languages": [
+      "French",
+      "English"
+    ],
+    "location_requirement": "Hybrid (Paris)"
+  }
+}

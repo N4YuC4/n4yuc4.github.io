@@ -108,7 +108,19 @@
         "type": "object",
         "properties": {
           "title": { "type": "string" },
-          "description": { "type": "string" },
+          "description": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "List of bullet points describing the project"
+              },
+              {
+                "type": "string",
+                "description": "Text description of the project"
+              }
+            ]
+          },
           "techStack": { "type": "string" },
           "slug": { "type": "string" },
           "links": {

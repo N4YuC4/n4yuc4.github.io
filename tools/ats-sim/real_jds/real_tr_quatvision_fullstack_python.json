@@ -1,0 +1,31 @@
+{
+  "jd_id": "real_tr_quatvision_fullstack_python",
+  "title": "Full Stack Web Geliştirici (Python FastAPI) — QuatVision",
+  "lang": "tr",
+  "raw_jd_text": "Full Stack Web Geliştirici - QuatVision (Sakarya TEKNOKENT, Tam Zamanlı, 1-3 yıl)\nGereksinimler:\n- Bilgisayar Mühendisliği veya ilgili bölüm mezunu.\n- React, Next.js veya benzeri modern frontend framework'lerinde deneyim.\n- Node.js, Python (FastAPI / Django) veya PHP ile backend geliştirme deneyimi.\n- REST API tasarımı ve entegrasyonu konusunda yetkinlik.\n- PostgreSQL, MySQL veya MongoDB gibi veritabanlarıyla çalışma deneyimi.\n- Git ile versiyon kontrol süreçlerine hakimiyet.\n- Yapay zeka ve görüntü işleme servislerini web arayüzlerine entegre etme isteği.\n- Takım çalışmasına yatkın, hızlı öğrenen, problem çözme odaklı yapı.",
+  "must_have_skills": [
+    "Python",
+    "FastAPI",
+    "REST API",
+    "PostgreSQL",
+    "Git"
+  ],
+  "nice_to_have_skills": [
+    "React",
+    "Next.js",
+    "Django",
+    "Bilgisayarlı Görü"
+  ],
+  "boolean_queries": [
+    "Python AND (FastAPI OR Django) AND \"REST API\" AND Git",
+    "PostgreSQL OR MySQL OR MongoDB"
+  ],
+  "knockout_rules": {
+    "min_experience_months": 12,
+    "requires_degree": true,
+    "required_languages": [
+      "Turkish"
+    ],
+    "location_requirement": "Tam Zamanlı Ofis (Sakarya TEKNOKENT)"
+  }
+}

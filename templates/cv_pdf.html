@@ -218,6 +218,7 @@ body {
     font-size: 6.75pt;
     color: #475569;
     line-height: 1.28;
+    margin-bottom: 0.18mm;
 }
 
 /* EDUCATION */
@@ -348,7 +349,13 @@ body {
             <div class="project-links">{% for link in project.links %}<a href="{{ link.url }}">{{ link.url | replace('https://', '') | replace('http://', '') | replace('www.', '') }}</a>{% if not loop.last %}<span class="sep">|</span>{% endif %}{% endfor %}</div>
             {% endif %}
             <ul class="project-highlights">
+                {% if project.description is string %}
                 <li>{{ project.description }}</li>
+                {% else %}
+                {% for desc in project.description %}
+                <li>{{ desc }}</li>
+                {% endfor %}
+                {% endif %}
             </ul>
         </div>
         {% endfor %}

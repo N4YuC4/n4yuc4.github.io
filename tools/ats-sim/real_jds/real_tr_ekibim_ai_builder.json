@@ -1,0 +1,38 @@
+{
+  "jd_id": "real_tr_ekibim_ai_builder",
+  "title": "Yapay Zeka İle Yazılım Geliştirici (AI Product Builder) — Ekibim Danışmanlık",
+  "lang": "tr",
+  "raw_jd_text": "Yapay Zeka İle Yazılım Geliştirici (AI Product Builder) - EKİBİM DANIŞMANLIK (İstanbul Pendik, Ofis)\nBir yazılımı uçtan uca, arayüzden canlıya kadar götürebilecek takım arkadaşı arıyoruz.\nİş Tanımı:\n- Production seviyesinde sistemler kurabilen.\n- Claude Code, Cursor, Codex gibi yapay zekâ kodlama araçlarıyla canlıda çalışan yazılım geliştirmiş.\n- Arayüz: React / Next.js, TypeScript, Tailwind CSS.\n- Backend: Python ve FastAPI ile REST API geliştirme; kimlik doğrulama ve girdi doğrulama.\n- Veritabanı: PostgreSQL ve Supabase; şema tasarımı, migration, sorgu optimizasyonu.\n- Git ve GitHub: dal, Pull Request, code review.\n- Docker ve Docker Compose: uygulamayı container olarak paketleyip çalıştırma.\n- Deployment: Linux (Ubuntu) sunucuya yayın; Caddy veya Nginx, SSL/HTTPS, Cloudflare.\n- CI/CD: GitHub Actions ile otomatik test, build ve yayın hattı.\n- Test otomasyonu: Pytest, Vitest, Playwright.\n- Güvenlik: ortam değişkenleriyle sır yönetimi, temel OWASP bilgisi.\n- Tercihen OpenAI / Anthropic API ile LLM entegrasyonu, Hugging Face modelleriyle bulut GPU üzerinde model çalıştırma.\n- En az 1 yıl deneyimli.",
+  "must_have_skills": [
+    "Python",
+    "FastAPI",
+    "REST API",
+    "PostgreSQL",
+    "Git",
+    "Docker",
+    "Linux",
+    "CI/CD",
+    "pytest"
+  ],
+  "nice_to_have_skills": [
+    "LLM",
+    "Hugging Face",
+    "TypeScript",
+    "React",
+    "Playwright"
+  ],
+  "boolean_queries": [
+    "Python AND FastAPI AND Docker AND Linux",
+    "pytest AND (\"CI/CD\" OR \"GitHub Actions\") AND Git",
+    "PostgreSQL AND (LLM OR \"Hugging Face\")"
+  ],
+  "knockout_rules": {
+    "min_experience_months": 12,
+    "requires_degree": true,
+    "required_languages": [
+      "Turkish",
+      "English"
+    ],
+    "location_requirement": "Tam Zamanlı Ofis (İstanbul Pendik)"
+  }
+}

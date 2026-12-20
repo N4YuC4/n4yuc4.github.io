@@ -1,0 +1,30 @@
+{
+  "jd_id": "real_en_shelf_backend_python",
+  "title": "Backend Engineer (Python) — Shelf",
+  "lang": "en",
+  "raw_jd_text": "Backend Engineer (Python) - Shelf (Warsaw, On-site)\nMiddle and Senior backend engineers who can design and own business-critical systems.\nWhat You Will Own:\n- Design and ship backend services, APIs, data flows, and background processing for production systems.\n- Own services after launch: reliability, observability, performance, and incident follow-through.\n- Make sound decisions around system boundaries, data models, interfaces, and scaling paths.\nWhat We Are Looking For:\n- Strong backend engineering experience in production systems.\n- Strong Python skills and clean, maintainable backend code.\n- Good distributed systems judgment: concurrency, failure handling, data consistency, async work.\n- Hands-on experience with cloud infrastructure (AWS, GCP, or Azure).\n- Database schema design and performance tuning.\n- Security-conscious engineering handling sensitive data.\nStrong Plus:\n- AI agents, tool-calling, orchestration, retrieval, or LLM-backed infrastructure in production.\n- TypeScript.",
+  "must_have_skills": [
+    "Python",
+    "REST API",
+    "AWS"
+  ],
+  "nice_to_have_skills": [
+    "RAG",
+    "LLM",
+    "TypeScript",
+    "GCP",
+    "Azure"
+  ],
+  "boolean_queries": [
+    "Python AND (backend OR microservices) AND (AWS OR GCP OR Azure)",
+    "Python AND (RAG OR retrieval OR LLM)"
+  ],
+  "knockout_rules": {
+    "min_experience_months": 24,
+    "requires_degree": false,
+    "required_languages": [
+      "English"
+    ],
+    "location_requirement": "On-site (Warsaw)"
+  }
+}

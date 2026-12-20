@@ -1,0 +1,29 @@
+{
+  "jd_id": "real_en_evolver_genai_python",
+  "title": "GenAI Engineer (Python) — Evolver",
+  "lang": "en",
+  "raw_jd_text": "GenAI Engineer (Python) - Evolver (Palo Alto, CA, Hybrid)\nAn opportunity for a recent graduate with a passion for Python and strong interest in AI development.\nKey Responsibilities:\n- Develop and test AI-powered software solutions to automate complex tasks.\n- Collaborate with product managers, senior developers, and industry experts.\n- Troubleshoot challenges, brainstorm solutions, and refine features to improve performance.\nQualifications:\n- Bachelor's or Master's degree in Computer Science, Engineering, or related field.\n- Proficiency in Python and libraries such as PyTorch, Pandas, NumPy, or similar.\n- Familiarity with data structures and algorithms.\nPreferred:\n- Experience with LLMs (OpenAI, Anthropic, Google, Meta) and their application in chatbots, RAG systems, and agents.\n- Experience with Cloud development, preferably Azure.",
+  "must_have_skills": [
+    "Python",
+    "PyTorch"
+  ],
+  "nice_to_have_skills": [
+    "LLM",
+    "RAG",
+    "Azure",
+    "Pandas",
+    "NumPy"
+  ],
+  "boolean_queries": [
+    "Python AND PyTorch",
+    "(LLM OR RAG) AND (Azure OR cloud)"
+  ],
+  "knockout_rules": {
+    "min_experience_months": 0,
+    "requires_degree": true,
+    "required_languages": [
+      "English"
+    ],
+    "location_requirement": "Hybrid (Palo Alto, CA)"
+  }
+}

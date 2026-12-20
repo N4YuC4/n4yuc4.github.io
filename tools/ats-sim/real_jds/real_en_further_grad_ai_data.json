@@ -1,0 +1,29 @@
+{
+  "jd_id": "real_en_further_grad_ai_data",
+  "title": "Graduate Program: Entry-Level AI/Data Engineer — Further",
+  "lang": "en",
+  "raw_jd_text": "Graduate Program: Entry-Level AI/Data Engineer 2027 - Further (Cleveland, OH, Hybrid)\nFull-time launchpad role for recent graduates applying university training to data and AI solutions.\nYour first year will include:\n- Design and build scalable data pipelines applying modern software engineering principles, including CI/CD workflows and IaC.\n- Contribute to production-grade AI systems focusing on Retrieval-Augmented Generation (RAG), LLM orchestration, and fine-tuning of retrieval systems.\n- Learning Google Cloud Platform.\nRequired:\n- Bachelor's Degree in CS, Software Engineering, Data Science, Statistics, or related field.\n- Beginner proficiency or coursework in GCP, machine learning, data science, data engineering, database systems, SQL, or Statistics.\n- Baseline understanding of Generative AI tools (Gemini, ChatGPT, Claude, Copilot).\nPreferred:\n- Relevant internships or project experience.",
+  "must_have_skills": [
+    "SQL",
+    "Machine Learning",
+    "RAG",
+    "LLM"
+  ],
+  "nice_to_have_skills": [
+    "GCP",
+    "CI/CD",
+    "Terraform"
+  ],
+  "boolean_queries": [
+    "SQL AND (RAG OR \"Retrieval-Augmented Generation\") AND LLM",
+    "(\"CI/CD\" OR \"GitHub Actions\") AND (GCP OR \"Google Cloud\")"
+  ],
+  "knockout_rules": {
+    "min_experience_months": 0,
+    "requires_degree": true,
+    "required_languages": [
+      "English"
+    ],
+    "location_requirement": "Hybrid (Cleveland, OH)"
+  }
+}

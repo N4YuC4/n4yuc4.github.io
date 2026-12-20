@@ -574,6 +574,23 @@ class TestGroundTruthAndIntegrity(unittest.TestCase):
         with self.assertRaises(ValueError):
             load_ground_truth("fr", DEFAULT_BLOG_ROOT)
 
+        # Verify multi-bullet list project descriptions render cleanly without Python repr artifacts
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_blog = Path(tmpdir)
+            shutil.copytree(DEFAULT_BLOG_ROOT / "data", tmp_blog / "data")
+            cv_path = tmp_blog / "data" / "cvData.json"
+            cv_payload = json.loads(cv_path.read_text(encoding="utf-8"))
+            cv_payload["projects"][0]["description"] = [
+                "First bullet with FastAPI and Docker.",
+                "Second bullet with pytest CI/CD.",
+            ]
+            cv_path.write_text(json.dumps(cv_payload, ensure_ascii=False), encoding="utf-8")
+            gt_list = load_ground_truth("en", tmp_blog)
+            self.assertIn("First bullet with FastAPI and Docker.", gt_list.canonical_text)
+            self.assertIn("Second bullet with pytest CI/CD.", gt_list.canonical_text)
+            self.assertNotIn("['First bullet", gt_list.canonical_text)
+            self.assertNotIn("']", gt_list.canonical_text)
+
         # Verify build.py fallback to portfolioItems.json when cvData lacks explicit projects
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp_blog = Path(tmpdir)
