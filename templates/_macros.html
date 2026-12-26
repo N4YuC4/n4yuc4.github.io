@@ -4,7 +4,7 @@
    class="{% if variant == 'card' %}group relative p-3 bg-gray-100 rounded-full hover:bg-gradient-to-r hover:from-cyan-600 hover:to-sky-600 transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1{% else %}text-sky-400 hover:text-sky-300 transition duration-300{% endif %}"
    aria-label="{{ link.platform }} Profile">
     {% if link.isImg %}
-    <span class="flex w-6 h-6 items-center justify-center overflow-hidden{% if variant != 'card' %} w-8 h-8{% endif %}">
+    <span class="flex {% if variant == 'card' %}w-6 h-6{% else %}w-8 h-8{% endif %} items-center justify-center overflow-hidden">
         <img src="{{ link.imgUrl }}" alt="{{ link.platform }} logo" class="max-w-full max-h-full object-contain{% if variant == 'card' %} transition-transform duration-300 group-hover:scale-110{% endif %}">
     </span>
     {% else %}

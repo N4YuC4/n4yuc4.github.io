@@ -119,5 +119,66 @@ class TestSiteBuilder(unittest.TestCase):
             v2 = SiteBuilder._compute_asset_version(tmpdir)
             self.assertNotEqual(v1, v2)
 
+    def test_responsive_overflow_guards(self):
+        sample_links = [
+            {
+                "platform": f"Platform {i}",
+                "url": f"https://example.com/{i}",
+                "svgPath": "M0 0h24v24H0z",
+                "svgCircle": False,
+            }
+            for i in range(8)
+        ]
+        social_links = {"email": "very.long.email.address@example.com", "links": sample_links}
+        base_context = {
+            "lang": "en",
+            "lang_prefix": "",
+            "t": {"download_cv": "Download CV", "recent_works": "Recent Works", "latest_articles": "Latest Articles", "recent_publications": "Recent Publications", "view_all": "View all", "read_more": "Read more"},
+            "seo": {},
+            "socialLinks": social_links,
+            "current_page": "index.html",
+            "canonical_url": "https://n4yuc4.github.io/",
+            "canonical_en_url": "https://n4yuc4.github.io/",
+            "canonical_tr_url": "https://n4yuc4.github.io/tr/",
+            "canonical_x_default_url": "https://n4yuc4.github.io/",
+            "js_version": "test",
+            "css_version": "test",
+            "has_code": False,
+        }
+
+        home_html = self.builder.env.get_template("home.html").render({
+            **base_context,
+            "about": {"title": "About Me", "profileImageUrl": "images/profile.jpg", "content": "Hello world"},
+            "portfolio": [],
+            "posts": [],
+            "publications": [],
+        })
+        self.assertIn("w-full lg:w-auto min-w-0 flex-1 text-center lg:text-left", home_html)
+        self.assertIn("social-links-row flex flex-wrap justify-center lg:justify-start gap-4", home_html)
+
+        about_html = self.builder.env.get_template("about.html").render({
+            **base_context,
+            "data": {"title": "About Me", "profileImageUrl": "images/profile.jpg", "content": "Hello world"},
+        })
+        self.assertIn("social-links-row mt-8 flex flex-wrap justify-center gap-4 sm:gap-6", about_html)
+        self.assertNotIn("mt-8 flex justify-center space-x-6", about_html)
+
+        contact_html = self.builder.env.get_template("contact.html").render({
+            **base_context,
+            "data": {"title": "Contact", "introText": "Say hi", "otherContactMethodsTitle": "Other"},
+        })
+        self.assertIn("social-links-row mt-6 flex flex-wrap justify-center gap-4 sm:gap-6", contact_html)
+        self.assertNotIn("mt-6 flex justify-center space-x-6", contact_html)
+        self.assertIn("break-all", contact_html)
+
+        css_path = os.path.join(BuildConfig.STATIC_DIR, "css", "style.css")
+        with open(css_path, "r", encoding="utf-8") as f:
+            css_content = f.read()
+        inline_code_block = css_content.split(".prose code:not(pre code)", 1)[1].split("}", 1)[0]
+        self.assertIn("overflow-wrap: anywhere", inline_code_block)
+        self.assertNotIn("box-decoration-break: clone", inline_code_block)
+        code_pseudo_block = css_content.split(".prose code::before,", 1)[1].split("}", 1)[0]
+        self.assertIn("content: none !important", code_pseudo_block)
+
 if __name__ == '__main__':
     unittest.main()

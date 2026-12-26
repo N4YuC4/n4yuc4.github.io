@@ -4,10 +4,10 @@
 {% block content %}
 <div class="space-y-16">
     <!-- About Section -->
-    <section class="cyber-card p-8 md:p-12 rounded-2xl shadow-xl border border-gray-100">
+    <section class="cyber-card p-6 sm:p-8 md:p-12 rounded-2xl shadow-xl border border-gray-100">
         <div class="flex flex-col lg:flex-row items-center lg:items-start gap-8">
             <!-- Profile Picture (LCP Candidate) -->
-            <div class="w-48 h-48 lg:w-64 lg:h-64 flex-shrink-0 relative">
+            <div class="w-48 max-w-full aspect-square lg:w-64 flex-shrink-0 relative">
                 <div class="w-full h-full rounded-full p-1 bg-gradient-to-b from-sky-500/30 via-slate-800 to-slate-900 shadow-xl">
                     <img src="/static/{{ about.profileImageUrl }}" 
                          alt="Profile Picture" 
@@ -20,14 +20,14 @@
             </div>
 
             <!-- Content -->
-            <div class="flex-1 text-center lg:text-left">
+            <div class="w-full lg:w-auto min-w-0 flex-1 text-center lg:text-left">
                 <h2 class="text-4xl font-bold text-gray-800 mb-2">{{ about.title }}</h2>
                 <div class="prose prose-lg text-gray-600 mb-6 max-w-none">
                     {{ about.content | safe }}
                 </div>
 
                 <!-- Social Media Icons -->
-                <div class="flex justify-center lg:justify-start gap-4">
+                <div class="social-links-row flex flex-wrap justify-center lg:justify-start gap-4">
                     {{ macros.social_links_list(socialLinks.links) }}
                 </div>
 
@@ -40,7 +40,7 @@
 
     <!-- Recent Works Section -->
     <section>
-        <div class="flex justify-between items-center mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
             <h3 class="text-2xl font-bold text-sky-100 border-l-4 border-sky-500 pl-3">{{ t.recent_works }}</h3>
             <a href="{{ lang_prefix }}/portfolio.html" class="text-sky-300 hover:text-sky-200 font-medium text-sm transition">{{ t.view_all }}</a>
         </div>
@@ -57,7 +57,7 @@
                              height="128"
                              class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
-                    <div class="flex-1">
+                    <div class="min-w-0 flex-1">
                         <h4 class="text-xl font-bold text-gray-800 group-hover:text-sky-400 transition-colors mb-2">{{ item.title }}</h4>
                         <p class="text-gray-500 font-mono text-xs mt-3 leading-relaxed line-clamp-3">{{ item.description }}</p>
                         {% if item.tags %}
@@ -76,13 +76,13 @@
 
     <!-- Latest Articles Section -->
     <section>
-        <div class="flex justify-between items-center mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
             <h3 class="text-2xl font-bold text-sky-100 border-l-4 border-sky-500 pl-3">{{ t.latest_articles }}</h3>
             <a href="{{ lang_prefix }}/blog.html" class="text-sky-300 hover:text-sky-200 font-medium text-sm transition">{{ t.read_more }}</a>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {% for post in posts %}
-            <a href="{{ post.link }}" target="_blank" rel="noopener noreferrer" class="block group">
+            <a href="{{ post.link }}" target="_blank" rel="noopener noreferrer" class="block group min-w-0">
                 <article class="cyber-card rounded-xl shadow-md hover:shadow-xl transition-all duration-300 border border-slate-800/80 overflow-hidden flex flex-col h-full">
                     {% if post.imageUrl %}
                     <div class="h-40 overflow-hidden">
@@ -93,7 +93,7 @@
                              class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
                     {% endif %}
-                    <div class="p-5 flex-1 flex flex-col">
+                    <div class="p-5 min-w-0 flex-1 flex flex-col">
                         <h4 class="text-lg font-bold text-gray-800 group-hover:text-sky-400 transition-colors mb-2 line-clamp-2">{{ post.title }}</h4>
                         <p class="text-gray-500 text-xs mb-3">{{ post.published }}</p>
                         <p class="text-gray-600 text-sm line-clamp-3 flex-1">{{ post.summary | striptags | truncate(100) }}</p>
@@ -107,7 +107,7 @@
     <!-- Recent Publications Section -->
     {% if publications %}
     <section>
-        <div class="flex justify-between items-center mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
             <h3 class="text-2xl font-bold text-sky-100 border-l-4 border-sky-500 pl-3">{{ t.recent_publications }}</h3>
             <a href="{{ lang_prefix }}/publications.html" class="text-sky-300 hover:text-sky-200 font-medium text-sm transition">{{ t.view_all }}</a>
         </div>

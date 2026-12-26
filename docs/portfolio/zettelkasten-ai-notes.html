@@ -106,7 +106,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- External CSS -->
-    <link rel="stylesheet" href="/static/css/style.css?v=1d659351">
+    <link rel="stylesheet" href="/static/css/style.css?v=28459530">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/static/images/icon.svg">
@@ -197,7 +197,7 @@
     <!-- Main Content Area -->
     <main id="content-area" class="container mx-auto my-6 md:my-12 p-4 md:p-6 lg:p-8 flex-grow">
         
-<article class="cyber-card p-6 md:p-12 rounded-xl shadow-lg border border-slate-800/80 relative">
+<article class="cyber-card p-6 md:p-12 rounded-xl shadow-lg border border-slate-800/80 relative min-w-0">
     <div class="mb-8">
         <a href="/portfolio.html" class="text-sky-400 hover:text-sky-300 font-semibold mb-4 inline-block transition duration-300">&larr; Back to Portfolio</a>
         <h1 class="text-3xl md:text-5xl font-bold text-slate-100 mb-2">Zettelkasten AI Notes (Pupilica AI Hackathon — Top 10 Finalist)</h1>
@@ -238,7 +238,7 @@
         <img src="/static/images/portfolio-images/zettelkasten-ai-notes-ss.jpg" alt="Zettelkasten AI Notes (Pupilica AI Hackathon — Top 10 Finalist) image" loading="lazy" decoding="async" class="w-full h-auto object-cover rounded-lg mb-6 shadow-md">
     </div>
 
-    <div class="prose prose-lg prose-invert mx-auto">
+    <div class="prose prose-lg prose-invert mx-auto min-w-0 max-w-full">
         <h1>Zettelkasten AI Notes</h1>
 <p>A desktop knowledge management system implementing the <strong>Zettelkasten</strong> methodology, built with <strong>Python 3.13</strong> and the <strong>Flet</strong> UI framework (Flutter-backed desktop runtime). Originally recognized as a <strong>Top 10 Finalist at the Pupilica AI Hackathon</strong>, the project has evolved into a modular desktop environment that transforms unstructured documents into an interconnected web of atomic notes.</p>
 <p>It features a <strong>Dual AI Engine</strong> offering both cloud-based analysis via Google Gemini and 100% offline local inference using GGUF models accelerated by Vulkan GPU compute, a <strong>Two-Tier In-Memory Vector RAG Pool</strong> with CPU-isolated cross-encoder reranking, an interactive canvas mind map, an advanced live Markdown editor, and a smart bidirectional [[WikiLink]] system.</p>
@@ -347,7 +347,7 @@
     <footer class="bg-gray-900 text-white p-8 mt-12 rounded-t-xl">
         <div class="container mx-auto text-center">
             <p class="text-lg">&copy; 2025-2026 N4YuC4. All Rights Reserved.</p>
-            <div class="flex justify-center space-x-6 mt-4 text-md">
+            <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-md">
                 <a href="/privacy.html" class="text-sky-400 hover:text-sky-200 transition duration-300 font-medium"
                     id="footer-privacy-link">Privacy Policy</a>
                 <a href="/terms.html" class="text-sky-400 hover:text-sky-200 transition duration-300 font-medium"

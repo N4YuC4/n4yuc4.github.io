@@ -92,7 +92,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- External CSS -->
-    <link rel="stylesheet" href="/static/css/style.css?v=1d659351">
+    <link rel="stylesheet" href="/static/css/style.css?v=28459530">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/static/images/icon.svg">
@@ -185,10 +185,10 @@
         
 <div class="space-y-16">
     <!-- About Section -->
-    <section class="cyber-card p-8 md:p-12 rounded-2xl shadow-xl border border-gray-100">
+    <section class="cyber-card p-6 sm:p-8 md:p-12 rounded-2xl shadow-xl border border-gray-100">
         <div class="flex flex-col lg:flex-row items-center lg:items-start gap-8">
             <!-- Profile Picture (LCP Candidate) -->
-            <div class="w-48 h-48 lg:w-64 lg:h-64 flex-shrink-0 relative">
+            <div class="w-48 max-w-full aspect-square lg:w-64 flex-shrink-0 relative">
                 <div class="w-full h-full rounded-full p-1 bg-gradient-to-b from-sky-500/30 via-slate-800 to-slate-900 shadow-xl">
                     <img src="/static/images/profile.jpg" 
                          alt="Profile Picture" 
@@ -201,7 +201,7 @@
             </div>
 
             <!-- Content -->
-            <div class="flex-1 text-center lg:text-left">
+            <div class="w-full lg:w-auto min-w-0 flex-1 text-center lg:text-left">
                 <h2 class="text-4xl font-bold text-gray-800 mb-2">Hakkımda</h2>
                 <div class="prose prose-lg text-gray-600 mb-6 max-w-none">
                     Merhaba! Ben Nazmi Yücel Çan. Bilişim Sistemleri ve Teknolojileri lisans mezunuyum; FastAPI, Docker, Linux, CI/CD ve pytest ile uçtan uca Python servisleri ve yerel çıkarım hatları geliştiren bir Backend ve Yapay Zeka Sistemleri Mühendisiyim.
@@ -210,7 +210,7 @@ Son olarak, fatura, sözleşme ve formlardan sayfa referanslı yapılandırılm�
                 </div>
 
                 <!-- Social Media Icons -->
-                <div class="flex justify-center lg:justify-start gap-4">
+                <div class="social-links-row flex flex-wrap justify-center lg:justify-start gap-4">
                     
 
 <a href="https://github.com/N4YuC4" target="_blank" rel="noopener noreferrer"
@@ -256,7 +256,7 @@ Son olarak, fatura, sözleşme ve formlardan sayfa referanslı yapılandırılm�
    class="text-sky-400 hover:text-sky-300 transition duration-300"
    aria-label="Hugging Face Profile">
     
-    <span class="flex w-6 h-6 items-center justify-center overflow-hidden w-8 h-8">
+    <span class="flex w-8 h-8 items-center justify-center overflow-hidden">
         <img src="https://huggingface.co/front/assets/huggingface_logo-noborder.svg" alt="Hugging Face logo" class="max-w-full max-h-full object-contain">
     </span>
     
@@ -293,7 +293,7 @@ Son olarak, fatura, sözleşme ve formlardan sayfa referanslı yapılandırılm�
    class="text-sky-400 hover:text-sky-300 transition duration-300"
    aria-label="ORCID Profile">
     
-    <span class="flex w-6 h-6 items-center justify-center overflow-hidden w-8 h-8">
+    <span class="flex w-8 h-8 items-center justify-center overflow-hidden">
         <img src="https://orcid.org/assets/vectors/orcid.logo.icon.svg" alt="ORCID logo" class="max-w-full max-h-full object-contain">
     </span>
     
@@ -304,7 +304,7 @@ Son olarak, fatura, sözleşme ve formlardan sayfa referanslı yapılandırılm�
    class="text-sky-400 hover:text-sky-300 transition duration-300"
    aria-label="DergiPark Profile">
     
-    <span class="flex w-6 h-6 items-center justify-center overflow-hidden w-8 h-8">
+    <span class="flex w-8 h-8 items-center justify-center overflow-hidden">
         <img src="https://upload.wikimedia.org/wikipedia/commons/4/4b/DergiPark_logo.png" alt="DergiPark logo" class="max-w-full max-h-full object-contain">
     </span>
     
@@ -331,7 +331,7 @@ Son olarak, fatura, sözleşme ve formlardan sayfa referanslı yapılandırılm�
 
     <!-- Recent Works Section -->
     <section>
-        <div class="flex justify-between items-center mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
             <h3 class="text-2xl font-bold text-sky-100 border-l-4 border-sky-500 pl-3">Son Çalışmalar</h3>
             <a href="/tr/portfolio.html" class="text-sky-300 hover:text-sky-200 font-medium text-sm transition">Tümünü Gör →</a>
         </div>
@@ -348,7 +348,7 @@ Son olarak, fatura, sözleşme ve formlardan sayfa referanslı yapılandırılm�
                              height="128"
                              class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
-                    <div class="flex-1">
+                    <div class="min-w-0 flex-1">
                         <h4 class="text-xl font-bold text-gray-800 group-hover:text-sky-400 transition-colors mb-2">DocNeedle — Şema Tabanlı Belge Veri Çıkarma Sistemi</h4>
                         <p class="text-gray-500 font-mono text-xs mt-3 leading-relaxed line-clamp-3">PDF, fatura, sözleşme ve tablolardan sayfa referanslı ve güven skorlu JSON şeması çıkaran %100 yerel, zero-disk ve air-gapped belge veri çıkarma mikroservisi. Hibrit Görsel RAG ve kuantize çok modlu LLM'i 8 GB VRAM sınırında birleştirir (370 belgelik ExtractBench'te %81.0 sayfa doğruluğu, 50+ sayfalık belgelerde %71.4 F1 / +44 puan); pytest ve GitHub Actions CI/CD ile doğrulanmıştır.</p>
                         
@@ -379,7 +379,7 @@ Son olarak, fatura, sözleşme ve formlardan sayfa referanslı yapılandırılm�
                              height="128"
                              class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
-                    <div class="flex-1">
+                    <div class="min-w-0 flex-1">
                         <h4 class="text-xl font-bold text-gray-800 group-hover:text-sky-400 transition-colors mb-2">mT5 Çift Yönlü EN-TR Makine Çevirisi (ONNX INT8 & ORT Mobile)</h4>
                         <p class="text-gray-500 font-mono text-xs mt-3 leading-relaxed line-clamp-3">Çift yönlü İngilizce-Türkçe makine çevirisi için mT5-small modeline 8-bit LoRA ile ince ayar (fine-tuning) yapılarak 0.6245 METEOR skoruna ulaşıldı. Sözlük budama (pruning), ONNX derleme ve INT8 kuantizasyon teknikleriyle model boyutu 5 kat küçültüldü (500 MB'tan 100 MB'a); ONNX Runtime (ORT Mobile) ile mobil ve kısıtlı kaynaklı cihazlar için optimize edildi.</p>
                         
@@ -410,7 +410,7 @@ Son olarak, fatura, sözleşme ve formlardan sayfa referanslı yapılandırılm�
                              height="128"
                              class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
-                    <div class="flex-1">
+                    <div class="min-w-0 flex-1">
                         <h4 class="text-xl font-bold text-gray-800 group-hover:text-sky-400 transition-colors mb-2">Zettelkasten Yapay Zeka Notları (Pupilica Yapay Zeka Hackathonu — İlk 10 Finalist)</h4>
                         <p class="text-gray-500 font-mono text-xs mt-3 leading-relaxed line-clamp-3">Zettelkasten yöntemi etrafında Python ve Flet ile geliştirilmiş masaüstü bilgi yönetim sistemi. Çift Yapay Zeka Motoru (Google Gemini ve Vulkan GPU hızlandırmalı yerel GGUF) üzerinde İki Kademeli Vektör RAG Havuzu, CPU cross-encoder yeniden sıralama (Qwen3) ve yerel gömme (Harrier-0.6B) ile kavram tekrarsız atomik not sentezi sunar. Etkileşimli kanvas zihin haritası, LaTeX destekli canlı Markdown editörü, çift yönlü WikiLink, SQLite WAL kalıcılığı ve pytest birim testleri içerir.</p>
                         
@@ -441,7 +441,7 @@ Son olarak, fatura, sözleşme ve formlardan sayfa referanslı yapılandırılm�
                              height="128"
                              class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
-                    <div class="flex-1">
+                    <div class="min-w-0 flex-1">
                         <h4 class="text-xl font-bold text-gray-800 group-hover:text-sky-400 transition-colors mb-2">Elma Tespit ve Kalite Analizi Sistemi</h4>
                         <p class="text-gray-500 font-mono text-xs mt-3 leading-relaxed line-clamp-3">Gerçek zamanlı nesne tespiti, fiziksel boyut ölçümü ve CIEDE2000 standardına göre renk kalitesi analizi gerçekleştiren endüstriyel bilgisayarlı görü masaüstü uygulaması. Staj kapsamında PyQt5 arayüzünü, çekirdek sistem mimarisini, asenkron çoklu iş parçacığı (multithreading) akışını ve HikRobot MVS kamera SDK entegrasyonunu geliştirdim; ekip arkadaşlarımın eğittiği YOLOv8-seg modeli ile CIEDE2000 modüllerini tek bir hatta birleştirdim.</p>
                         
@@ -472,7 +472,7 @@ Son olarak, fatura, sözleşme ve formlardan sayfa referanslı yapılandırılm�
                              height="128"
                              class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
-                    <div class="flex-1">
+                    <div class="min-w-0 flex-1">
                         <h4 class="text-xl font-bold text-gray-800 group-hover:text-sky-400 transition-colors mb-2">Arduino PC System Monitor</h4>
                         <p class="text-gray-500 font-mono text-xs mt-3 leading-relaxed line-clamp-3">PC donanım kaynaklarını (CPU, RAM, GPU, VRAM) izleyen ve güç tüketimini otomatik olarak optimize eden TinyML tabanlı uç sistem. Sistem, donanım telemetrisini gerçek zamanlı olarak çıkarır ve sistemin güç durumunu belirleyip ayarlamak için bir Arduino Leonardo üzerinde cihaz içi SVM sınıflandırma modeli çalıştırır.</p>
                         
@@ -497,13 +497,13 @@ Son olarak, fatura, sözleşme ve formlardan sayfa referanslı yapılandırılm�
 
     <!-- Latest Articles Section -->
     <section>
-        <div class="flex justify-between items-center mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
             <h3 class="text-2xl font-bold text-sky-100 border-l-4 border-sky-500 pl-3">Son Yazılar</h3>
             <a href="/tr/blog.html" class="text-sky-300 hover:text-sky-200 font-medium text-sm transition">Daha Fazla Oku →</a>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             
-            <a href="https://medium.com/@n4yuc4/stop-using-deep-learning-for-everything-the-academically-proven-guide-to-classical-ml-on-tabular-43b2ebcda137?source=rss-ddd99602096e------2" target="_blank" rel="noopener noreferrer" class="block group">
+            <a href="https://medium.com/@n4yuc4/stop-using-deep-learning-for-everything-the-academically-proven-guide-to-classical-ml-on-tabular-43b2ebcda137?source=rss-ddd99602096e------2" target="_blank" rel="noopener noreferrer" class="block group min-w-0">
                 <article class="cyber-card rounded-xl shadow-md hover:shadow-xl transition-all duration-300 border border-slate-800/80 overflow-hidden flex flex-col h-full">
                     
                     <div class="h-40 overflow-hidden">
@@ -514,7 +514,7 @@ Son olarak, fatura, sözleşme ve formlardan sayfa referanslı yapılandırılm�
                              class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
                     
-                    <div class="p-5 flex-1 flex flex-col">
+                    <div class="p-5 min-w-0 flex-1 flex flex-col">
                         <h4 class="text-lg font-bold text-gray-800 group-hover:text-sky-400 transition-colors mb-2 line-clamp-2">Stop Using Deep Learning for Everything: The Academically Proven Guide to Classical ML on Tabular…</h4>
                         <p class="text-gray-500 text-xs mb-3">06 March 2026</p>
                         <p class="text-gray-600 text-sm line-clamp-3 flex-1">Stop Using Deep Learning for Everything: The Academically Proven Guide to Classical ML on...</p>
@@ -522,7 +522,7 @@ Son olarak, fatura, sözleşme ve formlardan sayfa referanslı yapılandırılm�
                 </article>
             </a>
             
-            <a href="https://medium.com/@n4yuc4/dimensionality-in-data-science-the-critical-difference-between-feature-selection-and-feature-ad745f0f7bcb?source=rss-ddd99602096e------2" target="_blank" rel="noopener noreferrer" class="block group">
+            <a href="https://medium.com/@n4yuc4/dimensionality-in-data-science-the-critical-difference-between-feature-selection-and-feature-ad745f0f7bcb?source=rss-ddd99602096e------2" target="_blank" rel="noopener noreferrer" class="block group min-w-0">
                 <article class="cyber-card rounded-xl shadow-md hover:shadow-xl transition-all duration-300 border border-slate-800/80 overflow-hidden flex flex-col h-full">
                     
                     <div class="h-40 overflow-hidden">
@@ -533,7 +533,7 @@ Son olarak, fatura, sözleşme ve formlardan sayfa referanslı yapılandırılm�
                              class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
                     
-                    <div class="p-5 flex-1 flex flex-col">
+                    <div class="p-5 min-w-0 flex-1 flex flex-col">
                         <h4 class="text-lg font-bold text-gray-800 group-hover:text-sky-400 transition-colors mb-2 line-clamp-2">Dimensionality in Data Science: The Critical Difference Between Feature Selection and Feature…</h4>
                         <p class="text-gray-500 text-xs mb-3">02 March 2026</p>
                         <p class="text-gray-600 text-sm line-clamp-3 flex-1">Dimensionality in Data Science: The Critical Difference Between Feature Selection and Feature...</p>
@@ -541,7 +541,7 @@ Son olarak, fatura, sözleşme ve formlardan sayfa referanslı yapılandırılm�
                 </article>
             </a>
             
-            <a href="https://medium.com/@n4yuc4/ai-is-no-longer-a-magical-black-box-the-era-of-transparency-and-trust-with-xai-333d36f94c1d?source=rss-ddd99602096e------2" target="_blank" rel="noopener noreferrer" class="block group">
+            <a href="https://medium.com/@n4yuc4/ai-is-no-longer-a-magical-black-box-the-era-of-transparency-and-trust-with-xai-333d36f94c1d?source=rss-ddd99602096e------2" target="_blank" rel="noopener noreferrer" class="block group min-w-0">
                 <article class="cyber-card rounded-xl shadow-md hover:shadow-xl transition-all duration-300 border border-slate-800/80 overflow-hidden flex flex-col h-full">
                     
                     <div class="h-40 overflow-hidden">
@@ -552,7 +552,7 @@ Son olarak, fatura, sözleşme ve formlardan sayfa referanslı yapılandırılm�
                              class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
                     
-                    <div class="p-5 flex-1 flex flex-col">
+                    <div class="p-5 min-w-0 flex-1 flex flex-col">
                         <h4 class="text-lg font-bold text-gray-800 group-hover:text-sky-400 transition-colors mb-2 line-clamp-2">AI is No Longer a ‘Magical Black Box’! The Era of Transparency and Trust with XAI</h4>
                         <p class="text-gray-500 text-xs mb-3">01 March 2026</p>
                         <p class="text-gray-600 text-sm line-clamp-3 flex-1">Artificial intelligence is rapidly taking over every corner of our lives. It appears everywhere,...</p>
@@ -566,7 +566,7 @@ Son olarak, fatura, sözleşme ve formlardan sayfa referanslı yapılandırılm�
     <!-- Recent Publications Section -->
     
     <section>
-        <div class="flex justify-between items-center mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
             <h3 class="text-2xl font-bold text-sky-100 border-l-4 border-sky-500 pl-3">Son Yayınlar</h3>
             <a href="/tr/publications.html" class="text-sky-300 hover:text-sky-200 font-medium text-sm transition">Tümünü Gör →</a>
         </div>
@@ -593,7 +593,7 @@ Son olarak, fatura, sözleşme ve formlardan sayfa referanslı yapılandırılm�
     <footer class="bg-gray-900 text-white p-8 mt-12 rounded-t-xl">
         <div class="container mx-auto text-center">
             <p class="text-lg">&copy; 2025-2026 N4YuC4. Tüm Hakları Saklıdır.</p>
-            <div class="flex justify-center space-x-6 mt-4 text-md">
+            <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-md">
                 <a href="/tr/privacy.html" class="text-sky-400 hover:text-sky-200 transition duration-300 font-medium"
                     id="footer-privacy-link">Gizlilik Politikası</a>
                 <a href="/tr/terms.html" class="text-sky-400 hover:text-sky-200 transition duration-300 font-medium"

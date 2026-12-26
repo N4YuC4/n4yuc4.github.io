@@ -92,7 +92,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- External CSS -->
-    <link rel="stylesheet" href="/static/css/style.css?v=1d659351">
+    <link rel="stylesheet" href="/static/css/style.css?v=28459530">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/static/images/icon.svg">
@@ -185,10 +185,10 @@
         
 <div class="space-y-16">
     <!-- About Section -->
-    <section class="cyber-card p-8 md:p-12 rounded-2xl shadow-xl border border-gray-100">
+    <section class="cyber-card p-6 sm:p-8 md:p-12 rounded-2xl shadow-xl border border-gray-100">
         <div class="flex flex-col lg:flex-row items-center lg:items-start gap-8">
             <!-- Profile Picture (LCP Candidate) -->
-            <div class="w-48 h-48 lg:w-64 lg:h-64 flex-shrink-0 relative">
+            <div class="w-48 max-w-full aspect-square lg:w-64 flex-shrink-0 relative">
                 <div class="w-full h-full rounded-full p-1 bg-gradient-to-b from-sky-500/30 via-slate-800 to-slate-900 shadow-xl">
                     <img src="/static/images/profile.jpg" 
                          alt="Profile Picture" 
@@ -201,7 +201,7 @@
             </div>
 
             <!-- Content -->
-            <div class="flex-1 text-center lg:text-left">
+            <div class="w-full lg:w-auto min-w-0 flex-1 text-center lg:text-left">
                 <h2 class="text-4xl font-bold text-gray-800 mb-2">About Me</h2>
                 <div class="prose prose-lg text-gray-600 mb-6 max-w-none">
                     Hi! I'm Nazmi Yücel Çan. I am an Information Systems and Technologies graduate and a Backend & AI Systems Engineer focused on building end-to-end Python services and local inference pipelines with FastAPI, Docker, Linux, CI/CD, and pytest.
@@ -210,7 +210,7 @@ Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document e
                 </div>
 
                 <!-- Social Media Icons -->
-                <div class="flex justify-center lg:justify-start gap-4">
+                <div class="social-links-row flex flex-wrap justify-center lg:justify-start gap-4">
                     
 
 <a href="https://github.com/N4YuC4" target="_blank" rel="noopener noreferrer"
@@ -256,7 +256,7 @@ Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document e
    class="text-sky-400 hover:text-sky-300 transition duration-300"
    aria-label="Hugging Face Profile">
     
-    <span class="flex w-6 h-6 items-center justify-center overflow-hidden w-8 h-8">
+    <span class="flex w-8 h-8 items-center justify-center overflow-hidden">
         <img src="https://huggingface.co/front/assets/huggingface_logo-noborder.svg" alt="Hugging Face logo" class="max-w-full max-h-full object-contain">
     </span>
     
@@ -293,7 +293,7 @@ Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document e
    class="text-sky-400 hover:text-sky-300 transition duration-300"
    aria-label="ORCID Profile">
     
-    <span class="flex w-6 h-6 items-center justify-center overflow-hidden w-8 h-8">
+    <span class="flex w-8 h-8 items-center justify-center overflow-hidden">
         <img src="https://orcid.org/assets/vectors/orcid.logo.icon.svg" alt="ORCID logo" class="max-w-full max-h-full object-contain">
     </span>
     
@@ -304,7 +304,7 @@ Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document e
    class="text-sky-400 hover:text-sky-300 transition duration-300"
    aria-label="DergiPark Profile">
     
-    <span class="flex w-6 h-6 items-center justify-center overflow-hidden w-8 h-8">
+    <span class="flex w-8 h-8 items-center justify-center overflow-hidden">
         <img src="https://upload.wikimedia.org/wikipedia/commons/4/4b/DergiPark_logo.png" alt="DergiPark logo" class="max-w-full max-h-full object-contain">
     </span>
     
@@ -331,7 +331,7 @@ Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document e
 
     <!-- Recent Works Section -->
     <section>
-        <div class="flex justify-between items-center mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
             <h3 class="text-2xl font-bold text-sky-100 border-l-4 border-sky-500 pl-3">Recent Works</h3>
             <a href="/portfolio.html" class="text-sky-300 hover:text-sky-200 font-medium text-sm transition">View All →</a>
         </div>
@@ -348,7 +348,7 @@ Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document e
                              height="128"
                              class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
-                    <div class="flex-1">
+                    <div class="min-w-0 flex-1">
                         <h4 class="text-xl font-bold text-gray-800 group-hover:text-sky-400 transition-colors mb-2">DocNeedle — Schema-Guided Local Document Information Extraction Engine</h4>
                         <p class="text-gray-500 font-mono text-xs mt-3 leading-relaxed line-clamp-3">A 100% local, zero-disk, air-gapped document extraction microservice that turns PDFs, scanned forms, and spreadsheets into schema-validated JSON with verified page citations and confidence scores. Pairs Hybrid Visual RAG with a quantized multimodal LLM within 8 GB VRAM (81.0% citation accuracy, 71.4% F1 / +44 pts on 50+ page ExtractBench docs); verified with pytest and GitHub Actions CI/CD.</p>
                         
@@ -379,7 +379,7 @@ Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document e
                              height="128"
                              class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
-                    <div class="flex-1">
+                    <div class="min-w-0 flex-1">
                         <h4 class="text-xl font-bold text-gray-800 group-hover:text-sky-400 transition-colors mb-2">mT5 Bidirectional EN-TR Machine Translation (ONNX INT8 & ORT Mobile)</h4>
                         <p class="text-gray-500 font-mono text-xs mt-3 leading-relaxed line-clamp-3">Fine-tuned an mT5-small model with 8-bit LoRA for bidirectional English-Turkish translation, achieving a 0.6245 METEOR score. Reduced model size 5x (from 500 MB to 100 MB) and optimized performance for resource-constrained environments by applying model pruning, ONNX compilation, and INT8 quantization for mobile deployment via ONNX Runtime (ORT Mobile).</p>
                         
@@ -410,7 +410,7 @@ Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document e
                              height="128"
                              class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
-                    <div class="flex-1">
+                    <div class="min-w-0 flex-1">
                         <h4 class="text-xl font-bold text-gray-800 group-hover:text-sky-400 transition-colors mb-2">Zettelkasten AI Notes (Pupilica AI Hackathon — Top 10 Finalist)</h4>
                         <p class="text-gray-500 font-mono text-xs mt-3 leading-relaxed line-clamp-3">A desktop knowledge management application implementing the Zettelkasten method using Python and Flet. Features a Dual AI Engine (Google Gemini and Vulkan-accelerated local GGUF models) with a Two-Tier In-Memory Vector RAG Pool, CPU cross-encoder reranking (Qwen3), and local embeddings (Harrier-0.6B) to synthesize atomic notes without duplicate concepts. Includes an interactive canvas mind map, live Markdown editor with LaTeX, smart WikiLinks, SQLite WAL persistence, and pytest unit tests.</p>
                         
@@ -441,7 +441,7 @@ Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document e
                              height="128"
                              class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
-                    <div class="flex-1">
+                    <div class="min-w-0 flex-1">
                         <h4 class="text-xl font-bold text-gray-800 group-hover:text-sky-400 transition-colors mb-2">Apple Detection and Quality Analysis System</h4>
                         <p class="text-gray-500 font-mono text-xs mt-3 leading-relaxed line-clamp-3">An industrial computer vision desktop application featuring real-time object detection, physical dimension measurement, and CIEDE2000 color quality analysis. My contribution focused on the PyQt5 interface, core system architecture, asynchronous multithreading, and HikRobot MVS camera SDK integration—combining teammates' YOLOv8-seg model and CIEDE2000 color analysis modules into a unified pipeline.</p>
                         
@@ -472,7 +472,7 @@ Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document e
                              height="128"
                              class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
-                    <div class="flex-1">
+                    <div class="min-w-0 flex-1">
                         <h4 class="text-xl font-bold text-gray-800 group-hover:text-sky-400 transition-colors mb-2">Arduino PC System Monitor</h4>
                         <p class="text-gray-500 font-mono text-xs mt-3 leading-relaxed line-clamp-3">A TinyML-powered system that monitors PC hardware resources (CPU, RAM, GPU, VRAM) and automatically optimizes power consumption. The system extracts hardware telemetry in real-time, executing an on-device SVM classification model on an Arduino Leonardo to determine and adjust the system's power state.</p>
                         
@@ -497,13 +497,13 @@ Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document e
 
     <!-- Latest Articles Section -->
     <section>
-        <div class="flex justify-between items-center mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
             <h3 class="text-2xl font-bold text-sky-100 border-l-4 border-sky-500 pl-3">Latest Articles</h3>
             <a href="/blog.html" class="text-sky-300 hover:text-sky-200 font-medium text-sm transition">Read More →</a>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             
-            <a href="https://medium.com/@n4yuc4/stop-using-deep-learning-for-everything-the-academically-proven-guide-to-classical-ml-on-tabular-43b2ebcda137?source=rss-ddd99602096e------2" target="_blank" rel="noopener noreferrer" class="block group">
+            <a href="https://medium.com/@n4yuc4/stop-using-deep-learning-for-everything-the-academically-proven-guide-to-classical-ml-on-tabular-43b2ebcda137?source=rss-ddd99602096e------2" target="_blank" rel="noopener noreferrer" class="block group min-w-0">
                 <article class="cyber-card rounded-xl shadow-md hover:shadow-xl transition-all duration-300 border border-slate-800/80 overflow-hidden flex flex-col h-full">
                     
                     <div class="h-40 overflow-hidden">
@@ -514,7 +514,7 @@ Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document e
                              class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
                     
-                    <div class="p-5 flex-1 flex flex-col">
+                    <div class="p-5 min-w-0 flex-1 flex flex-col">
                         <h4 class="text-lg font-bold text-gray-800 group-hover:text-sky-400 transition-colors mb-2 line-clamp-2">Stop Using Deep Learning for Everything: The Academically Proven Guide to Classical ML on Tabular…</h4>
                         <p class="text-gray-500 text-xs mb-3">06 March 2026</p>
                         <p class="text-gray-600 text-sm line-clamp-3 flex-1">Stop Using Deep Learning for Everything: The Academically Proven Guide to Classical ML on...</p>
@@ -522,7 +522,7 @@ Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document e
                 </article>
             </a>
             
-            <a href="https://medium.com/@n4yuc4/dimensionality-in-data-science-the-critical-difference-between-feature-selection-and-feature-ad745f0f7bcb?source=rss-ddd99602096e------2" target="_blank" rel="noopener noreferrer" class="block group">
+            <a href="https://medium.com/@n4yuc4/dimensionality-in-data-science-the-critical-difference-between-feature-selection-and-feature-ad745f0f7bcb?source=rss-ddd99602096e------2" target="_blank" rel="noopener noreferrer" class="block group min-w-0">
                 <article class="cyber-card rounded-xl shadow-md hover:shadow-xl transition-all duration-300 border border-slate-800/80 overflow-hidden flex flex-col h-full">
                     
                     <div class="h-40 overflow-hidden">
@@ -533,7 +533,7 @@ Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document e
                              class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
                     
-                    <div class="p-5 flex-1 flex flex-col">
+                    <div class="p-5 min-w-0 flex-1 flex flex-col">
                         <h4 class="text-lg font-bold text-gray-800 group-hover:text-sky-400 transition-colors mb-2 line-clamp-2">Dimensionality in Data Science: The Critical Difference Between Feature Selection and Feature…</h4>
                         <p class="text-gray-500 text-xs mb-3">02 March 2026</p>
                         <p class="text-gray-600 text-sm line-clamp-3 flex-1">Dimensionality in Data Science: The Critical Difference Between Feature Selection and Feature...</p>
@@ -541,7 +541,7 @@ Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document e
                 </article>
             </a>
             
-            <a href="https://medium.com/@n4yuc4/ai-is-no-longer-a-magical-black-box-the-era-of-transparency-and-trust-with-xai-333d36f94c1d?source=rss-ddd99602096e------2" target="_blank" rel="noopener noreferrer" class="block group">
+            <a href="https://medium.com/@n4yuc4/ai-is-no-longer-a-magical-black-box-the-era-of-transparency-and-trust-with-xai-333d36f94c1d?source=rss-ddd99602096e------2" target="_blank" rel="noopener noreferrer" class="block group min-w-0">
                 <article class="cyber-card rounded-xl shadow-md hover:shadow-xl transition-all duration-300 border border-slate-800/80 overflow-hidden flex flex-col h-full">
                     
                     <div class="h-40 overflow-hidden">
@@ -552,7 +552,7 @@ Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document e
                              class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
                     
-                    <div class="p-5 flex-1 flex flex-col">
+                    <div class="p-5 min-w-0 flex-1 flex flex-col">
                         <h4 class="text-lg font-bold text-gray-800 group-hover:text-sky-400 transition-colors mb-2 line-clamp-2">AI is No Longer a ‘Magical Black Box’! The Era of Transparency and Trust with XAI</h4>
                         <p class="text-gray-500 text-xs mb-3">01 March 2026</p>
                         <p class="text-gray-600 text-sm line-clamp-3 flex-1">Artificial intelligence is rapidly taking over every corner of our lives. It appears everywhere,...</p>
@@ -566,7 +566,7 @@ Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document e
     <!-- Recent Publications Section -->
     
     <section>
-        <div class="flex justify-between items-center mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
             <h3 class="text-2xl font-bold text-sky-100 border-l-4 border-sky-500 pl-3">Recent Publications</h3>
             <a href="/publications.html" class="text-sky-300 hover:text-sky-200 font-medium text-sm transition">View All →</a>
         </div>
@@ -593,7 +593,7 @@ Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document e
     <footer class="bg-gray-900 text-white p-8 mt-12 rounded-t-xl">
         <div class="container mx-auto text-center">
             <p class="text-lg">&copy; 2025-2026 N4YuC4. All Rights Reserved.</p>
-            <div class="flex justify-center space-x-6 mt-4 text-md">
+            <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-md">
                 <a href="/privacy.html" class="text-sky-400 hover:text-sky-200 transition duration-300 font-medium"
                     id="footer-privacy-link">Privacy Policy</a>
                 <a href="/terms.html" class="text-sky-400 hover:text-sky-200 transition duration-300 font-medium"
