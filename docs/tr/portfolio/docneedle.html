@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 
 <head>
     <meta charset="UTF-8">
@@ -10,14 +10,30 @@
     <meta name="description" content="PDF, fatura, sözleşme ve tablolardan sayfa referanslı ve güven skorlu JSON şeması çıkaran %100 yerel, zero-disk ve air-gapped belge veri çıkarma mikroservisi. Hibrit Görsel RAG ve kuantize çok modlu LLM'i 8 GB VRAM sınırında birleştirir (370 belgelik ExtractBench'te %81.0 sayfa doğruluğu, 50+ sayfalık belgelerde %71.4 F1 / +44 puan); pytest ve GitHub Actions CI/CD ile doğrulanmıştır.">
     <meta name="keywords" content="yazılım portfolyosu, projeler, github, Python, FastAPI, Docker, LLM, RAG, bilgisayarlı görü, edge AI, açık kaynak">
     <meta name="author" content="Nazmi Yücel Çan">
+
     <!-- Canonical and Multilingual SEO -->
     <link rel="canonical" href="https://n4yuc4.github.io/tr/portfolio/docneedle.html">
     <link rel="alternate" hreflang="en" href="https://n4yuc4.github.io/portfolio/docneedle.html">
     <link rel="alternate" hreflang="tr" href="https://n4yuc4.github.io/tr/portfolio/docneedle.html">
     <link rel="alternate" hreflang="x-default" href="https://n4yuc4.github.io/portfolio/docneedle.html">
 
-    <!-- View Transitions API for seamless page transitions -->
+    <!-- View Transitions API -->
     <meta name="view-transition" content="same-origin">
+
+    <!-- Prevent theme flash before stylesheet paints -->
+    <script>
+        (function () {
+            try {
+                var stored = localStorage.getItem('theme');
+                var theme = stored === 'light' || stored === 'dark'
+                    ? stored
+                    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+                document.documentElement.dataset.theme = theme;
+            } catch (e) {
+                document.documentElement.dataset.theme = 'dark';
+            }
+        })();
+    </script>
 
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
@@ -65,48 +81,13 @@
     <meta name="twitter:description" content="PDF, fatura, sözleşme ve tablolardan sayfa referanslı ve güven skorlu JSON şeması çıkaran %100 yerel, zero-disk ve air-gapped belge veri çıkarma mikroservisi. Hibrit Görsel RAG ve kuantize çok modlu LLM'i 8 GB VRAM sınırında birleştirir (370 belgelik ExtractBench'te %81.0 sayfa doğruluğu, 50+ sayfalık belgelerde %71.4 F1 / +44 puan); pytest ve GitHub Actions CI/CD ile doğrulanmıştır.">
     <meta name="twitter:image" content="https://n4yuc4.github.io/static/images/og-cover.png">
 
-    <!-- Tailwind CSS CDN and Typography Plugin -->
-    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    typography: {
-                        DEFAULT: {
-                            css: {
-                                maxWidth: '100%',
-                            },
-                        },
-                    },
-                },
-            },
-        }
-    </script>
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
-        crossorigin="anonymous" referrerpolicy="no-referrer" />
-    
-    <!-- Highlight.js CSS (Atom One Dark) -->
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
-    <!-- Highlight.js JS -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-    <!-- Extra support for Python, systems, and config languages -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
-    
-    <!-- Google Fonts -->
+    <!-- Google Fonts: Geist + Geist Mono (supports Latin-Ext / Turkish) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- External CSS -->
-    <link rel="stylesheet" href="/static/css/style.css?v=28459530">
+    <!-- Compiled Stylesheet -->
+    <link rel="stylesheet" href="/static/css/style.css?v=eec04554">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/static/images/icon.svg">
@@ -116,68 +97,86 @@
     <link rel="shortcut icon" href="/static/images/icon-32.png">
 
     <!-- Google Search Console Verification -->
-    <meta name="google-site-verification" content="g34xvCdWWaT9GpwC59QGEXDgzUx8oqQ_O9i_ZnvX4cM" />
+    <meta name="google-site-verification" content="g34xvCdWWaT9GpwC59QGEXDgzUx8oqQ_O9i_ZnvX4cM">
 </head>
 
-<body class="flex flex-col min-h-screen">
+<body class="site-shell">
     <!-- Skip to Content Link (WCAG 2.4.1) -->
-    <a href="#content-area" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-sky-400 focus:text-slate-950 focus:font-bold focus:rounded-md focus:shadow-xl focus:outline-none">
+    <a href="#content-area" class="skip-link">
         Ana içeriğe atla
     </a>
 
+    <!-- Scroll Sentinel for IntersectionObserver -->
+    <div id="scroll-sentinel" class="scroll-sentinel" aria-hidden="true"></div>
+
     <!-- Header Section -->
-    <header id="main-header"
-        class="main-header text-white p-4 md:p-6 rounded-b-xl sticky top-0 z-50">
-        <div class="container mx-auto flex flex-row justify-between items-center w-full">
-            <a href="/tr/index.html" class="inline-block" aria-label="N4YuC4 Home">
-                <span class="header-title text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-0">
-                    <span id="header-title-text">N4YuC4</span><span class="blinking-cursor">_</span>
-                </span>
+    <header id="main-header" class="site-header">
+        <div class="site-container header-inner">
+            <a href="/tr/index.html" class="brand-link" aria-label="N4YuC4">
+                <img src="/static/images/logo-dark.svg" alt="" width="28" height="28" class="brand-logo brand-logo--dark" aria-hidden="true">
+                <img src="/static/images/logo-light.svg" alt="" width="28" height="28" class="brand-logo brand-logo--light" aria-hidden="true">
+                <span class="brand-wordmark">N4YuC4</span>
             </a>
 
-            <!-- Hamburger Menu Button (Mobile view only) -->
-            <button id="hamburger-button" popovertarget="mobile-menu-overlay" popovertargetaction="show" class="hamburger-button block lg:hidden p-2 text-2xl" aria-label="Open Navigation Menu" aria-expanded="false" aria-controls="mobile-menu-overlay">
-                <i class="fas fa-bars" aria-hidden="true"></i>
-            </button>
-
-            <!-- Desktop Navigation Menu -->
-            <nav id="desktop-nav" class="hidden lg:flex items-center" aria-label="Desktop Navigation">
-                <ul class="flex flex-col lg:flex-row space-y-3 lg:space-y-0 lg:space-x-4 xl:space-x-8 text-lg xl:text-xl items-center">
-                    <li><a href="/tr/index.html" id="nav-home"
-                            class="header-nav-link block text-white hover:text-sky-200 transition duration-300 font-semibold border-b-2 border-transparent hover:border-sky-200 pb-1 whitespace-nowrap">Ana Sayfa</a></li>
-                    <li><a href="/tr/blog.html" id="nav-blog"
-                            class="header-nav-link block text-white hover:text-sky-200 transition duration-300 font-semibold border-b-2 border-transparent hover:border-sky-200 pb-1 whitespace-nowrap">Yazılar</a>
-                    </li>
-                    <li><a href="/tr/portfolio.html" id="nav-portfolio"
-                            class="header-nav-link block text-white hover:text-sky-200 transition duration-300 font-semibold border-b-2 border-transparent hover:border-sky-200 pb-1 whitespace-nowrap">Portfolyo</a>
-                    </li>
-                    <li><a href="/tr/publications.html" id="nav-publications"
-                            class="header-nav-link block text-white hover:text-sky-200 transition duration-300 font-semibold border-b-2 border-transparent hover:border-sky-200 pb-1 whitespace-nowrap">Yayınlar</a>
-                    </li>
-                    <li><a href="/tr/about.html" id="nav-about"
-                            class="header-nav-link block text-white hover:text-sky-200 transition duration-300 font-semibold border-b-2 border-transparent hover:border-sky-200 pb-1 whitespace-nowrap">Hakkımda</a>
-                    </li>
-                    <li><a href="/tr/contact.html" id="nav-contact"
-                            class="header-nav-link block text-white hover:text-sky-200 transition duration-300 font-semibold border-b-2 border-transparent hover:border-sky-200 pb-1 whitespace-nowrap">İletişim</a>
-                    </li>
-                    <!-- Language Selector Toggle -->
-                    <li class="flex items-center space-x-1 text-sm font-semibold border-l border-white/20 pl-3 ml-2">
-                        <a href="/portfolio/docneedle.html" hreflang="en" class="inline-flex items-center justify-center min-w-[36px] py-1 px-1.5 rounded text-slate-300 hover:text-white transition" aria-label="English Version">EN</a>
-                        <span class="text-white/30">|</span>
-                        <a href="/tr/portfolio/docneedle.html" hreflang="tr" class="inline-flex items-center justify-center min-w-[36px] py-1 px-1.5 rounded text-sky-400 font-bold" aria-label="Türkçe Sürüm">TR</a>
-                    </li>
+            <!-- Desktop Navigation -->
+            <nav id="desktop-nav" class="desktop-nav" aria-label="Primary Navigation">
+                <ul class="nav-list">
+                    <li><a href="/tr/index.html" id="nav-home" class="nav-link">Ana Sayfa</a></li>
+                    <li><a href="/tr/blog.html" id="nav-blog" class="nav-link">Yazılar</a></li>
+                    <li><a href="/tr/portfolio.html" id="nav-portfolio" class="nav-link">Portfolyo</a></li>
+                    <li><a href="/tr/publications.html" id="nav-publications" class="nav-link">Yayınlar</a></li>
+                    <li><a href="/tr/about.html" id="nav-about" class="nav-link">Hakkımda</a></li>
+                    <li><a href="/tr/contact.html" id="nav-contact" class="nav-link">İletişim</a></li>
                 </ul>
+
+                <div class="header-controls">
+                    <button type="button" id="theme-toggle" class="icon-btn" data-theme-toggle aria-label="Renk temasını değiştir" aria-pressed="false">
+                        <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                        </svg>
+                        <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+
+                    <div class="lang-switcher" role="group" aria-label="Language">
+                        <a href="/portfolio/docneedle.html" hreflang="en" class="lang-link"  aria-label="English">EN</a>
+                        <a href="/tr/portfolio/docneedle.html" hreflang="tr" class="lang-link is-active" aria-current="true" aria-label="Türkçe">TR</a>
+                    </div>
+                </div>
             </nav>
+
+            <!-- Mobile Controls -->
+            <div class="mobile-actions">
+                <button type="button" class="icon-btn" data-theme-toggle aria-label="Renk temasını değiştir" aria-pressed="false">
+                    <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                <button type="button" id="hamburger-button" popovertarget="mobile-menu-overlay" popovertargetaction="show" class="icon-btn" aria-label="Menüyü aç" aria-expanded="false" aria-controls="mobile-menu-overlay">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 7h16M4 12h16M4 17h16"></path>
+                    </svg>
+                </button>
+            </div>
         </div>
     </header>
 
     <!-- Mobile Menu Overlay -->
-    <div id="mobile-menu-overlay" popover="auto" class="mobile-menu-overlay hidden lg:hidden">
-        <button id="close-mobile-menu" popovertarget="mobile-menu-overlay" popovertargetaction="hide" class="close-button" aria-label="Close Navigation Menu">
-            <i class="fas fa-times" aria-hidden="true"></i>
+    <div id="mobile-menu-overlay" popover="auto" class="mobile-menu-overlay">
+        <button type="button" id="close-mobile-menu" popovertarget="mobile-menu-overlay" popovertargetaction="hide" class="mobile-close-btn" aria-label="Menüyü kapat">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18"></path>
+            </svg>
         </button>
-        <nav aria-label="Mobil Menü" class="w-full text-center">
-            <ul>
+
+        <nav aria-label="Mobil Menü" class="mobile-nav">
+            <ul class="mobile-nav-list">
                 <li><a href="/tr/index.html" id="mobile-nav-home" class="mobile-nav-link">Ana Sayfa</a></li>
                 <li><a href="/tr/blog.html" id="mobile-nav-blog" class="mobile-nav-link">Yazılar</a></li>
                 <li><a href="/tr/portfolio.html" id="mobile-nav-portfolio" class="mobile-nav-link">Portfolyo</a></li>
@@ -186,190 +185,271 @@
                 <li><a href="/tr/contact.html" id="mobile-nav-contact" class="mobile-nav-link">İletişim</a></li>
             </ul>
         </nav>
-        <!-- Mobile Language Selector Toggle -->
-        <div class="flex justify-center space-x-4 mt-8 text-xl font-semibold border-t border-white/10 pt-6">
-            <a href="/portfolio/docneedle.html" hreflang="en" aria-label="English Version" class="p-2 text-slate-400 hover:text-white transition">EN</a>
-            <span class="text-white/20 self-center">|</span>
-            <a href="/tr/portfolio/docneedle.html" hreflang="tr" aria-label="Türkçe Sürüm" class="p-2 text-sky-400 font-bold">TR</a>
+
+        <div class="mobile-menu-footer">
+            <div class="lang-switcher" role="group" aria-label="Language">
+                <a href="/portfolio/docneedle.html" hreflang="en" class="lang-link"  aria-label="English">EN</a>
+                <a href="/tr/portfolio/docneedle.html" hreflang="tr" class="lang-link is-active" aria-current="true" aria-label="Türkçe">TR</a>
+            </div>
         </div>
     </div>
 
     <!-- Main Content Area -->
-    <main id="content-area" class="container mx-auto my-6 md:my-12 p-4 md:p-6 lg:p-8 flex-grow">
+    <main id="content-area" class="site-container site-main">
         
-<article class="cyber-card p-6 md:p-12 rounded-xl shadow-lg border border-slate-800/80 relative min-w-0">
-    <div class="mb-8">
-        <a href="/tr/portfolio.html" class="text-sky-400 hover:text-sky-300 font-semibold mb-4 inline-block transition duration-300">&larr; Portfolyoya Dön</a>
-        <h1 class="text-3xl md:text-5xl font-bold text-slate-100 mb-2">DocNeedle — Şema Tabanlı Belge Veri Çıkarma Sistemi</h1>
-        
-        <p class="text-sky-400 font-medium mb-4">Kasım 2026</p>
-        
-        
-        <div class="flex flex-wrap gap-2 mb-4">
-            
-            <span class="px-3 py-1 bg-sky-900/30 text-sky-300 text-sm font-medium rounded-full border border-sky-700/50">Python</span>
-            
-            <span class="px-3 py-1 bg-sky-900/30 text-sky-300 text-sm font-medium rounded-full border border-sky-700/50">FastAPI</span>
-            
-            <span class="px-3 py-1 bg-sky-900/30 text-sky-300 text-sm font-medium rounded-full border border-sky-700/50">Docker</span>
-            
-            <span class="px-3 py-1 bg-sky-900/30 text-sky-300 text-sm font-medium rounded-full border border-sky-700/50">RAG</span>
-            
-            <span class="px-3 py-1 bg-sky-900/30 text-sky-300 text-sm font-medium rounded-full border border-sky-700/50">Multimodal LLM</span>
-            
-            <span class="px-3 py-1 bg-sky-900/30 text-sky-300 text-sm font-medium rounded-full border border-sky-700/50">llama.cpp</span>
-            
-            <span class="px-3 py-1 bg-sky-900/30 text-sky-300 text-sm font-medium rounded-full border border-sky-700/50">C++</span>
-            
-            <span class="px-3 py-1 bg-sky-900/30 text-sky-300 text-sm font-medium rounded-full border border-sky-700/50">CUDA</span>
-            
-            <span class="px-3 py-1 bg-sky-900/30 text-sky-300 text-sm font-medium rounded-full border border-sky-700/50">Docling</span>
-            
-            <span class="px-3 py-1 bg-sky-900/30 text-sky-300 text-sm font-medium rounded-full border border-sky-700/50">Gradio</span>
-            
-            <span class="px-3 py-1 bg-sky-900/30 text-sky-300 text-sm font-medium rounded-full border border-sky-700/50">pytest</span>
-            
-            <span class="px-3 py-1 bg-sky-900/30 text-sky-300 text-sm font-medium rounded-full border border-sky-700/50">GitHub Actions</span>
-            
-        </div>
-        
-        
-        <div class="flex flex-wrap gap-3 mb-6">
-            
-            <a href="https://github.com/N4YuC4/DocNeedle" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 text-white text-sm font-medium rounded-lg hover:bg-slate-700 transition">
-                <span>GitHub</span>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-            </a>
-            
-            <a href="https://huggingface.co/spaces/N4YuC4/docneedle" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 text-white text-sm font-medium rounded-lg hover:bg-slate-700 transition">
-                <span>HF Spaces Demo</span>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-            </a>
-            
-        </div>
-        
-        <img src="/static/images/portfolio-images/docneedle.jpg" alt="DocNeedle — Şema Tabanlı Belge Veri Çıkarma Sistemi image" loading="lazy" decoding="async" class="w-full h-auto object-cover rounded-lg mb-6 shadow-md">
-    </div>
+<article class="case-study reveal-stagger" style="--stagger: 0;">
+    <a href="/tr/portfolio.html" class="back-link">&larr; Portfolyoya Dön</a>
 
-    <div class="prose prose-lg prose-invert mx-auto min-w-0 max-w-full">
-        <h1>DocNeedle: Şema Tabanlı Belge Veri Çıkarma Sistemi</h1>
+    <header class="case-header">
+        
+        <span class="eyebrow">Kasım 2026</span>
+        
+        <h1 class="page-title">DocNeedle — Şema Tabanlı Belge Veri Çıkarma Sistemi</h1>
+
+        
+        <div class="tag-list">
+            
+            <span class="tag-pill">Python</span>
+            
+            <span class="tag-pill">FastAPI</span>
+            
+            <span class="tag-pill">Docker</span>
+            
+            <span class="tag-pill">RAG</span>
+            
+            <span class="tag-pill">Multimodal LLM</span>
+            
+            <span class="tag-pill">llama.cpp</span>
+            
+            <span class="tag-pill">C++</span>
+            
+            <span class="tag-pill">CUDA</span>
+            
+            <span class="tag-pill">Docling</span>
+            
+            <span class="tag-pill">Gradio</span>
+            
+            <span class="tag-pill">pytest</span>
+            
+            <span class="tag-pill">GitHub Actions</span>
+            
+        </div>
+        
+
+        
+        <div class="hero-actions">
+            
+            <a href="https://github.com/N4YuC4/DocNeedle" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                <span>GitHub</span>
+                
+<svg class="ext-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M7 17L17 7M9 7h8v8"></path>
+</svg>
+
+            </a>
+            
+            <a href="https://huggingface.co/spaces/N4YuC4/docneedle" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                <span>HF Spaces Demo</span>
+                
+<svg class="ext-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M7 17L17 7M9 7h8v8"></path>
+</svg>
+
+            </a>
+            
+        </div>
+        
+    </header>
+
+    
+    <figure class="case-hero-figure">
+        <img src="/static/images/portfolio-images/docneedle.jpg"
+             alt="DocNeedle — Şema Tabanlı Belge Veri Çıkarma Sistemi"
+             fetchpriority="high"
+             decoding="async"
+             width="1440"
+             height="880">
+    </figure>
+    
+
+    <div class="case-layout has-toc">
+        <div class="case-main">
+            
+            <details class="case-toc-mobile">
+                <summary>
+                    <span>Bu sayfada</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </summary>
+                <nav aria-label="Bu sayfada">
+                    <ul class="toc-list">
+                        
+                        <li>
+                            <a href="#sistem-mimarisi-ve-islem-akisi" class="toc-link toc-link--h2">Sistem Mimarisi ve İşlem Akışı</a>
+                        </li>
+                        
+                        <li>
+                            <a href="#temel-muhendislik-cozumleri" class="toc-link toc-link--h2">Temel Mühendislik Çözümleri</a>
+                        </li>
+                        
+                        <li>
+                            <a href="#1-sifir-disk-bellek-mimarisi-ve-cekirdek-guvenligi" class="toc-link toc-link--h3">1. Sıfır-Disk Bellek Mimarisi ve Çekirdek Güvenliği</a>
+                        </li>
+                        
+                        <li>
+                            <a href="#2-ocr-bagimsiz-gorsel-rag-ve-yerel-c-vektorlestirme" class="toc-link toc-link--h3">2. OCR Bağımsız Görsel RAG ve Yerel C++ Vektörleştirme</a>
+                        </li>
+                        
+                        <li>
+                            <a href="#3-acroform-ayristirma-ve-uzamsal-cakisma-cozumu-spatial-collision-resolution" class="toc-link toc-link--h3">3. AcroForm Ayrıştırma ve Uzamsal Çakışma Çözümü (Spatial Collision Resolution)</a>
+                        </li>
+                        
+                        <li>
+                            <a href="#4-vram-ayak-izi-genis-baglam-ve-cikarim-optimizasyonlari" class="toc-link toc-link--h3">4. VRAM Ayak İzi, Geniş Bağlam ve Çıkarım Optimizasyonları</a>
+                        </li>
+                        
+                        <li>
+                            <a href="#5-dagitim-ve-asenkron-is-akisi" class="toc-link toc-link--h3">5. Dağıtım ve Asenkron İş Akışı</a>
+                        </li>
+                        
+                        <li>
+                            <a href="#extractbench-kiyaslama-ve-liderlik-tablosu" class="toc-link toc-link--h2">ExtractBench Kıyaslama ve Liderlik Tablosu</a>
+                        </li>
+                        
+                        <li>
+                            <a href="#one-cikan-bulgular-ve-muhendislik-cikarimlari" class="toc-link toc-link--h3">Öne Çıkan Bulgular ve Mühendislik Çıkarımları</a>
+                        </li>
+                        
+                        <li>
+                            <a href="#segment-bazli-ayrintili-sonuclar" class="toc-link toc-link--h3">Segment Bazlı Ayrıntılı Sonuçlar</a>
+                        </li>
+                        
+                        <li>
+                            <a href="#kullanilan-teknolojiler" class="toc-link toc-link--h2">Kullanılan Teknolojiler</a>
+                        </li>
+                        
+                    </ul>
+                </nav>
+            </details>
+            
+
+            <div class="prose case-prose">
+                
 <p>Kurumsal belgelerden—taranmış faturalar, çok sayfalı sözleşmeler, finansal tablolar veya el yazılı makbuzlar—yapılandırılmış veri çekmek geleneksel yöntemlerle ciddi bir mühendislik açmazıdır. Klasik optik karakter tanıma (OCR) motorları soluk taramalarda ve karmaşık tablolarda harf hataları yaparak bağlamı bozar; popüler bulut modelleri hassas ticari sırların ve kişisel verilerin dışarı sızmasına yol açar; devasa genel dil modelleri ise belge boyutu 50 sayfayı aştığında dikkat kaybı yaşayarak halüsinasyon üretir.</p>
 <p><strong>DocNeedle</strong>, bu tıkanıklıkları aşmak için geliştirilmiş, <strong>%100 yerel ve gizlilik odaklı bir yapılandırılmış bilgi çıkarma (Information Extraction) motoru ve mikroservis platformudur</strong>.</p>
 <p>Sisteme yüklenen belgelerden kullanıcı tarafından belirlenen JSON şemasına uygun alanları ayıklar; her veriyi doğrulanabilir sayfa referansı, kaynak metin alıntısı ve istatistiksel güven skoruyla birlikte sunar. Veriler hiçbir zaman kalıcı diske yazılmaz ve harici bulut API'lerine tek bir bayt veri dahi gönderilmez.</p>
-<p><img alt="DocNeedle Etkileşimli Arayüz" src="/static/images/portfolio-images/docneedle/dashboard_preview.jpg" /></p>
-<hr />
-<h2>Sistem Mimarisi ve İşlem Akışı</h2>
+<hr/>
+<h2 id="sistem-mimarisi-ve-islem-akisi">Sistem Mimarisi ve İşlem Akışı</h2>
 <p>DocNeedle; doküman ayrıştırma, çok modlu vektörleştirme, hibrit arama ve yerel model çıkarımını tek bir uçucu bellek oturumunda birleştirir:</p>
-<div class="codehilite"><pre><span></span><code><span class="k">[Yüklenen Belge &amp; JSON Şeması]</span>
-<span class="w">               </span><span class="na">│</span>
-<span class="w">               </span><span class="na">▼</span>
-<span class="na">┌────────────────────────────────────────────────────────┐</span>
-<span class="na">│ Uçucu Bellek-İçi İşlem Hattı (PR_SET_DUMPABLE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0)     │</span>
-<span class="na">│                                                        │</span>
-<span class="na">│  Docling Ayrıştırıcı (io.BytesIO) ──► AcroForm Analizi │</span>
-<span class="na">│         │                                              │</span>
-<span class="na">│         ▼                                              │</span>
-<span class="na">│  SessionVectorStore (Bellek-İçi RRF Hibrit İndeks)     │</span>
-<span class="na">│         │                                              │</span>
-<span class="na">│         ▼                                              │</span>
-<span class="na">│  Yerel Çok Modlu Model (Qwen3.5-4B + mmproj)           │</span>
-<span class="na">│         │                                              │</span>
-<span class="na">│         ▼                                              │</span>
-<span class="na">│  Uzamsal Çakışma Çözücü ve Güven Doğrulayıcı          │</span>
-<span class="na">└────────────────────────────────────────────────────────┘</span>
-<span class="w">               </span><span class="na">│</span>
-<span class="w">               </span><span class="na">▼</span>
-<span class="k">[Sayfa Referanslı Yapılandırılmış JSON Çıktısı]</span>
-<span class="w">               </span><span class="na">│</span>
-<span class="w">               </span><span class="na">▼</span>
-<span class="w">    </span><span class="na">finally</span><span class="o">:</span><span class="w"> </span><span class="s">store.clear() (RAM anında tahliye edilir)</span>
+<div class="codehilite"><pre><span></span><code>[Yüklenen Belge &amp; JSON Şeması]
+               │
+               ▼
+┌────────────────────────────────────────────────────────┐
+│ Uçucu Bellek-İçi İşlem Hattı (PR_SET_DUMPABLE = 0)     │
+│                                                        │
+│  Docling Ayrıştırıcı (io.BytesIO) ──► AcroForm Analizi │
+│         │                                              │
+│         ▼                                              │
+│  SessionVectorStore (Bellek-İçi RRF Hibrit İndeks)     │
+│         │                                              │
+│         ▼                                              │
+│  Yerel Çok Modlu Model (Qwen3.5-4B + mmproj)           │
+│         │                                              │
+│         ▼                                              │
+│  Uzamsal Çakışma Çözücü ve Güven Doğrulayıcı          │
+└────────────────────────────────────────────────────────┘
+               │
+               ▼
+[Sayfa Referanslı Yapılandırılmış JSON Çıktısı]
+               │
+               ▼
+    finally: store.clear() (RAM anında tahliye edilir)
 </code></pre></div>
-
 <p>Modüler kod mimarisi, çekirdek güvenliğinden C++ çıkarım katmanına kadar katı bir sorumluluk ayrımı sunar:</p>
-<div class="codehilite"><pre><span></span><code><span class="n">DocNeedle</span><span class="o">/</span>
-<span class="n">├──</span><span class="w"> </span><span class="p">.</span><span class="n">github</span><span class="o">/</span>
-<span class="n">│</span><span class="w">   </span><span class="n">└──</span><span class="w"> </span><span class="n">workflows</span><span class="o">/</span>
-<span class="n">│</span><span class="w">       </span><span class="n">└──</span><span class="w"> </span><span class="n">ci</span><span class="p">.</span><span class="n">yml</span><span class="w">                </span><span class="c1"># CI: Lint, hermetik testler, konteyner ve fail-fast denetimi</span>
-<span class="n">├──</span><span class="w"> </span><span class="n">assets</span><span class="o">/</span>
-<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">logo</span><span class="p">.</span><span class="n">svg</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">logo</span><span class="p">.</span><span class="n">png</span><span class="w">       </span><span class="c1"># Vektör ve raster marka logoları</span>
-<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">favicon</span><span class="p">.</span><span class="n">svg</span><span class="w">               </span><span class="c1"># Uygulama favicon ikonu</span>
-<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">demo</span><span class="p">.</span><span class="n">gif</span><span class="w">                  </span><span class="c1"># Canlı veri çıkarma animasyonu</span>
-<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">dashboard_preview</span><span class="p">.</span><span class="n">png</span><span class="w">     </span><span class="c1"># Web arayüzü önizleme görseli</span>
-<span class="n">│</span><span class="w">   </span><span class="n">└──</span><span class="w"> </span><span class="n">examples</span><span class="o">/</span><span class="w">                 </span><span class="c1"># Örnek belgeler (fatura, kira sözleşmesi, makbuz)</span>
-<span class="n">├──</span><span class="w"> </span><span class="n">app</span><span class="p">.</span><span class="n">py</span><span class="w">                        </span><span class="c1"># Port 7860 üzerinde birleşik Gradio 6 ve FastAPI girişi</span>
-<span class="n">├──</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="n">toml</span><span class="w">                   </span><span class="c1"># Uygulama, model, donanım ve çıkarım ayarları</span>
-<span class="n">├──</span><span class="w"> </span><span class="n">pyproject</span><span class="p">.</span><span class="n">toml</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">requirements</span><span class="p">.</span><span class="n">txt</span>
-<span class="n">├──</span><span class="w"> </span><span class="n">Dockerfile</span><span class="w">                    </span><span class="c1"># Multi-stage Python 3.14-slim üretim ve test imajı</span>
-<span class="n">├──</span><span class="w"> </span><span class="n">docker</span><span class="o">-</span><span class="n">compose</span><span class="p">.</span><span class="n">yml</span><span class="w">            </span><span class="c1"># Birleşik `gpu` ve `cpu` donanım profilleri</span>
-<span class="n">├──</span><span class="w"> </span><span class="n">scripts</span><span class="o">/</span>
-<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">download_models</span><span class="p">.</span><span class="n">py</span><span class="w">        </span><span class="c1"># Doğrulamalı kuantize GGUF model indirme aracı</span>
-<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">benchmark_extractbench</span><span class="p">.</span><span class="n">py</span><span class="w"> </span><span class="c1"># ExtractBench değerlendirme ve raporlama betiği</span>
-<span class="n">│</span><span class="w">   </span><span class="n">└──</span><span class="w"> </span><span class="n">deploy_space</span><span class="p">.</span><span class="n">sh</span><span class="w">           </span><span class="c1"># Hugging Face Spaces (ZeroGPU) tek tıkla dağıtım</span>
-<span class="n">├──</span><span class="w"> </span><span class="n">models</span><span class="o">/</span>
-<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">embedding</span><span class="o">/</span><span class="w">                </span><span class="c1"># EmbeddingGemma-2 GGUF + SigLIP mmproj-F16 projektörü</span>
-<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">llm</span><span class="o">/</span><span class="w">                      </span><span class="c1"># Qwen3.5-4B-Q4_K_M GGUF + mmproj-Qwen3.5-4B-F16</span>
-<span class="n">│</span><span class="w">   </span><span class="n">└──</span><span class="w"> </span><span class="n">reranker</span><span class="o">/</span><span class="w">                 </span><span class="c1"># Qwen3-Reranker-0.6B.Q4_K_M GGUF</span>
-<span class="n">├──</span><span class="w"> </span><span class="n">src</span><span class="o">/</span><span class="n">docneedle</span><span class="o">/</span>
-<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">main</span><span class="p">.</span><span class="n">py</span><span class="w">                   </span><span class="c1"># FastAPI uygulama fabrikası, CORS ve /healthz tanı ucu</span>
-<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="n">py</span><span class="w">                 </span><span class="c1"># Pydantic BaseSettings (TOML + ortam değişkenleri)</span>
-<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">hardening</span><span class="p">.</span><span class="n">py</span><span class="w">              </span><span class="c1"># Linux çekirdeği PR_SET_DUMPABLE bellek koruması</span>
-<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">cuda_compat</span><span class="p">.</span><span class="n">py</span><span class="w">            </span><span class="c1"># ZeroGPU önyükleyicileri ve dinamik CUDA yönetimi</span>
-<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">api</span><span class="o">/</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">routes_extract</span><span class="p">.</span><span class="n">py</span><span class="w">     </span><span class="c1"># POST /v1/extract (senkron veri çıkarma)</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">routes_jobs</span><span class="p">.</span><span class="n">py</span><span class="w">        </span><span class="c1"># POST /v1/jobs, GET /v1/jobs/{id}, SSE /events</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">└──</span><span class="w"> </span><span class="k">validation</span><span class="p">.</span><span class="n">py</span><span class="w">         </span><span class="c1"># Özyinelemeli $ref çözücü ve yük sınırı denetimi</span>
-<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">jobs</span><span class="o">/</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">models</span><span class="p">.</span><span class="n">py</span><span class="w">             </span><span class="c1"># JobStatus, JobProgress ve yanıt sözleşmeleri</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">└──</span><span class="w"> </span><span class="n">manager</span><span class="p">.</span><span class="n">py</span><span class="w">            </span><span class="c1"># Bellek-içi iş kaydı, SSE yayın kuyrukları ve TTL</span>
-<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">ingest</span><span class="o">/</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="k">parser</span><span class="p">.</span><span class="n">py</span><span class="w">             </span><span class="c1"># Bellek-içi Docling + pypdfium2 ayrıştırma (sıfır-disk)</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">chunker</span><span class="p">.</span><span class="n">py</span><span class="w">            </span><span class="c1"># Başlık ve görsel ekleme destekli DoclingChunker</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">acroform</span><span class="p">.</span><span class="n">py</span><span class="w">           </span><span class="c1"># Etkileşimli PDF AcroForm form alanı çıkarıcısı</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="k">cache</span><span class="p">.</span><span class="n">py</span><span class="w">              </span><span class="c1"># İş parçacığı güvenli bellek-içi LRU doküman önbelleği</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">service</span><span class="p">.</span><span class="n">py</span><span class="w">            </span><span class="c1"># IngestionService orkestratörü</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">└──</span><span class="w"> </span><span class="n">models</span><span class="p">.</span><span class="n">py</span><span class="w">             </span><span class="c1"># Doküman ve parça (chunk) veri modelleri</span>
-<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">retrieval</span><span class="o">/</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">embedder</span><span class="p">.</span><span class="n">py</span><span class="w">           </span><span class="c1"># Yerel libdocneedle_embed.so için ctypes bağlayıcısı</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">docneedle_embed</span><span class="p">.</span><span class="n">cpp</span><span class="w">   </span><span class="c1"># Yerel C++ çapraz modlu vektörleştirme çekirdeği</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">worker</span><span class="p">.</span><span class="n">py</span><span class="w">             </span><span class="c1"># Yalıtılmış alt süreç gömme sunucusu (RTLD_DEEPBIND)</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">bm25</span><span class="p">.</span><span class="n">py</span><span class="w">               </span><span class="c1"># Okapi BM25 sözcüksel arama motoru</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">reranker</span><span class="p">.</span><span class="n">py</span><span class="w">           </span><span class="c1"># Qwen3-Reranker cross-encoder logit puanlayıcısı</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">store</span><span class="p">.</span><span class="n">py</span><span class="w">              </span><span class="c1"># SessionVectorStore (bellek-içi RRF ve çeşitlilik)</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">└──</span><span class="w"> </span><span class="n">models</span><span class="p">.</span><span class="n">py</span><span class="w">             </span><span class="c1"># SearchResult arama sonucu modeli</span>
-<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">extraction</span><span class="o">/</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">service</span><span class="p">.</span><span class="n">py</span><span class="w">            </span><span class="c1"># Arama sorgu sentezi ve LLM orkestrasyonu</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">verifier</span><span class="p">.</span><span class="n">py</span><span class="w">           </span><span class="c1"># ConfidenceCalculator ve tip doğrulama</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">matcher</span><span class="p">.</span><span class="n">py</span><span class="w">            </span><span class="c1"># Birebir/yaklaşık metin ve sayfa kanıtı eşleştirici</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">collision</span><span class="p">.</span><span class="n">py</span><span class="w">          </span><span class="c1"># Mükerrer değerler için SpatialCollisionResolver</span>
-<span class="n">│</span><span class="w">   </span><span class="n">│</span><span class="w">   </span><span class="n">└──</span><span class="w"> </span><span class="k">schemas</span><span class="p">.</span><span class="n">py</span><span class="w">            </span><span class="c1"># İstek/yanıt Pydantic veri modelleri</span>
-<span class="n">│</span><span class="w">   </span><span class="n">└──</span><span class="w"> </span><span class="n">llm</span><span class="o">/</span>
-<span class="n">│</span><span class="w">       </span><span class="n">├──</span><span class="w"> </span><span class="n">local_engine</span><span class="p">.</span><span class="n">py</span><span class="w">       </span><span class="c1"># LocalLLMEngine (Qwen3.5-4B GGUF + mmproj görsel çıkarım)</span>
-<span class="n">│</span><span class="w">       </span><span class="n">├──</span><span class="w"> </span><span class="k">client</span><span class="p">.</span><span class="n">py</span><span class="w">             </span><span class="c1"># LLMClient arayüzü</span>
-<span class="n">│</span><span class="w">       </span><span class="n">├──</span><span class="w"> </span><span class="n">handlers</span><span class="p">.</span><span class="n">py</span><span class="w">           </span><span class="c1"># Çok modlu sohbet tamamlama yöneticileri</span>
-<span class="n">│</span><span class="w">       </span><span class="n">├──</span><span class="w"> </span><span class="n">parsing</span><span class="p">.</span><span class="n">py</span><span class="w">            </span><span class="c1"># Çıktı temizleme, JSON ayıklama ve unicode onarımı</span>
-<span class="n">│</span><span class="w">       </span><span class="n">├──</span><span class="w"> </span><span class="n">prompts</span><span class="p">.</span><span class="n">py</span><span class="w">            </span><span class="c1"># Şema kısıtlı prompt inşa edici</span>
-<span class="n">│</span><span class="w">       </span><span class="n">└──</span><span class="w"> </span><span class="n">speculative</span><span class="p">.</span><span class="n">py</span><span class="w">        </span><span class="c1"># Prompt Lookup Decoding spekülatif hızlandırıcı</span>
-<span class="n">└──</span><span class="w"> </span><span class="n">tests</span><span class="o">/</span>
-<span class="w">    </span><span class="n">├──</span><span class="w"> </span><span class="n">test_zero_disk</span><span class="p">.</span><span class="n">py</span><span class="w">         </span><span class="c1"># Çekirdek PR_SET_DUMPABLE ve sıfır-disk testleri</span>
-<span class="w">    </span><span class="n">├──</span><span class="w"> </span><span class="n">test_clean_modules</span><span class="p">.</span><span class="n">py</span><span class="w">     </span><span class="c1"># Ayrıştırma, doğrulayıcı, eşleyici birim testleri</span>
-<span class="w">    </span><span class="n">├──</span><span class="w"> </span><span class="n">test_collision</span><span class="o">*</span><span class="p">.</span><span class="n">py</span><span class="w">        </span><span class="c1"># Uzamsal çakışma çözümü testleri (EN ve TR)</span>
-<span class="w">    </span><span class="n">├──</span><span class="w"> </span><span class="n">test_acroform</span><span class="p">.</span><span class="n">py</span><span class="w">          </span><span class="c1"># Etkileşimli PDF AcroForm form çıkarma testleri</span>
-<span class="w">    </span><span class="n">├──</span><span class="w"> </span><span class="n">test_ocr_grounding</span><span class="p">.</span><span class="n">py</span><span class="w">     </span><span class="c1"># Çok modlu görsel kanıt ve alıntı testleri</span>
-<span class="w">    </span><span class="n">├──</span><span class="w"> </span><span class="n">test_ui_schema_sync</span><span class="p">.</span><span class="n">py</span><span class="w">    </span><span class="c1"># Gradio 6 şema oluşturucu senkronizasyon testleri</span>
-<span class="w">    </span><span class="n">├──</span><span class="w"> </span><span class="n">test_health</span><span class="p">.</span><span class="n">py</span><span class="w">            </span><span class="c1"># /healthz tanı ucu ve donanım testleri</span>
-<span class="w">    </span><span class="n">└──</span><span class="w"> </span><span class="n">test_extraction</span><span class="p">.</span><span class="n">py</span><span class="w">        </span><span class="c1"># Uçtan uca veri çıkarma entegrasyon testleri</span>
+<div class="codehilite"><pre><span></span><code>DocNeedle/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                # CI: Lint, hermetik testler, konteyner ve fail-fast denetimi
+├── assets/
+│   ├── logo.svg / logo.png       # Vektör ve raster marka logoları
+│   ├── favicon.svg               # Uygulama favicon ikonu
+│   ├── demo.gif                  # Canlı veri çıkarma animasyonu
+│   ├── dashboard_preview.png     # Web arayüzü önizleme görseli
+│   └── examples/                 # Örnek belgeler (fatura, kira sözleşmesi, makbuz)
+├── app.py                        # Port 7860 üzerinde birleşik Gradio 6 ve FastAPI girişi
+├── config.toml                   # Uygulama, model, donanım ve çıkarım ayarları
+├── pyproject.toml / requirements.txt
+├── Dockerfile                    # Multi-stage Python 3.14-slim üretim ve test imajı
+├── docker-compose.yml            # Birleşik `gpu` ve `cpu` donanım profilleri
+├── scripts/
+│   ├── download_models.py        # Doğrulamalı kuantize GGUF model indirme aracı
+│   ├── benchmark_extractbench.py # ExtractBench değerlendirme ve raporlama betiği
+│   └── deploy_space.sh           # Hugging Face Spaces (ZeroGPU) tek tıkla dağıtım
+├── models/
+│   ├── embedding/                # EmbeddingGemma-2 GGUF + SigLIP mmproj-F16 projektörü
+│   ├── llm/                      # Qwen3.5-4B-Q4_K_M GGUF + mmproj-Qwen3.5-4B-F16
+│   └── reranker/                 # Qwen3-Reranker-0.6B.Q4_K_M GGUF
+├── src/docneedle/
+│   ├── main.py                   # FastAPI uygulama fabrikası, CORS ve /healthz tanı ucu
+│   ├── config.py                 # Pydantic BaseSettings (TOML + ortam değişkenleri)
+│   ├── hardening.py              # Linux çekirdeği PR_SET_DUMPABLE bellek koruması
+│   ├── cuda_compat.py            # ZeroGPU önyükleyicileri ve dinamik CUDA yönetimi
+│   ├── api/
+│   │   ├── routes_extract.py     # POST /v1/extract (senkron veri çıkarma)
+│   │   ├── routes_jobs.py        # POST /v1/jobs, GET /v1/jobs/{id}, SSE /events
+│   │   └── validation.py         # Özyinelemeli $ref çözücü ve yük sınırı denetimi
+│   ├── jobs/
+│   │   ├── models.py             # JobStatus, JobProgress ve yanıt sözleşmeleri
+│   │   └── manager.py            # Bellek-içi iş kaydı, SSE yayın kuyrukları ve TTL
+│   ├── ingest/
+│   │   ├── parser.py             # Bellek-içi Docling + pypdfium2 ayrıştırma (sıfır-disk)
+│   │   ├── chunker.py            # Başlık ve görsel ekleme destekli DoclingChunker
+│   │   ├── acroform.py           # Etkileşimli PDF AcroForm form alanı çıkarıcısı
+│   │   ├── cache.py              # İş parçacığı güvenli bellek-içi LRU doküman önbelleği
+│   │   ├── service.py            # IngestionService orkestratörü
+│   │   └── models.py             # Doküman ve parça (chunk) veri modelleri
+│   ├── retrieval/
+│   │   ├── embedder.py           # Yerel libdocneedle_embed.so için ctypes bağlayıcısı
+│   │   ├── docneedle_embed.cpp   # Yerel C++ çapraz modlu vektörleştirme çekirdeği
+│   │   ├── worker.py             # Yalıtılmış alt süreç gömme sunucusu (RTLD_DEEPBIND)
+│   │   ├── bm25.py               # Okapi BM25 sözcüksel arama motoru
+│   │   ├── reranker.py           # Qwen3-Reranker cross-encoder logit puanlayıcısı
+│   │   ├── store.py              # SessionVectorStore (bellek-içi RRF ve çeşitlilik)
+│   │   └── models.py             # SearchResult arama sonucu modeli
+│   ├── extraction/
+│   │   ├── service.py            # Arama sorgu sentezi ve LLM orkestrasyonu
+│   │   ├── verifier.py           # ConfidenceCalculator ve tip doğrulama
+│   │   ├── matcher.py            # Birebir/yaklaşık metin ve sayfa kanıtı eşleştirici
+│   │   ├── collision.py          # Mükerrer değerler için SpatialCollisionResolver
+│   │   └── schemas.py            # İstek/yanıt Pydantic veri modelleri
+│   └── llm/
+│       ├── local_engine.py       # LocalLLMEngine (Qwen3.5-4B GGUF + mmproj görsel çıkarım)
+│       ├── client.py             # LLMClient arayüzü
+│       ├── handlers.py           # Çok modlu sohbet tamamlama yöneticileri
+│       ├── parsing.py            # Çıktı temizleme, JSON ayıklama ve unicode onarımı
+│       ├── prompts.py            # Şema kısıtlı prompt inşa edici
+│       └── speculative.py        # Prompt Lookup Decoding spekülatif hızlandırıcı
+└── tests/
+    ├── test_zero_disk.py         # Çekirdek PR_SET_DUMPABLE ve sıfır-disk testleri
+    ├── test_clean_modules.py     # Ayrıştırma, doğrulayıcı, eşleyici birim testleri
+    ├── test_collision*.py        # Uzamsal çakışma çözümü testleri (EN ve TR)
+    ├── test_acroform.py          # Etkileşimli PDF AcroForm form çıkarma testleri
+    ├── test_ocr_grounding.py     # Çok modlu görsel kanıt ve alıntı testleri
+    ├── test_ui_schema_sync.py    # Gradio 6 şema oluşturucu senkronizasyon testleri
+    ├── test_health.py            # /healthz tanı ucu ve donanım testleri
+    └── test_extraction.py        # Uçtan uca veri çıkarma entegrasyon testleri
 </code></pre></div>
-
-<hr />
-<h2>Temel Mühendislik Çözümleri</h2>
-<h3>1. Sıfır-Disk Bellek Mimarisi ve Çekirdek Güvenliği</h3>
+<hr/>
+<h2 id="temel-muhendislik-cozumleri">Temel Mühendislik Çözümleri</h2>
+<h3 id="1-sifir-disk-bellek-mimarisi-ve-cekirdek-guvenligi">1. Sıfır-Disk Bellek Mimarisi ve Çekirdek Güvenliği</h3>
 <p>Finansal raporlar, hasta verileri veya ticari sözleşmeler gibi belgelerin gizliliği yalnızca yazılım seviyesinde geçici dosyalar silinerek garanti edilemez. DocNeedle bu güvenceyi işletim sistemi çekirdeği düzeyinde sağlar:</p>
 <ul>
 <li><strong>Sadece Uçucu Bellek (RAM-Only):</strong> Sisteme gelen dosyalar doğrudan bayt akışı (<code>io.BytesIO</code>) olarak karşılanır; parçalama, gömme vektörleri ve arama indeksleri yalnızca <code>SessionVectorStore</code> içinde tutulur. İstek tamamlandığı an <code>finally: store.clear()</code> tetiklenerek ayrılan bellek blokları işletim sistemine geri verilir.</li>
 <li><strong>Bellek Dökümü Engelleme (Anti-Dumping):</strong> <code>src/docneedle/hardening.py</code> modülü, Linux çekirdeğinin <code>prctl(PR_SET_DUMPABLE, 0)</code> bayrağını etkinleştirir. Süreç çalışırken yetkisiz bellek dökümü (core dump) alınması veya harici araçların <code>ptrace</code> ile sürece bağlanıp belleği okuması çekirdek düzeyinde engellenir.</li>
 <li><strong>Sertleştirilmiş Konteyner &amp; CI Doğrulaması:</strong> Üretim ortamında salt okunur kök dosya sistemi (<code>read_only: true</code>), RAM tabanlı geçici alan (<code>tmpfs</code>, 1 GB, <code>nosuid</code>), sıfırlanmış core dump limiti ve çevrimdışı Hugging Face kipi (<code>HF_HUB_OFFLINE=1</code>) zorunlu tutulur. GitHub Actions CI boru hattı; her derlemede <code>PR_SET_DUMPABLE=0</code> çekirdek logunu, salt okunur dosya sisteminde sağlık ucunu ve geçersiz dosya formatlarında fail-fast (HTTP 415) yanıtını otomatik olarak denetler.</li>
 </ul>
-<h3>2. OCR Bağımsız Görsel RAG ve Yerel C++ Vektörleştirme</h3>
+<h3 id="2-ocr-bagimsiz-gorsel-rag-ve-yerel-c-vektorlestirme">2. OCR Bağımsız Görsel RAG ve Yerel C++ Vektörleştirme</h3>
 <p>Klasik iş akışları belgeleri önce bir OCR motoruna sokar; okunamayan harfler veya bozulan tablo dizilimleri dil modeline aktarıldığında çıkarım baştan çöker. DocNeedle dokümanları çift kanaldan işler:</p>
 <ul>
 <li><strong>Dijital PDF'ler:</strong> Seçilebilir metin içeren belgeler Docling Core ile başlık hiyerarşisi ve tablo yapıları kayıpsız korunarak Markdown parçalarına ayrılır.</li>
@@ -377,13 +457,13 @@
 <li><strong>Doğrudan Görsel Çıkarım:</strong> Sayfa görselleri SigLIP projeksiyonu üzerinden çok modlu Qwen3.5-4B modeline yüksek çözünürlüklü görsel belirteçler olarak iletilir. Model sayfayı bir insanın gördüğü gibi doğrudan görsel olarak inceler; metne dönüştürme hataları tamamen elenir.</li>
 <li><strong>Yerel C++ Gömme Çekirdeği (<code>libdocneedle_embed.so</code>):</strong> Python-C++ arasındaki serileştirme yükünü ortadan kaldırmak için C++ ile bağımsız bir gömme motoru geliştirilmiştir. EmbeddingGemma-2 ile metin sorgularını ve görsel parçaları 768 boyutlu ortak bir L2 uzayında buluşturur. Modern NVIDIA mimarilerini (<code>sm_80</code> Ampere, <code>sm_86</code>, <code>sm_89</code> Ada Lovelace ve <code>sm_120a</code> Blackwell) dahili CUDA çekirdekleriyle destekler ve <code>RTLD_LOCAL | RTLD_DEEPBIND</code> bayraklarıyla sembol çakışmalarına karşı izole edilir.</li>
 </ul>
-<h3>3. AcroForm Ayrıştırma ve Uzamsal Çakışma Çözümü (Spatial Collision Resolution)</h3>
+<h3 id="3-acroform-ayristirma-ve-uzamsal-cakisma-cozumu-spatial-collision-resolution">3. AcroForm Ayrıştırma ve Uzamsal Çakışma Çözümü (Spatial Collision Resolution)</h3>
 <p>Resmi vergi beyannameleri veya sigorta formları işlenirken genel amaçlı modeller genellikle iki kritik yanılsamaya düşer: işaretlenmemiş kutucukları dolu varsaymak ve belgedeki tek bir baskın tutarı boş kalan diğer alanlara kopyalamak.</p>
 <ul>
 <li><strong>AcroForm Doğrudan Ayrıştırma:</strong> DocNeedle, PDF nesne akışlarını doğrudan <code>pypdfium2</code> arayüzü (<code>FPDFPage_GetAnnot</code>, <code>FPDFAnnot_GetFormFieldType</code>) üzerinden okur. Form alan adları, ipuçları, onay kutusu durumları ve kullanıcı girdileri UTF-16LE akışından sıfır yanılsamayla çekilerek tablo formatında bağlama eklenir.</li>
 <li><strong>Uzamsal Çakışma Çözücü (<code>collision.py</code>):</strong> Model, belgedeki tek bir belirgin tutarı (örneğin fatura toplamı) şemadaki birden fazla alana atadığında devreye girer. Değerin ilgili sayfada fiziksel olarak kaç kez geçtiği doğrulanır. Eğer sayfada tek bir kez geçiyorsa, alan tanımlarıyla değerin etrafındaki metin bağlamı arasındaki alaka puanlanır. Değer en yüksek ilgi skoruna sahip alana atanırken, mükerrer atanan diğer alanlar güvenle <code>found: False, value: None</code> durumuna getirilir.</li>
 </ul>
-<h3>4. VRAM Ayak İzi, Geniş Bağlam ve Çıkarım Optimizasyonları</h3>
+<h3 id="4-vram-ayak-izi-genis-baglam-ve-cikarim-optimizasyonlari">4. VRAM Ayak İzi, Geniş Bağlam ve Çıkarım Optimizasyonları</h3>
 <p>Geniş belge koleksiyonlarında modelin 32.768 token bağlamında belleği tüketmeden çalışması dikkatle dengelenmiştir:</p>
 <ul>
 <li><strong>Gerçek Donanım VRAM Ölçümü:</strong> Üç nöral modelin tümü (Qwen3.5-4B LLM, EmbeddingGemma-2 gömme ve Qwen3-Reranker) GPU'ya aktarıldığında ölçülen tepe VRAM tüketimi <strong>7.286 MiB / 8.188 MiB</strong> seviyesindedir (~7.3 GB - RTX 4060 Laptop). Sistem 8 GB ekran kartlarında bile tam kapasite çalışır; modeller ilk istekte tembel yükleme (lazy-loading) ile belleğe alınır (~10 sn soğuk, ~2.3 sn sıcak istek).</li>
@@ -391,17 +471,17 @@
 <li><strong>RRF Hibrit Arama &amp; Reranker:</strong> EmbeddingGemma-2 yoğun vektörleri ile Okapi BM25 anahtar kelime eşleşmeleri, sayfa çeşitliliği dengesi gözetilerek (k = 60 sabitiyle) Reciprocal Rank Fusion üzerinden harmanlanır. Kritik sorgularda aday parçalar <strong>Qwen3-Reranker-0.6B</strong> cross-encoder modeline aktarılarak logit puan farkıyla elenir.</li>
 <li><strong>Spekülatif Kod Çözme (Prompt Lookup Decoding):</strong> Şema tabanlı JSON üretiminde hız kazanmak için n-gram eşleşmelerine dayalı dahili <code>LlamaPromptLookupDecoding</code> (<code>max_ngram_size=2</code>) mekanizması desteklenir.</li>
 </ul>
-<h3>5. Dağıtım ve Asenkron İş Akışı</h3>
+<h3 id="5-dagitim-ve-asenkron-is-akisi">5. Dağıtım ve Asenkron İş Akışı</h3>
 <ul>
 <li><strong>Konteyner Donanım Profilleri:</strong> <code>docker-compose.yml</code> modern profil mimarisini destekler: NVIDIA GPU hızlandırmalı üretim için <code>docker compose --profile gpu up -d</code>, geliştirme ve CI doğrulaması için <code>docker compose --profile cpu up -d</code>.</li>
 <li><strong>Hugging Face Spaces (ZeroGPU):</strong> Dinamik NVIDIA A100/A10G GPU dilimlerine sahip <a href="https://huggingface.co/spaces/N4YuC4/docneedle">Hugging Face Spaces demosu</a> üzerinden canlı olarak sunulur ve <code>bash scripts/deploy_space.sh</code> komutu ile tek adımda kurulur.</li>
 <li><strong>Dinamik Şema ve Canlı SSE Akışı:</strong> Çok belgeli toplu işler (<code>POST /v1/jobs</code>), Server-Sent Events (<code>GET /v1/jobs/{id}/events</code>) üzerinden anlık ilerleme yüzdesiyle canlı takip edilir; form alanları arayüzden seçilebilir veya iç içe <code>$ref</code> işaretçilerini çözebilen çift yönlü senkronize ham JSON şema editörü kullanılabilir.</li>
 </ul>
-<hr />
-<h2>ExtractBench Kıyaslama ve Liderlik Tablosu</h2>
+<hr/>
+<h2 id="extractbench-kiyaslama-ve-liderlik-tablosu">ExtractBench Kıyaslama ve Liderlik Tablosu</h2>
 <p>DocNeedle; faturalar, resmi sözleşmeler, finansal tablolar ve el yazılı makbuzlardan oluşan <strong>370 belge</strong>, <strong>4.869 sayfa</strong> ve <strong>13.577 etiketli alan</strong> içeren <strong><a href="https://www.extractbench.ai/">ExtractBench</a></strong> (LlamaIndex, <a href="https://arxiv.org/abs/2607.29677">arXiv:2607.29677</a>) kurumsal veri setinde test edilmiştir.</p>
 <p>Resmi ExtractBench liderlik tablosu (<code>leaderboard.csv</code>) karşılaştırması:</p>
-<table>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
 <thead>
 <tr>
 <th style="text-align: left;">Sistem / Model</th>
@@ -502,17 +582,17 @@
 <td style="text-align: left;"><strong>Sıfır-Disk RAM / Hava Boşluklu</strong></td>
 </tr>
 </tbody>
-</table>
-<h3>Öne Çıkan Bulgular ve Mühendislik Çıkarımları</h3>
+</table></div>
+<h3 id="one-cikan-bulgular-ve-muhendislik-cikarimlari">Öne Çıkan Bulgular ve Mühendislik Çıkarımları</h3>
 <ul>
 <li><strong>Uzun Belgelerde Üstün Dayanıklılık (Temel Modele Göre +44.12 Puan):</strong> 50 sayfayı aşan belgelerde RAG desteği olmayan büyük modeller dikkat dağınıklığı yaşayarak çökerken (yalın Qwen3.5 4B %27.31'e, GPT-6 Astra %31.70'e düşer), DocNeedle görsel ve metinsel parçaları akıllıca yönlendirerek <strong>%71.43 F1</strong> başarısını korur (2.6 kat dayanıklılık artışı).</li>
 <li><strong>Denetlenebilir Sayfa Konumlandırması (%90.67 Kısa, %80.95 Genel):</strong> Ticari büyük modeller kaynak gösteriminde %0.00 alırken, DocNeedle çıkarılan her veri için doğrulanmış sayfa numarası ve doğrudan alıntı metni sunar.</li>
 <li><strong>Modelden Bağımsız Ölçeklenebilirlik:</strong> Yayımlanan bu sonuçlar (<strong>%75.71 Genel F1</strong>, <strong>%90.67 Kısa Sayfa Doğrulaması</strong>), sistemin tüketici sınıfı donanımlarda (asgari 8 GB VRAM) çalışabildiğini kanıtlamak için kompakt bir <strong>4B model</strong> (<code>Qwen3.5-4B-Q4_K_M</code>) ve <strong>0.6B gömme modeli</strong> ile elde edilmiştir. Doküman ayrıştırma, AcroForm çıkarma ve hibrit RAG mimarisi modelden tamamen bağımsız olduğundan; daha büyük model ağırlıklarıyla (örneğin <strong>Qwen3.5-9B</strong> veya <strong>35B</strong>) sıfır-disk gizlilik garantisi korunarak <strong>%88–95+ F1</strong> seviyelerine doğrudan ölçeklenebilir.</li>
 <li><strong>Sıfır Marjinal Maliyet ve Hava Boşluklu Güvenlik:</strong> Sayfa başına $0.00 maliyetle çalışırken, uçucu RAM garantileriyle kurumsal veri sızıntılarını tamamen engeller.</li>
 </ul>
-<h3>Segment Bazlı Ayrıntılı Sonuçlar</h3>
+<h3 id="segment-bazli-ayrintili-sonuclar">Segment Bazlı Ayrıntılı Sonuçlar</h3>
 <p><code>scripts/benchmark_extractbench.py</code> ile yürütülen 370 belgelik testin segment dökümü:</p>
-<table>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
 <thead>
 <tr>
 <th style="text-align: left;">Metrik</th>
@@ -580,9 +660,9 @@
 <td style="text-align: center;"><strong>82.35%</strong></td>
 </tr>
 </tbody>
-</table>
-<hr />
-<h2>Kullanılan Teknolojiler</h2>
+</table></div>
+<hr/>
+<h2 id="kullanilan-teknolojiler">Kullanılan Teknolojiler</h2>
 <ul>
 <li><strong>Çalışma Zamanı ve Servis Mimarisi:</strong> Python 3.14+, FastAPI 0.115+, Pydantic v2, Uvicorn, Server-Sent Events (SSE)</li>
 <li><strong>Kullanıcı Arayüzü:</strong> Gradio 6+ (Koyu Tema, Dinamik Şema Editörü, Canlı İlerleme Göstergeleri)</li>
@@ -593,27 +673,81 @@
 <li><strong>Güvenlik ve Konteyner:</strong> Linux <code>prctl(PR_SET_DUMPABLE, 0)</code>, Docker, Docker Compose (GPU/CPU donanım profilleri), Hugging Face Spaces (ZeroGPU)</li>
 <li><strong>Test ve Kalite:</strong> Pytest (hermetik birim testleri), Ruff, Sıfır-Disk CI doğrulaması</li>
 </ul>
+            </div>
+        </div>
+
+        
+        <aside class="case-toc" aria-label="Bu sayfada">
+            <p class="toc-heading">Bu sayfada</p>
+            <nav>
+                <ul class="toc-list">
+                    
+                    <li>
+                        <a href="#sistem-mimarisi-ve-islem-akisi" class="toc-link toc-link--h2">Sistem Mimarisi ve İşlem Akışı</a>
+                    </li>
+                    
+                    <li>
+                        <a href="#temel-muhendislik-cozumleri" class="toc-link toc-link--h2">Temel Mühendislik Çözümleri</a>
+                    </li>
+                    
+                    <li>
+                        <a href="#1-sifir-disk-bellek-mimarisi-ve-cekirdek-guvenligi" class="toc-link toc-link--h3">1. Sıfır-Disk Bellek Mimarisi ve Çekirdek Güvenliği</a>
+                    </li>
+                    
+                    <li>
+                        <a href="#2-ocr-bagimsiz-gorsel-rag-ve-yerel-c-vektorlestirme" class="toc-link toc-link--h3">2. OCR Bağımsız Görsel RAG ve Yerel C++ Vektörleştirme</a>
+                    </li>
+                    
+                    <li>
+                        <a href="#3-acroform-ayristirma-ve-uzamsal-cakisma-cozumu-spatial-collision-resolution" class="toc-link toc-link--h3">3. AcroForm Ayrıştırma ve Uzamsal Çakışma Çözümü (Spatial Collision Resolution)</a>
+                    </li>
+                    
+                    <li>
+                        <a href="#4-vram-ayak-izi-genis-baglam-ve-cikarim-optimizasyonlari" class="toc-link toc-link--h3">4. VRAM Ayak İzi, Geniş Bağlam ve Çıkarım Optimizasyonları</a>
+                    </li>
+                    
+                    <li>
+                        <a href="#5-dagitim-ve-asenkron-is-akisi" class="toc-link toc-link--h3">5. Dağıtım ve Asenkron İş Akışı</a>
+                    </li>
+                    
+                    <li>
+                        <a href="#extractbench-kiyaslama-ve-liderlik-tablosu" class="toc-link toc-link--h2">ExtractBench Kıyaslama ve Liderlik Tablosu</a>
+                    </li>
+                    
+                    <li>
+                        <a href="#one-cikan-bulgular-ve-muhendislik-cikarimlari" class="toc-link toc-link--h3">Öne Çıkan Bulgular ve Mühendislik Çıkarımları</a>
+                    </li>
+                    
+                    <li>
+                        <a href="#segment-bazli-ayrintili-sonuclar" class="toc-link toc-link--h3">Segment Bazlı Ayrıntılı Sonuçlar</a>
+                    </li>
+                    
+                    <li>
+                        <a href="#kullanilan-teknolojiler" class="toc-link toc-link--h2">Kullanılan Teknolojiler</a>
+                    </li>
+                    
+                </ul>
+            </nav>
+        </aside>
+        
     </div>
 </article>
 
     </main>
 
     <!-- Footer Section -->
-    <footer class="bg-gray-900 text-white p-8 mt-12 rounded-t-xl">
-        <div class="container mx-auto text-center">
-            <p class="text-lg">&copy; 2025-2026 N4YuC4. Tüm Hakları Saklıdır.</p>
-            <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-md">
-                <a href="/tr/privacy.html" class="text-sky-400 hover:text-sky-200 transition duration-300 font-medium"
-                    id="footer-privacy-link">Gizlilik Politikası</a>
-                <a href="/tr/terms.html" class="text-sky-400 hover:text-sky-200 transition duration-300 font-medium"
-                    id="footer-terms-link">Kullanım Koşulları</a>
+    <footer class="site-footer">
+        <div class="site-container footer-inner">
+            <p>&copy; 2025-2026 N4YuC4. Tüm Hakları Saklıdır.</p>
+            <div class="footer-links">
+                <a href="/tr/privacy.html" class="footer-link" id="footer-privacy-link">Gizlilik Politikası</a>
+                <a href="/tr/terms.html" class="footer-link" id="footer-terms-link">Kullanım Koşulları</a>
             </div>
         </div>
     </footer>
 
-    <!-- Main JavaScript file (with type="module") -->
-    <script type="module" src="/static/js/main.js?v=49a95732"></script>
-
+    <!-- Main JavaScript Module -->
+    <script type="module" src="/static/js/main.js?v=8c85189b"></script>
 </body>
 
 </html>

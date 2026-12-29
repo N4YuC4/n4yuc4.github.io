@@ -1,59 +1,55 @@
 {% extends "base.html" %}
+{% import "_macros.html" as macros with context %}
 
 {% block title %}{% if seo.title %}{{ seo.title }}{% else %}{{ t.nav_blog }} - N4YuC4{% endif %}{% endblock %}
 
 {% block content %}
-<div class="max-w-5xl mx-auto">
-    <div class="text-center mb-12">
-        <h1 class="text-3xl md:text-5xl font-bold text-gray-800">{{ t.nav_blog }}</h1>
-        <p class="text-lg text-gray-600 mt-4">{{ t.blog_subtitle }}</p>
-    </div>
+<header class="page-header reveal-stagger" style="--stagger: 0;">
+    <h1 class="page-title">{{ t.nav_blog }}</h1>
+    <p class="page-subtitle">{{ t.blog_subtitle }}</p>
+</header>
 
-    <div class="grid grid-cols-1 gap-8">
-        {% if posts %}
-            {% for post in posts %}
-            <a href="{{ post.link }}" target="_blank" rel="noopener noreferrer" class="block group min-w-0">
-                <article class="cyber-card rounded-2xl shadow-md hover:shadow-2xl transition-all duration-300 border border-slate-800/80 overflow-hidden flex flex-col md:flex-row h-full">
-                    {% if post.imageUrl %}
-                    <div class="md:w-1/3 h-48 md:h-auto overflow-hidden">
-                        <img src="{{ post.imageUrl }}" 
-                             alt="{{ post.title }}" 
-                             loading="lazy"
-                             decoding="async"
-                             class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
-                    </div>
-                    {% endif %}
-                    <div class="p-6 md:p-8 min-w-0 flex-1 flex flex-col justify-center">
-                        <div class="mb-2">
-                            <span class="text-sm font-medium text-sky-400 bg-slate-800 px-3 py-1 rounded-full">{{ t.medium_article }}</span>
-                        </div>
-                        <h2 class="text-2xl font-bold text-gray-800 group-hover:text-sky-400 transition-colors duration-300 mb-3">{{ post.title }}</h2>
-                        <div class="flex items-center text-gray-500 text-sm mb-4">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                            </svg>
-                            {{ post.published }}
-                        </div>
-                        {% if post.summary %}
-                            <p class="text-gray-600 leading-relaxed line-clamp-3">
-                                {{ post.summary | striptags | truncate(180) }}
-                            </p>
-                        {% endif %}
-                        <div class="mt-4 flex items-center text-sky-400 font-semibold group-hover:translate-x-2 transition-transform duration-300">
-                            {{ t.read_on_medium }}
-                            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
-                            </svg>
-                        </div>
-                    </div>
-                </article>
-            </a>
-            {% endfor %}
-        {% else %}
-            <div class="text-center py-12 cyber-card rounded-2xl shadow-sm border border-slate-800/80">
-                <p class="text-slate-400">{{ t.no_posts }}</p>
+{% if posts %}
+<div class="editorial-list reveal-stagger" style="--stagger: 1;">
+    {% for post in posts %}
+    <article class="editorial-row{% if post.imageUrl %} editorial-row--article{% endif %}">
+        <div class="editorial-content">
+            <div class="editorial-meta">
+                <span class="editorial-meta-accent">{{ t.medium_article }}</span>
+                <span>&middot;</span>
+                <svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                    <path d="M16 2v4M8 2v4M3 10h18"></path>
+                </svg>
+                <time>{{ post.published }}</time>
             </div>
+            <h2 class="editorial-title">
+                <a href="{{ post.link }}" target="_blank" rel="noopener noreferrer">{{ post.title }}</a>
+            </h2>
+            {% if post.summary %}
+            <p class="editorial-summary">{{ post.summary | striptags | truncate(200) }}</p>
+            {% endif %}
+            <a href="{{ post.link }}" target="_blank" rel="noopener noreferrer" class="editorial-cta">
+                <span>{{ t.read_on_medium }}</span>
+                {{ macros.external_link_icon() }}
+            </a>
+        </div>
+        {% if post.imageUrl %}
+        <a href="{{ post.link }}" target="_blank" rel="noopener noreferrer" class="editorial-thumb" aria-label="{{ post.title }}">
+            <img src="{{ post.imageUrl }}"
+                 alt="{{ post.title }}"
+                 loading="lazy"
+                 decoding="async"
+                 width="420"
+                 height="262">
+        </a>
         {% endif %}
-    </div>
+    </article>
+    {% endfor %}
 </div>
+{% else %}
+<div class="empty-state">
+    <p>{{ t.no_posts }}</p>
+</div>
+{% endif %}
 {% endblock %}

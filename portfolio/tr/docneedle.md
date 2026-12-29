@@ -6,8 +6,6 @@ Kurumsal belgelerden—taranmış faturalar, çok sayfalı sözleşmeler, finans
 
 Sisteme yüklenen belgelerden kullanıcı tarafından belirlenen JSON şemasına uygun alanları ayıklar; her veriyi doğrulanabilir sayfa referansı, kaynak metin alıntısı ve istatistiksel güven skoruyla birlikte sunar. Veriler hiçbir zaman kalıcı diske yazılmaz ve harici bulut API'lerine tek bir bayt veri dahi gönderilmez.
 
-![DocNeedle Etkileşimli Arayüz](/static/images/portfolio-images/docneedle/dashboard_preview.png)
-
 ---
 
 ## Sistem Mimarisi ve İşlem Akışı

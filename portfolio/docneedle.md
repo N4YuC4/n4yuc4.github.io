@@ -6,8 +6,6 @@ Extracting structured data from enterprise documents—invoices, regulatory fili
 
 It ingests unstructured documents alongside a user-defined JSON schema, producing strictly validated JSON data where every single field is accompanied by an auditable page reference, direct text citation, and statistical confidence score. Enterprise payloads never touch persistent storage, and zero bytes are transmitted to external cloud APIs.
 
-![DocNeedle Interactive Dashboard](/static/images/portfolio-images/docneedle/dashboard_preview.png)
-
 ---
 
 ## System Architecture & End-to-End Pipeline

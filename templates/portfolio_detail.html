@@ -1,37 +1,90 @@
 {% extends "base.html" %}
+{% import "_macros.html" as macros with context %}
 
 {% block title %}{{ item.title }} - N4YuC4{% endblock %}
 
 {% block content %}
-<article class="cyber-card p-6 md:p-12 rounded-xl shadow-lg border border-slate-800/80 relative min-w-0">
-    <div class="mb-8">
-        <a href="{{ lang_prefix }}/portfolio.html" class="text-sky-400 hover:text-sky-300 font-semibold mb-4 inline-block transition duration-300">&larr; {{ t.back_to_portfolio }}</a>
-        <h1 class="text-3xl md:text-5xl font-bold text-slate-100 mb-2">{{ item.title }}</h1>
+<article class="case-study reveal-stagger" style="--stagger: 0;">
+    <a href="{{ lang_prefix }}/portfolio.html" class="back-link">&larr; {{ t.back_to_portfolio }}</a>
+
+    <header class="case-header">
         {% if item.date %}
-        <p class="text-sky-400 font-medium mb-4">{{ item.date }}</p>
+        <span class="eyebrow">{{ item.date }}</span>
         {% endif %}
+        <h1 class="page-title">{{ item.title }}</h1>
+
         {% if item.techStack %}
-        <div class="flex flex-wrap gap-2 mb-4">
+        <div class="tag-list">
             {% for tech in item.techStack.split(', ') %}
-            <span class="px-3 py-1 bg-sky-900/30 text-sky-300 text-sm font-medium rounded-full border border-sky-700/50">{{ tech }}</span>
+            <span class="tag-pill">{{ tech }}</span>
             {% endfor %}
         </div>
         {% endif %}
+
         {% if item.links %}
-        <div class="flex flex-wrap gap-3 mb-6">
+        <div class="hero-actions">
             {% for link in item.links %}
-            <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 text-white text-sm font-medium rounded-lg hover:bg-slate-700 transition">
+            <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
                 <span>{{ link.label }}</span>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                {{ macros.external_link_icon() }}
             </a>
             {% endfor %}
         </div>
         {% endif %}
-        <img src="/static/{{ item.imageUrl }}" alt="{{ item.title }} image" loading="lazy" decoding="async" class="w-full h-auto object-cover rounded-lg mb-6 shadow-md">
-    </div>
+    </header>
 
-    <div class="prose prose-lg prose-invert mx-auto min-w-0 max-w-full">
-        {{ item.content | safe }}
+    {% if item.imageUrl %}
+    <figure class="case-hero-figure">
+        <img src="/static/{{ item.imageUrl }}"
+             alt="{{ item.title }}"
+             fetchpriority="high"
+             decoding="async"
+             width="{{ item.imageWidth | default(1200) }}"
+             height="{{ item.imageHeight | default(750) }}">
+    </figure>
+    {% endif %}
+
+    <div class="case-layout{% if item.toc %} has-toc{% endif %}">
+        <div class="case-main">
+            {% if item.toc %}
+            <details class="case-toc-mobile">
+                <summary>
+                    <span>{{ t.toc_heading | default('On this page') }}</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </summary>
+                <nav aria-label="{{ t.toc_heading | default('On this page') }}">
+                    <ul class="toc-list">
+                        {% for entry in item.toc %}
+                        <li>
+                            <a href="#{{ entry.id }}" class="toc-link toc-link--h{{ entry.level }}">{{ entry.text }}</a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </nav>
+            </details>
+            {% endif %}
+
+            <div class="prose case-prose">
+                {{ item.content | safe }}
+            </div>
+        </div>
+
+        {% if item.toc %}
+        <aside class="case-toc" aria-label="{{ t.toc_heading | default('On this page') }}">
+            <p class="toc-heading">{{ t.toc_heading | default('On this page') }}</p>
+            <nav>
+                <ul class="toc-list">
+                    {% for entry in item.toc %}
+                    <li>
+                        <a href="#{{ entry.id }}" class="toc-link toc-link--h{{ entry.level }}">{{ entry.text }}</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </nav>
+        </aside>
+        {% endif %}
     </div>
 </article>
 {% endblock %}

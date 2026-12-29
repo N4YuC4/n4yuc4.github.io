@@ -2,129 +2,212 @@
 {% import "_macros.html" as macros with context %}
 
 {% block content %}
-<div class="space-y-16">
-    <!-- About Section -->
-    <section class="cyber-card p-6 sm:p-8 md:p-12 rounded-2xl shadow-xl border border-gray-100">
-        <div class="flex flex-col lg:flex-row items-center lg:items-start gap-8">
-            <!-- Profile Picture (LCP Candidate) -->
-            <div class="w-48 max-w-full aspect-square lg:w-64 flex-shrink-0 relative">
-                <div class="w-full h-full rounded-full p-1 bg-gradient-to-b from-sky-500/30 via-slate-800 to-slate-900 shadow-xl">
-                    <img src="/static/{{ about.profileImageUrl }}" 
-                         alt="Profile Picture" 
-                         fetchpriority="high"
-                         decoding="async"
-                         width="256"
-                         height="256"
-                         class="w-full h-full object-cover rounded-full border-2 border-slate-700/80">
-                </div>
-            </div>
+<!-- Asymmetric Editorial Hero -->
+<section class="hero-grid reveal-stagger" style="--stagger: 0;">
+    <div class="hero-copy">
+        <p class="eyebrow">{{ t.hero_role | default('Backend & AI Systems Engineer') }}</p>
+        <h1 class="hero-title">Nazmi Yücel Çan</h1>
+        {% if about.paragraphs %}
+        <p class="hero-lead">{{ about.paragraphs[0] }}</p>
+        {% elif about.content %}
+        <div class="hero-lead">{{ about.content | safe }}</div>
+        {% endif %}
 
-            <!-- Content -->
-            <div class="w-full lg:w-auto min-w-0 flex-1 text-center lg:text-left">
-                <h2 class="text-4xl font-bold text-gray-800 mb-2">{{ about.title }}</h2>
-                <div class="prose prose-lg text-gray-600 mb-6 max-w-none">
-                    {{ about.content | safe }}
-                </div>
-
-                <!-- Social Media Icons -->
-                <div class="social-links-row flex flex-wrap justify-center lg:justify-start gap-4">
-                    {{ macros.social_links_list(socialLinks.links) }}
-                </div>
-
-                <div class="mt-6 flex justify-center lg:justify-start">
-                    {{ macros.cv_download_button(size='small') }}
-                </div>
-            </div>
+        <div class="hero-actions">
+            {{ macros.cv_download_button(variant='primary') }}
+            <a href="{{ lang_prefix }}/portfolio.html" class="btn btn-secondary">
+                {{ t.hero_cta_portfolio | default('Explore Projects') }}
+            </a>
+            <a href="{{ lang_prefix }}/about.html" class="btn btn-ghost">
+                {{ t.hero_read_bio | default('Full Biography') }} &rarr;
+            </a>
         </div>
-    </section>
 
-    <!-- Recent Works Section -->
-    <section>
-        <div class="flex flex-wrap justify-between items-center gap-2 mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
-            <h3 class="text-2xl font-bold text-sky-100 border-l-4 border-sky-500 pl-3">{{ t.recent_works }}</h3>
-            <a href="{{ lang_prefix }}/portfolio.html" class="text-sky-300 hover:text-sky-200 font-medium text-sm transition">{{ t.view_all }}</a>
+        <div class="social-links-row">
+            {{ macros.social_links_list(socialLinks.links) }}
         </div>
-        <div class="space-y-6">
-            {% for item in portfolio %}
-            <a href="{{ lang_prefix }}/portfolio/{{ item.slug }}.html" class="block group">
-                <article class="cyber-card p-6 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 border border-slate-800/80 flex flex-col md:flex-row gap-6">
-                    <div class="w-full md:w-32 h-32 flex-shrink-0 overflow-hidden rounded-lg">
-                        <img src="/static/{{ item.imageUrl }}" 
-                             alt="{{ item.title }}" 
-                             loading="lazy"
-                             decoding="async"
-                             width="128"
-                             height="128"
-                             class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
+    </div>
+
+    <div class="hero-media">
+        <div class="portrait-frame">
+            <img src="/static/{{ about.profileImageUrl }}"
+                 alt="Nazmi Yücel Çan"
+                 fetchpriority="high"
+                 decoding="async"
+                 width="{{ about.profileImageWidth | default(512) }}"
+                 height="{{ about.profileImageHeight | default(512) }}">
+        </div>
+    </div>
+</section>
+
+<!-- Selected Works -->
+{% if portfolio %}
+<section class="section-block reveal-stagger" style="--stagger: 1;">
+    <div class="section-head">
+        <h2 class="section-title">{{ t.recent_works }}</h2>
+        <a href="{{ lang_prefix }}/portfolio.html" class="section-link">{{ t.view_all }}</a>
+    </div>
+
+    {% set featured = portfolio[0] %}
+    <article class="project-card project-featured">
+        <div class="project-card-inner project-card-inner--featured">
+            <a href="{{ lang_prefix }}/portfolio/{{ featured.slug }}.html" class="project-media-link" aria-label="{{ featured.title }}">
+                <img src="/static/{{ featured.imageUrl }}"
+                     alt="{{ featured.title }}"
+                     loading="lazy"
+                     decoding="async"
+                     width="{{ featured.imageWidth | default(800) }}"
+                     height="{{ featured.imageHeight | default(500) }}">
+            </a>
+            <div class="project-body">
+                <div class="project-meta-row">
+                    <span class="tag-pill tag-pill--accent">{{ t.featured_project | default('Featured Project') }}</span>
+                    {% if featured.date %}
+                    <span class="project-date">{{ featured.date }}</span>
+                    {% endif %}
+                </div>
+                <h3 class="project-title">
+                    <a href="{{ lang_prefix }}/portfolio/{{ featured.slug }}.html">{{ featured.title }}</a>
+                </h3>
+                <p class="project-desc">{{ featured.description }}</p>
+                {% if featured.tags %}
+                <div class="tag-list">
+                    {% for tag in featured.tags[:5] %}
+                    <span class="tag-pill">{{ tag }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <div class="project-footer">
+                    <a href="{{ lang_prefix }}/portfolio/{{ featured.slug }}.html" class="btn btn-secondary btn-sm">{{ t.view_details }}</a>
+                    {% if featured.links %}
+                    <div class="project-ext-links">
+                        {% for link in featured.links %}
+                        <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" class="ext-link">
+                            <span>{{ link.label }}</span>
+                            {{ macros.external_link_icon() }}
+                        </a>
+                        {% endfor %}
                     </div>
-                    <div class="min-w-0 flex-1">
-                        <h4 class="text-xl font-bold text-gray-800 group-hover:text-sky-400 transition-colors mb-2">{{ item.title }}</h4>
-                        <p class="text-gray-500 font-mono text-xs mt-3 leading-relaxed line-clamp-3">{{ item.description }}</p>
-                        {% if item.tags %}
-                        <div class="flex flex-wrap gap-1.5 mt-3">
-                            {% for tag in item.tags[:4] %}
-                            <span class="px-2 py-0.5 bg-sky-950/60 text-sky-300 text-xs rounded border border-sky-800/40">{{ tag }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </article>
+
+    {% if portfolio | length > 1 %}
+    <div class="projects-grid">
+        {% for item in portfolio[1:] %}
+        <article class="project-card">
+            <div class="project-card-inner">
+                <a href="{{ lang_prefix }}/portfolio/{{ item.slug }}.html" class="project-media-link" aria-label="{{ item.title }}">
+                    <img src="/static/{{ item.imageUrl }}"
+                         alt="{{ item.title }}"
+                         loading="lazy"
+                         decoding="async"
+                         width="{{ item.imageWidth | default(800) }}"
+                         height="{{ item.imageHeight | default(500) }}">
+                </a>
+                <div class="project-body">
+                    <span class="project-date"{% if not item.date %} aria-hidden="true"{% endif %}>{% if item.date %}{{ item.date }}{% else %}&nbsp;{% endif %}</span>
+                    <h3 class="project-title">
+                        <a href="{{ lang_prefix }}/portfolio/{{ item.slug }}.html">{{ item.title }}</a>
+                    </h3>
+                    <p class="project-desc">{{ item.description }}</p>
+                    {% if item.tags %}
+                    <div class="tag-list">
+                        {% for tag in item.tags[:4] %}
+                        <span class="tag-pill">{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <div class="project-footer">
+                        <a href="{{ lang_prefix }}/portfolio/{{ item.slug }}.html" class="btn btn-secondary btn-sm">{{ t.view_details }}</a>
+                        {% if item.links %}
+                        <div class="project-ext-links">
+                            {% for link in item.links %}
+                            <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" class="ext-link">
+                                <span>{{ link.label }}</span>
+                                {{ macros.external_link_icon() }}
+                            </a>
                             {% endfor %}
                         </div>
                         {% endif %}
                     </div>
-                </article>
-            </a>
-            {% endfor %}
-        </div>
-    </section>
-
-    <!-- Latest Articles Section -->
-    <section>
-        <div class="flex flex-wrap justify-between items-center gap-2 mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
-            <h3 class="text-2xl font-bold text-sky-100 border-l-4 border-sky-500 pl-3">{{ t.latest_articles }}</h3>
-            <a href="{{ lang_prefix }}/blog.html" class="text-sky-300 hover:text-sky-200 font-medium text-sm transition">{{ t.read_more }}</a>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {% for post in posts %}
-            <a href="{{ post.link }}" target="_blank" rel="noopener noreferrer" class="block group min-w-0">
-                <article class="cyber-card rounded-xl shadow-md hover:shadow-xl transition-all duration-300 border border-slate-800/80 overflow-hidden flex flex-col h-full">
-                    {% if post.imageUrl %}
-                    <div class="h-40 overflow-hidden">
-                        <img src="{{ post.imageUrl }}" 
-                             alt="{{ post.title }}" 
-                             loading="lazy"
-                             decoding="async"
-                             class="w-full h-full object-cover transform group-hover:scale-[1.03] transition-transform duration-300">
-                    </div>
-                    {% endif %}
-                    <div class="p-5 min-w-0 flex-1 flex flex-col">
-                        <h4 class="text-lg font-bold text-gray-800 group-hover:text-sky-400 transition-colors mb-2 line-clamp-2">{{ post.title }}</h4>
-                        <p class="text-gray-500 text-xs mb-3">{{ post.published }}</p>
-                        <p class="text-gray-600 text-sm line-clamp-3 flex-1">{{ post.summary | striptags | truncate(100) }}</p>
-                    </div>
-                </article>
-            </a>
-            {% endfor %}
-        </div>
-    </section>
-
-    <!-- Recent Publications Section -->
-    {% if publications %}
-    <section>
-        <div class="flex flex-wrap justify-between items-center gap-2 mb-6 bg-black/20 backdrop-blur-sm p-4 rounded-xl border border-slate-800">
-            <h3 class="text-2xl font-bold text-sky-100 border-l-4 border-sky-500 pl-3">{{ t.recent_publications }}</h3>
-            <a href="{{ lang_prefix }}/publications.html" class="text-sky-300 hover:text-sky-200 font-medium text-sm transition">{{ t.view_all }}</a>
-        </div>
-        <div class="space-y-6">
-            {% for item in publications %}
-            <div class="cyber-card p-6 rounded-xl shadow-md border border-slate-800/80">
-                <h4 class="text-xl font-bold text-gray-800 mb-2">
-                    <a href="{{ item.link }}" target="_blank" class="hover:text-sky-400 transition-colors">
-                        {{ item.title }}
-                    </a>
-                </h4>
-                <p class="text-sky-400 text-sm font-semibold mb-2">{{ item.authors }} ({{ item.year }})</p>
-                <p class="text-gray-600 text-sm italic">{{ item.journal }}</p>
+                </div>
             </div>
-            {% endfor %}
-        </div>
-    </section>
+        </article>
+        {% endfor %}
+    </div>
     {% endif %}
-</div>
+</section>
+{% endif %}
+
+<!-- Latest Articles -->
+{% if posts %}
+<section class="section-block reveal-stagger" style="--stagger: 2;">
+    <div class="section-head">
+        <h2 class="section-title">{{ t.latest_articles }}</h2>
+        <a href="{{ lang_prefix }}/blog.html" class="section-link">{{ t.read_more }}</a>
+    </div>
+
+    <div class="editorial-list">
+        {% for post in posts %}
+        <article class="editorial-row{% if post.imageUrl %} editorial-row--article{% endif %}">
+            <div class="editorial-content">
+                <div class="editorial-meta">
+                    <span class="editorial-meta-accent">{{ t.medium_article }}</span>
+                    <span>&middot;</span>
+                    <time>{{ post.published }}</time>
+                </div>
+                <h3 class="editorial-title">
+                    <a href="{{ post.link }}" target="_blank" rel="noopener noreferrer">{{ post.title }}</a>
+                </h3>
+                {% if post.summary %}
+                <p class="editorial-summary">{{ post.summary | striptags | truncate(150) }}</p>
+                {% endif %}
+                <a href="{{ post.link }}" target="_blank" rel="noopener noreferrer" class="editorial-cta">
+                    <span>{{ t.read_on_medium }}</span>
+                    {{ macros.external_link_icon() }}
+                </a>
+            </div>
+            {% if post.imageUrl %}
+            <a href="{{ post.link }}" target="_blank" rel="noopener noreferrer" class="editorial-thumb" aria-label="{{ post.title }}">
+                <img src="{{ post.imageUrl }}"
+                     alt="{{ post.title }}"
+                     loading="lazy"
+                     decoding="async"
+                     width="420"
+                     height="262">
+            </a>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Recent Publications -->
+{% if publications %}
+<section class="section-block reveal-stagger" style="--stagger: 3;">
+    <div class="section-head">
+        <h2 class="section-title">{{ t.recent_publications }}</h2>
+        <a href="{{ lang_prefix }}/publications.html" class="section-link">{{ t.view_all }}</a>
+    </div>
+
+    <div class="editorial-list">
+        {% for item in publications %}
+        <article class="editorial-row editorial-row--pub">
+            <div class="editorial-year-rail">{{ item.year }}</div>
+            <div class="editorial-content">
+                <h3 class="editorial-title">
+                    <a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">{{ item.title }}</a>
+                </h3>
+                <p class="editorial-authors">{{ item.authors }}</p>
+                <p class="editorial-journal">{{ item.journal }}</p>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
 {% endblock %}

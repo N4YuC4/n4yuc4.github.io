@@ -1,34 +1,56 @@
+{% macro external_link_icon(class_name='ext-icon') %}
+<svg class="{{ class_name }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M7 17L17 7M9 7h8v8"></path>
+</svg>
+{% endmacro %}
+
 {% macro social_links_list(links, variant='icon') %}
+{% if variant == 'directory' %}
+<div class="social-directory">
+    {% for link in links %}
+    <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" class="social-directory-link">
+        <span class="social-directory-main">
+            <span class="social-directory-icon" aria-hidden="true">
+                {% if link.isImg %}
+                <img src="{{ link.imgUrl }}" alt="" width="18" height="18" class="social-icon-img">
+                {% else %}
+                <svg class="social-icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    {% if link.svgCircle %}<circle cx="12" cy="12" r="10"></circle>{% endif %}
+                    <path {% if not link.svgCircle %}fill-rule="evenodd"{% endif %} d="{{ link.svgPath }}"></path>
+                </svg>
+                {% endif %}
+            </span>
+            <span class="social-directory-meta">
+                <span class="social-directory-name">{{ link.platform }}</span>
+                <span class="social-directory-handle">{{ link.display }}</span>
+            </span>
+        </span>
+        {{ external_link_icon('social-directory-arrow') }}
+    </a>
+    {% endfor %}
+</div>
+{% else %}
 {% for link in links %}
-<a href="{{ link.url }}" target="_blank" rel="noopener noreferrer"
-   class="{% if variant == 'card' %}group relative p-3 bg-gray-100 rounded-full hover:bg-gradient-to-r hover:from-cyan-600 hover:to-sky-600 transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1{% else %}text-sky-400 hover:text-sky-300 transition duration-300{% endif %}"
-   aria-label="{{ link.platform }} Profile">
+<a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" class="social-icon-link" aria-label="{{ link.platform }}">
     {% if link.isImg %}
-    <span class="flex {% if variant == 'card' %}w-6 h-6{% else %}w-8 h-8{% endif %} items-center justify-center overflow-hidden">
-        <img src="{{ link.imgUrl }}" alt="{{ link.platform }} logo" class="max-w-full max-h-full object-contain{% if variant == 'card' %} transition-transform duration-300 group-hover:scale-110{% endif %}">
-    </span>
+    <img src="{{ link.imgUrl }}" alt="" width="20" height="20" class="social-icon-img" aria-hidden="true">
     {% else %}
-    <svg class="{% if variant == 'card' %}w-6 h-6 fill-current text-gray-700 group-hover:text-white transition-colors duration-300{% else %}w-8 h-8{% endif %}"
-         fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        {% if link.svgCircle %}<circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="0" fill="currentColor"></circle>{% endif %}
+    <svg class="social-icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        {% if link.svgCircle %}<circle cx="12" cy="12" r="10"></circle>{% endif %}
         <path {% if not link.svgCircle %}fill-rule="evenodd"{% endif %} d="{{ link.svgPath }}"></path>
     </svg>
     {% endif %}
-    {% if variant == 'card' %}
-    <span class="absolute -bottom-10 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap z-20 pointer-events-none">
-        {{ link.platform }}
-    </span>
-    {% endif %}
 </a>
 {% endfor %}
+{% endif %}
 {% endmacro %}
 
-{% macro cv_download_button(size='normal') %}
+{% macro cv_download_button(variant='primary', size='normal') %}
 <a href="{{ lang_prefix }}/Nazmi-Yucel-Can_CV_{{ lang | upper }}.pdf" download
-   class="inline-flex items-center gap-2 {% if size == 'small' %}px-5 py-2.5 text-sm font-semibold{% else %}px-6 py-3 font-bold{% endif %} bg-gradient-to-r from-cyan-500 to-cyan-600 text-gray-900 border border-cyan-400 rounded-full hover:from-cyan-400 hover:to-cyan-500 hover:text-black transition-all duration-300 shadow-lg hover:shadow-cyan-500/30">
-    <svg class="w-{% if size == 'small' %}4{% else %}5{% endif %} h-{% if size == 'small' %}4{% else %}5{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+   class="btn {% if variant == 'secondary' %}btn-secondary{% else %}btn-primary{% endif %}{% if size == 'small' %} btn-sm{% endif %}">
+    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
     </svg>
-    {{ t.download_cv }}
+    <span>{{ t.download_cv }}</span>
 </a>
 {% endmacro %}

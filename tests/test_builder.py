@@ -3,7 +3,7 @@ import os
 import tempfile
 import json
 import time
-from build import SiteBuilder, BuildConfig, sync_source_mtime
+from build import SiteBuilder, BuildConfig, FeedFetcher, sync_source_mtime
 
 class TestSiteBuilder(unittest.TestCase):
     def setUp(self):
@@ -148,37 +148,132 @@ class TestSiteBuilder(unittest.TestCase):
 
         home_html = self.builder.env.get_template("home.html").render({
             **base_context,
-            "about": {"title": "About Me", "profileImageUrl": "images/profile.jpg", "content": "Hello world"},
+            "about": {
+                "title": "About Me",
+                "profileImageUrl": "images/profile.jpg",
+                "content": "Hello world",
+                "paragraphs": ["Hello world"],
+            },
             "portfolio": [],
             "posts": [],
             "publications": [],
         })
-        self.assertIn("w-full lg:w-auto min-w-0 flex-1 text-center lg:text-left", home_html)
-        self.assertIn("social-links-row flex flex-wrap justify-center lg:justify-start gap-4", home_html)
+        self.assertIn('class="social-links-row"', home_html)
+        self.assertNotIn("cdn.tailwindcss.com", home_html)
+        self.assertNotIn("font-awesome", home_html)
+        self.assertNotIn("highlight.js", home_html)
+        self.assertEqual(home_html.count("<h1"), 1)
 
         about_html = self.builder.env.get_template("about.html").render({
             **base_context,
-            "data": {"title": "About Me", "profileImageUrl": "images/profile.jpg", "content": "Hello world"},
+            "data": {
+                "title": "About Me",
+                "profileImageUrl": "images/profile.jpg",
+                "content": "Hello world",
+                "paragraphs": ["Hello world"],
+            },
         })
-        self.assertIn("social-links-row mt-8 flex flex-wrap justify-center gap-4 sm:gap-6", about_html)
-        self.assertNotIn("mt-8 flex justify-center space-x-6", about_html)
+        self.assertIn('class="social-links-row"', about_html)
+        self.assertEqual(about_html.count("<h1"), 1)
 
         contact_html = self.builder.env.get_template("contact.html").render({
             **base_context,
             "data": {"title": "Contact", "introText": "Say hi", "otherContactMethodsTitle": "Other"},
         })
-        self.assertIn("social-links-row mt-6 flex flex-wrap justify-center gap-4 sm:gap-6", contact_html)
-        self.assertNotIn("mt-6 flex justify-center space-x-6", contact_html)
-        self.assertIn("break-all", contact_html)
+        self.assertIn("contact-email-link", contact_html)
+        self.assertNotIn('target="_blank" class="contact-email-link"', contact_html)
+        self.assertNotIn('href="mailto:very.long.email.address@example.com" target="_blank"', contact_html)
+        self.assertIn("<h2", contact_html)
+        self.assertLess(contact_html.index("<h2"), contact_html.index("<h3") if "<h3" in contact_html else len(contact_html))
+
+        portfolio_html = self.builder.env.get_template("portfolio.html").render({
+            **base_context,
+            "items": [
+                {
+                    "title": "Sample Project",
+                    "slug": "sample",
+                    "date": "2026",
+                    "imageUrl": "images/portfolio-images/sample.jpg",
+                    "description": "Desc",
+                    "tags": ["Python"],
+                    "links": [],
+                }
+            ],
+            "all_tags": ["Python"],
+        })
+        self.assertIn("<h2", portfolio_html)
+        self.assertNotIn("<h3", portfolio_html)
+
+        publications_html = self.builder.env.get_template("publications.html").render({
+            **base_context,
+            "items": [
+                {
+                    "title": "Sample Paper",
+                    "authors": "Author A",
+                    "year": "2026",
+                    "journal": "Journal",
+                    "abstract": "Abstract",
+                    "link": "https://example.com/paper",
+                }
+            ],
+        })
+        self.assertIn("<h2", publications_html)
+        self.assertNotIn("<h3", publications_html)
+        self.assertIn('rel="noopener noreferrer"', publications_html)
 
         css_path = os.path.join(BuildConfig.STATIC_DIR, "css", "style.css")
         with open(css_path, "r", encoding="utf-8") as f:
             css_content = f.read()
+        self.assertEqual(css_content.count("!important"), 0)
+        self.assertIn("@media (prefers-reduced-motion: reduce)", css_content)
+        self.assertIn("100dvh", css_content)
+        self.assertNotIn("#000000", css_content)
+        self.assertNotIn("flex-wrap: balance", css_content)
         inline_code_block = css_content.split(".prose code:not(pre code)", 1)[1].split("}", 1)[0]
         self.assertIn("overflow-wrap: anywhere", inline_code_block)
         self.assertNotIn("box-decoration-break: clone", inline_code_block)
         code_pseudo_block = css_content.split(".prose code::before,", 1)[1].split("}", 1)[0]
-        self.assertIn("content: none !important", code_pseudo_block)
+        self.assertIn("content: none", code_pseudo_block)
+
+    def test_normalize_detail_headings_and_fenced_langs(self):
+        md = "# Duplicate Title\n\n## Section\n\n```python\ndef hi():\n    return 1\n```\n\n```\n[A] -> [B]\n```"
+        raw_html = self.builder._convert_markdown_to_html(md)
+        self.assertIn('data-lang="python"', raw_html)
+        normalized = SiteBuilder._normalize_detail_headings(raw_html)
+        self.assertNotIn("<h1", normalized)
+        self.assertIn("<h2>Section</h2>", normalized)
+
+        md_two_h1 = "# Main\n\n# Second\n\nBody"
+        norm_two = SiteBuilder._normalize_detail_headings(self.builder._convert_markdown_to_html(md_two_h1))
+        self.assertNotIn("<h1", norm_two)
+        self.assertIn("<h2>Second</h2>", norm_two)
+
+    def test_clean_summary_text_preserves_block_spacing(self):
+        raw = "<h4>Tabular Data</h4><p>While Deep Learning grabs   all the headlines.</p>"
+        cleaned = FeedFetcher._clean_summary_text(raw)
+        self.assertEqual(cleaned, "Tabular Data While Deep Learning grabs all the headlines.")
+
+    def test_prepare_detail_content_toc_ids_table_wrap_and_dedupe_hero(self):
+        md = (
+            "# Title\n\n"
+            "![Hero](/static/images/portfolio-images/sample.jpg)\n\n"
+            "## Mimari & Çözüm\n\n"
+            "### Alt Bölüm\n\n"
+            "| A | B |\n|---|---|\n| 1 | 2 |\n"
+        )
+        raw_html = self.builder._convert_markdown_to_html(md)
+        processed, toc = SiteBuilder._prepare_detail_content(
+            raw_html,
+            hero_image_url="images/portfolio-images/sample.jpg",
+        )
+        self.assertNotIn("<h1", processed)
+        self.assertNotIn("sample.jpg", processed)
+        self.assertIn('class="table-scroll"', processed)
+        self.assertEqual(len(toc), 2)
+        self.assertEqual(toc[0]["id"], "mimari-cozum")
+        self.assertEqual(toc[0]["level"], 2)
+        self.assertEqual(toc[1]["id"], "alt-bolum")
+        self.assertEqual(toc[1]["level"], 3)
 
 if __name__ == '__main__':
     unittest.main()

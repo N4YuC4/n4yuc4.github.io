@@ -31,7 +31,7 @@
       "platform": "Hugging Face",
       "url": "https://huggingface.co/N4YuC4",
       "display": "huggingface.co/N4YuC4",
-      "imgUrl": "https://huggingface.co/front/assets/huggingface_logo-noborder.svg",
+      "imgUrl": "/static/images/social/huggingface.svg",
       "isImg": true
     },
     {
@@ -52,14 +52,14 @@
       "platform": "ORCID",
       "url": "https://orcid.org/0009-0009-5885-7406",
       "display": "orcid.org/0009-0009-5885-7406",
-      "imgUrl": "https://orcid.org/assets/vectors/orcid.logo.icon.svg",
+      "imgUrl": "/static/images/social/orcid.svg",
       "isImg": true
     },
     {
       "platform": "DergiPark",
       "url": "https://dergipark.org.tr/tr/pub/@nayuca",
       "display": "dergipark.org.tr/@nayuca",
-      "imgUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4b/DergiPark_logo.png",
+      "imgUrl": "/static/images/social/dergipark.svg",
       "isImg": true
     }
   ]

@@ -52,6 +52,14 @@ def sync_source_mtime(output_path, *extra_sources):
 class FeedFetcher:
     """Handles fetching and parsing of external RSS feeds."""
     @staticmethod
+    def _clean_summary_text(raw_summary):
+        """Extracts plain text from HTML feed summaries while keeping spacing between blocks."""
+        if not raw_summary:
+            return ''
+        text = BeautifulSoup(raw_summary, 'html.parser').get_text(separator=' ', strip=True)
+        return re.sub(r'\s+', ' ', text).strip()
+
+    @staticmethod
     def fetch_medium_posts(rss_url, max_posts=5):
         print(f"Fetching Medium posts from: {rss_url}")
         feed = feedparser.parse(rss_url)
@@ -79,7 +87,7 @@ class FeedFetcher:
                 'title': entry.get('title', 'Untitled Post'),
                 'link': entry.get('link', '#'),
                 'published': published_date,
-                'summary': entry.get('summary', ''),
+                'summary': FeedFetcher._clean_summary_text(entry.get('summary', '')),
                 'imageUrl': image_url
             })
         print(f"Found {len(posts)} posts.")
@@ -373,9 +381,156 @@ class SiteBuilder:
             print(f"Warning: Error reading {file_path}: {e}")
         return ""
 
+    @staticmethod
+    def _extract_fenced_code_langs(md_content):
+        """Extracts ordered language labels from fenced code blocks in Markdown."""
+        langs = []
+        in_fence = False
+        fence_char = ''
+        fence_len = 0
+        for line in md_content.splitlines():
+            stripped = line.lstrip()
+            if not in_fence:
+                match = re.match(r'^(`{3,}|~{3,})\s*([^\s`~]+)?', stripped)
+                if match:
+                    in_fence = True
+                    fence_char = match.group(1)[0]
+                    fence_len = len(match.group(1))
+                    lang_info = (match.group(2) or '').strip()
+                    langs.append(lang_info.lower())
+            else:
+                if re.match(rf'^{re.escape(fence_char)}{{{fence_len},}}\s*$', stripped):
+                    in_fence = False
+                    fence_char = ''
+                    fence_len = 0
+        return langs
+
+    @staticmethod
+    def _split_paragraphs(text):
+        """Splits plain multi-paragraph text on blank lines while leaving HTML blocks intact."""
+        if not text or '<p' in text.lower():
+            return []
+        return [chunk.strip() for chunk in re.split(r'\n\s*\n', text) if chunk.strip()]
+
+    @staticmethod
+    def _get_image_dimensions(image_path):
+        """Returns (width, height) for a static image path, checking PNG source fallback."""
+        if not image_path:
+            return (None, None)
+        candidates = [os.path.join(BuildConfig.STATIC_DIR, image_path)]
+        if image_path.endswith('.jpg'):
+            candidates.append(os.path.join(BuildConfig.STATIC_DIR, image_path[:-4] + '.png'))
+        for candidate in candidates:
+            if os.path.exists(candidate):
+                try:
+                    from PIL import Image
+                    with Image.open(candidate) as img:
+                        return img.size
+                except Exception:
+                    return (None, None)
+        return (None, None)
+
+    @staticmethod
+    def _normalize_detail_headings(html_content):
+        """Removes a redundant leading H1 and demotes remaining H1 tags to H2 for valid hierarchy."""
+        if not html_content:
+            return html_content
+        soup = BeautifulSoup(html_content, 'html.parser')
+        h1_tags = soup.find_all('h1')
+        if h1_tags:
+            first_heading = soup.find(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
+            if first_heading and first_heading.name == 'h1':
+                h1_tags[0].decompose()
+                h1_tags = h1_tags[1:]
+            for h1_tag in h1_tags:
+                h1_tag.name = 'h2'
+        return str(soup)
+
+    @staticmethod
+    def _slugify_heading(text):
+        """Converts heading text (including Turkish characters) into a clean URL anchor slug."""
+        tr_map = str.maketrans({
+            'ç': 'c', 'Ç': 'c',
+            'ğ': 'g', 'Ğ': 'g',
+            'ı': 'i', 'İ': 'i', 'I': 'i',
+            'ö': 'o', 'Ö': 'o',
+            'ş': 's', 'Ş': 's',
+            'ü': 'u', 'Ü': 'u',
+        })
+        normalized = text.translate(tr_map).lower()
+        slug = re.sub(r'[^a-z0-9]+', '-', normalized).strip('-')
+        return slug or 'section'
+
+    @classmethod
+    def _prepare_detail_content(cls, html_content, hero_image_url=None):
+        """Normalizes headings, strips duplicate hero image, builds TOC, and wraps tables."""
+        normalized_html = cls._normalize_detail_headings(html_content)
+        if not normalized_html:
+            return '', []
+
+        soup = BeautifulSoup(normalized_html, 'html.parser')
+
+        # Drop first body image if it duplicates the page hero image
+        if hero_image_url:
+            normalized_hero = f"/static/{hero_image_url.lstrip('/')}".replace('.png', '.jpg')
+            first_img = soup.find('img')
+            if first_img:
+                src = (first_img.get('src') or '').replace('.png', '.jpg')
+                if src == normalized_hero:
+                    parent = first_img.parent
+                    first_img.decompose()
+                    if parent and parent.name == 'p' and not parent.get_text(strip=True) and not parent.find():
+                        parent.decompose()
+
+        # Assign unique IDs to H2/H3 headings and collect TOC items
+        toc = []
+        used_ids = {}
+        for heading in soup.find_all(['h2', 'h3']):
+            text = heading.get_text(' ', strip=True)
+            if not text:
+                continue
+            base_id = heading.get('id') or cls._slugify_heading(text)
+            count = used_ids.get(base_id, 0) + 1
+            used_ids[base_id] = count
+            unique_id = base_id if count == 1 else f"{base_id}-{count}"
+            heading['id'] = unique_id
+            toc.append({
+                'id': unique_id,
+                'text': text,
+                'level': int(heading.name[1]),
+            })
+
+        # Wrap tables in a keyboard-accessible horizontal scroll container
+        for table in soup.find_all('table'):
+            if table.parent and table.parent.name == 'div' and 'table-scroll' in (table.parent.get('class') or []):
+                continue
+            wrapper = soup.new_tag('div', attrs={
+                'class': 'table-scroll',
+                'tabindex': '0',
+                'role': 'region',
+                'aria-label': 'Scrollable table',
+            })
+            table.wrap(wrapper)
+
+        return str(soup), toc
+
     def _convert_markdown_to_html(self, md_content):
         md_content = re.sub(r'(/static/images/portfolio-images/.*?)\.png', r'\1.jpg', md_content)
-        return markdown.markdown(md_content, extensions=['fenced_code', 'codehilite', 'tables'])
+        fence_langs = self._extract_fenced_code_langs(md_content)
+        html = markdown.markdown(
+            md_content,
+            extensions=['fenced_code', 'codehilite', 'tables'],
+            extension_configs={'codehilite': {'guess_lang': False, 'css_class': 'codehilite'}},
+        )
+        if fence_langs:
+            soup = BeautifulSoup(html, 'html.parser')
+            code_blocks = soup.find_all('div', class_='codehilite')
+            if len(code_blocks) == len(fence_langs):
+                for block, lang_label in zip(code_blocks, fence_langs):
+                    if lang_label:
+                        block['data-lang'] = lang_label
+                html = str(soup)
+        return html
 
     def render_template(self, template_name, output_path, context=None, sources=None, output_dir=BuildConfig.BUILD_DIR):
         if context is None:
@@ -457,7 +612,7 @@ class SiteBuilder:
         for page_key, page_data, section_id, data_json, content_md in legal_pages:
             if page_data and 'contentFile' in page_data:
                 md_content = self._read_md_file(content_md)
-                html_content = self._convert_markdown_to_html(md_content)
+                html_content = self._normalize_detail_headings(self._convert_markdown_to_html(md_content))
                 render_lang_template('_legal_page.html', f'{page_key}.html', {
                     'data': {'title': page_data.get('title', 'Legal Page'), 'content': html_content},
                     'section_id': section_id,
@@ -479,7 +634,11 @@ class SiteBuilder:
                     full_md_path = fallback_path
                     
                 portfolio_md_content = self._read_md_file(full_md_path)
-                item['content'] = self._convert_markdown_to_html(portfolio_md_content)
+                raw_html = self._convert_markdown_to_html(portfolio_md_content)
+                item['content'], item['toc'] = self._prepare_detail_content(
+                    raw_html,
+                    hero_image_url=item.get('imageUrl'),
+                )
                 
                 item_seo = seo_data.get('portfolio', {}).copy()
                 item_seo['title'] = f"{item.get('title', 'Project')} - N4YuC4"
@@ -515,13 +674,23 @@ class SiteBuilder:
         social_links = self._read_json_file(get_file('socialLinks.json')) or {}
         portfolio_items = self._read_json_file(get_file('portfolioItems.json')) or []
 
-        # Remap PNG image paths to progressive JPEG
+        # Remap PNG image paths to progressive JPEG and attach intrinsic dimensions
         if about_data.get('profileImageUrl'):
             about_data['profileImageUrl'] = self._remap_image_to_jpg(about_data['profileImageUrl'])
+            pw, ph = self._get_image_dimensions(about_data['profileImageUrl'])
+            if pw and ph:
+                about_data['profileImageWidth'] = pw
+                about_data['profileImageHeight'] = ph
+        if about_data.get('content'):
+            about_data['paragraphs'] = self._split_paragraphs(about_data['content'])
 
         all_tags = []
         for item in portfolio_items:
             item['imageUrl'] = self._remap_image_to_jpg(item.get('imageUrl', ''))
+            iw, ih = self._get_image_dimensions(item['imageUrl'])
+            if iw and ih:
+                item['imageWidth'] = iw
+                item['imageHeight'] = ih
             raw_tech = item.get('techStack', '')
             item['tags'] = [t.strip() for t in raw_tech.split(',') if t.strip()]
             for tag in item['tags']:

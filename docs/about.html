@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
     <meta charset="UTF-8">
@@ -10,14 +10,30 @@
     <meta name="description" content="Learn more about Nazmi Yücel Çan's background, engineering experience, and work on Python backend services and local AI systems.">
     <meta name="keywords" content="who is n4yuc4, Nazmi Yücel Çan, about, backend engineer, AI systems engineer, resume">
     <meta name="author" content="Nazmi Yücel Çan">
+
     <!-- Canonical and Multilingual SEO -->
     <link rel="canonical" href="https://n4yuc4.github.io/about.html">
     <link rel="alternate" hreflang="en" href="https://n4yuc4.github.io/about.html">
     <link rel="alternate" hreflang="tr" href="https://n4yuc4.github.io/tr/about.html">
     <link rel="alternate" hreflang="x-default" href="https://n4yuc4.github.io/about.html">
 
-    <!-- View Transitions API for seamless page transitions -->
+    <!-- View Transitions API -->
     <meta name="view-transition" content="same-origin">
+
+    <!-- Prevent theme flash before stylesheet paints -->
+    <script>
+        (function () {
+            try {
+                var stored = localStorage.getItem('theme');
+                var theme = stored === 'light' || stored === 'dark'
+                    ? stored
+                    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+                document.documentElement.dataset.theme = theme;
+            } catch (e) {
+                document.documentElement.dataset.theme = 'dark';
+            }
+        })();
+    </script>
 
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
@@ -65,34 +81,13 @@
     <meta name="twitter:description" content="Learn more about Nazmi Yücel Çan's background, engineering experience, and work on Python backend services and local AI systems.">
     <meta name="twitter:image" content="https://n4yuc4.github.io/static/images/og-cover.png">
 
-    <!-- Tailwind CSS CDN and Typography Plugin -->
-    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    typography: {
-                        DEFAULT: {
-                            css: {
-                                maxWidth: '100%',
-                            },
-                        },
-                    },
-                },
-            },
-        }
-    </script>
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
-        crossorigin="anonymous" referrerpolicy="no-referrer" />
-    
-    <!-- Google Fonts -->
+    <!-- Google Fonts: Geist + Geist Mono (supports Latin-Ext / Turkish) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- External CSS -->
-    <link rel="stylesheet" href="/static/css/style.css?v=28459530">
+    <!-- Compiled Stylesheet -->
+    <link rel="stylesheet" href="/static/css/style.css?v=eec04554">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/static/images/icon.svg">
@@ -102,68 +97,86 @@
     <link rel="shortcut icon" href="/static/images/icon-32.png">
 
     <!-- Google Search Console Verification -->
-    <meta name="google-site-verification" content="g34xvCdWWaT9GpwC59QGEXDgzUx8oqQ_O9i_ZnvX4cM" />
+    <meta name="google-site-verification" content="g34xvCdWWaT9GpwC59QGEXDgzUx8oqQ_O9i_ZnvX4cM">
 </head>
 
-<body class="flex flex-col min-h-screen">
+<body class="site-shell">
     <!-- Skip to Content Link (WCAG 2.4.1) -->
-    <a href="#content-area" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-sky-400 focus:text-slate-950 focus:font-bold focus:rounded-md focus:shadow-xl focus:outline-none">
+    <a href="#content-area" class="skip-link">
         Skip to main content
     </a>
 
+    <!-- Scroll Sentinel for IntersectionObserver -->
+    <div id="scroll-sentinel" class="scroll-sentinel" aria-hidden="true"></div>
+
     <!-- Header Section -->
-    <header id="main-header"
-        class="main-header text-white p-4 md:p-6 rounded-b-xl sticky top-0 z-50">
-        <div class="container mx-auto flex flex-row justify-between items-center w-full">
-            <a href="/index.html" class="inline-block" aria-label="N4YuC4 Home">
-                <span class="header-title text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-0">
-                    <span id="header-title-text">N4YuC4</span><span class="blinking-cursor">_</span>
-                </span>
+    <header id="main-header" class="site-header">
+        <div class="site-container header-inner">
+            <a href="/index.html" class="brand-link" aria-label="N4YuC4">
+                <img src="/static/images/logo-dark.svg" alt="" width="28" height="28" class="brand-logo brand-logo--dark" aria-hidden="true">
+                <img src="/static/images/logo-light.svg" alt="" width="28" height="28" class="brand-logo brand-logo--light" aria-hidden="true">
+                <span class="brand-wordmark">N4YuC4</span>
             </a>
 
-            <!-- Hamburger Menu Button (Mobile view only) -->
-            <button id="hamburger-button" popovertarget="mobile-menu-overlay" popovertargetaction="show" class="hamburger-button block lg:hidden p-2 text-2xl" aria-label="Open Navigation Menu" aria-expanded="false" aria-controls="mobile-menu-overlay">
-                <i class="fas fa-bars" aria-hidden="true"></i>
-            </button>
-
-            <!-- Desktop Navigation Menu -->
-            <nav id="desktop-nav" class="hidden lg:flex items-center" aria-label="Desktop Navigation">
-                <ul class="flex flex-col lg:flex-row space-y-3 lg:space-y-0 lg:space-x-4 xl:space-x-8 text-lg xl:text-xl items-center">
-                    <li><a href="/index.html" id="nav-home"
-                            class="header-nav-link block text-white hover:text-sky-200 transition duration-300 font-semibold border-b-2 border-transparent hover:border-sky-200 pb-1 whitespace-nowrap">Home</a></li>
-                    <li><a href="/blog.html" id="nav-blog"
-                            class="header-nav-link block text-white hover:text-sky-200 transition duration-300 font-semibold border-b-2 border-transparent hover:border-sky-200 pb-1 whitespace-nowrap">Blog</a>
-                    </li>
-                    <li><a href="/portfolio.html" id="nav-portfolio"
-                            class="header-nav-link block text-white hover:text-sky-200 transition duration-300 font-semibold border-b-2 border-transparent hover:border-sky-200 pb-1 whitespace-nowrap">Portfolio</a>
-                    </li>
-                    <li><a href="/publications.html" id="nav-publications"
-                            class="header-nav-link block text-white hover:text-sky-200 transition duration-300 font-semibold border-b-2 border-transparent hover:border-sky-200 pb-1 whitespace-nowrap">Publications</a>
-                    </li>
-                    <li><a href="/about.html" id="nav-about"
-                            class="header-nav-link block text-white hover:text-sky-200 transition duration-300 font-semibold border-b-2 border-transparent hover:border-sky-200 pb-1 whitespace-nowrap">About</a>
-                    </li>
-                    <li><a href="/contact.html" id="nav-contact"
-                            class="header-nav-link block text-white hover:text-sky-200 transition duration-300 font-semibold border-b-2 border-transparent hover:border-sky-200 pb-1 whitespace-nowrap">Contact</a>
-                    </li>
-                    <!-- Language Selector Toggle -->
-                    <li class="flex items-center space-x-1 text-sm font-semibold border-l border-white/20 pl-3 ml-2">
-                        <a href="/about.html" hreflang="en" class="inline-flex items-center justify-center min-w-[36px] py-1 px-1.5 rounded text-sky-400 font-bold" aria-label="English Version">EN</a>
-                        <span class="text-white/30">|</span>
-                        <a href="/tr/about.html" hreflang="tr" class="inline-flex items-center justify-center min-w-[36px] py-1 px-1.5 rounded text-slate-300 hover:text-white transition" aria-label="Türkçe Sürüm">TR</a>
-                    </li>
+            <!-- Desktop Navigation -->
+            <nav id="desktop-nav" class="desktop-nav" aria-label="Primary Navigation">
+                <ul class="nav-list">
+                    <li><a href="/index.html" id="nav-home" class="nav-link">Home</a></li>
+                    <li><a href="/blog.html" id="nav-blog" class="nav-link">Blog</a></li>
+                    <li><a href="/portfolio.html" id="nav-portfolio" class="nav-link">Portfolio</a></li>
+                    <li><a href="/publications.html" id="nav-publications" class="nav-link">Publications</a></li>
+                    <li><a href="/about.html" id="nav-about" class="nav-link">About</a></li>
+                    <li><a href="/contact.html" id="nav-contact" class="nav-link">Contact</a></li>
                 </ul>
+
+                <div class="header-controls">
+                    <button type="button" id="theme-toggle" class="icon-btn" data-theme-toggle aria-label="Toggle color theme" aria-pressed="false">
+                        <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                        </svg>
+                        <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+
+                    <div class="lang-switcher" role="group" aria-label="Language">
+                        <a href="/about.html" hreflang="en" class="lang-link is-active" aria-current="true" aria-label="English">EN</a>
+                        <a href="/tr/about.html" hreflang="tr" class="lang-link"  aria-label="Türkçe">TR</a>
+                    </div>
+                </div>
             </nav>
+
+            <!-- Mobile Controls -->
+            <div class="mobile-actions">
+                <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle color theme" aria-pressed="false">
+                    <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                <button type="button" id="hamburger-button" popovertarget="mobile-menu-overlay" popovertargetaction="show" class="icon-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-menu-overlay">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 7h16M4 12h16M4 17h16"></path>
+                    </svg>
+                </button>
+            </div>
         </div>
     </header>
 
     <!-- Mobile Menu Overlay -->
-    <div id="mobile-menu-overlay" popover="auto" class="mobile-menu-overlay hidden lg:hidden">
-        <button id="close-mobile-menu" popovertarget="mobile-menu-overlay" popovertargetaction="hide" class="close-button" aria-label="Close Navigation Menu">
-            <i class="fas fa-times" aria-hidden="true"></i>
+    <div id="mobile-menu-overlay" popover="auto" class="mobile-menu-overlay">
+        <button type="button" id="close-mobile-menu" popovertarget="mobile-menu-overlay" popovertargetaction="hide" class="mobile-close-btn" aria-label="Close navigation menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18"></path>
+            </svg>
         </button>
-        <nav aria-label="Mobile Navigation" class="w-full text-center">
-            <ul>
+
+        <nav aria-label="Mobile Navigation" class="mobile-nav">
+            <ul class="mobile-nav-list">
                 <li><a href="/index.html" id="mobile-nav-home" class="mobile-nav-link">Home</a></li>
                 <li><a href="/blog.html" id="mobile-nav-blog" class="mobile-nav-link">Blog</a></li>
                 <li><a href="/portfolio.html" id="mobile-nav-portfolio" class="mobile-nav-link">Portfolio</a></li>
@@ -172,139 +185,122 @@
                 <li><a href="/contact.html" id="mobile-nav-contact" class="mobile-nav-link">Contact</a></li>
             </ul>
         </nav>
-        <!-- Mobile Language Selector Toggle -->
-        <div class="flex justify-center space-x-4 mt-8 text-xl font-semibold border-t border-white/10 pt-6">
-            <a href="/about.html" hreflang="en" aria-label="English Version" class="p-2 text-sky-400 font-bold">EN</a>
-            <span class="text-white/20 self-center">|</span>
-            <a href="/tr/about.html" hreflang="tr" aria-label="Türkçe Sürüm" class="p-2 text-slate-400 hover:text-white transition">TR</a>
+
+        <div class="mobile-menu-footer">
+            <div class="lang-switcher" role="group" aria-label="Language">
+                <a href="/about.html" hreflang="en" class="lang-link is-active" aria-current="true" aria-label="English">EN</a>
+                <a href="/tr/about.html" hreflang="tr" class="lang-link"  aria-label="Türkçe">TR</a>
+            </div>
         </div>
     </div>
 
     <!-- Main Content Area -->
-    <main id="content-area" class="container mx-auto my-6 md:my-12 p-4 md:p-6 lg:p-8 flex-grow">
+    <main id="content-area" class="site-container site-main">
         
-<section id="about-section" class="container mx-auto p-6 md:p-8 cyber-card rounded-xl shadow-lg border border-slate-800/80 flex-grow">
-    <div class="max-w-3xl mx-auto text-center min-w-0">
-    <img src="/static/images/profile.jpg" alt="User profile picture" fetchpriority="high" decoding="async" class="rounded-full w-40 max-w-full aspect-square h-auto object-cover mx-auto mb-6 shadow-md border-2 border-slate-700/80 ring-4 ring-sky-500/10">
-        <h1 class="text-3xl md:text-5xl font-bold text-slate-100 mb-6">About Me</h1>
-        <div class="text-lg text-gray-700 leading-relaxed content-area-text">
-            Hi! I'm Nazmi Yücel Çan. I am an Information Systems and Technologies graduate and a Backend & AI Systems Engineer focused on building end-to-end Python services and local inference pipelines with FastAPI, Docker, Linux, CI/CD, and pytest.
-
-Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document extraction microservice that turns invoices, contracts, and forms into schema-validated JSON with verified page citations—pairing Hybrid Visual RAG with a quantized multimodal LLM within 8 GB VRAM (81.0% citation accuracy, 71.4% F1 / +44 pts on 50+ page ExtractBench docs, verified with hermetic pytest unit tests and GitHub Actions CI/CD). During my internship at Deep Think Technology, I designed the PyQt5 desktop UI, core system architecture, asynchronous multithreading pipeline, and HikRobot MVS camera SDK integration for an industrial Apple Detection and Quality Analysis System, integrating teammates' YOLOv8-seg and CIEDE2000 modules. I also developed Zettelkasten AI Notes (Pupilica AI Hackathon Top 10 Finalist) with a Two-Tier Vector RAG pool, CPU cross-encoder reranking, Vulkan-accelerated local GGUF models, and pytest unit tests; shrank mT5-small 5x (500 MB to 100 MB) via 8-bit LoRA and INT8 ONNX Runtime quantization; built an Arduino Leonardo TinyML power monitor; and co-authored a peer-reviewed paper in El-Cezeri Journal of Science and Engineering (2026) on attention-based deep learning models for camouflaged object detection.
+<section id="about-section" class="about-grid reveal-stagger" style="--stagger: 0;">
+    <aside class="about-rail">
+        <div class="portrait-frame">
+            <img src="/static/images/profile.jpg"
+                 alt="Nazmi Yücel Çan"
+                 fetchpriority="high"
+                 decoding="async"
+                 width="2048"
+                 height="2048">
         </div>
-        <div class="social-links-row mt-8 flex flex-wrap justify-center gap-4 sm:gap-6">
+
+        <div class="social-links-row">
             
 
-<a href="https://github.com/N4YuC4" target="_blank" rel="noopener noreferrer"
-   class="text-sky-400 hover:text-sky-300 transition duration-300"
-   aria-label="GitHub Profile">
+
+<a href="https://github.com/N4YuC4" target="_blank" rel="noopener noreferrer" class="social-icon-link" aria-label="GitHub">
     
-    <svg class="w-8 h-8"
-         fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <svg class="social-icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         
         <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.47.087.674-.215.674-.477 0-.237-.01-1.033-.015-1.996-2.783.606-3.371-1.33-3.371-1.33-.454-1.155-1.11-1.463-1.11-1.463-.905-.62.068-.606.068-.606 1.002.07 1.529 1.03 1.529 1.03.89 1.53 2.34 1.092 2.91.834.091-.647.35-1.092.637-1.34-2.22-.253-4.555-1.113-4.555-4.954 0-1.096.39-1.99 1.029-2.697-.103-.253-.447-1.273.098-2.66 0 0 .84-.27 2.75 1.025A9.428 9.043 0 0112 6.844c.85.004 1.7.11 2.494.323 1.91-1.295 2.75-1.025 2.75-1.025.546 1.387.202 2.407.099 2.66.64.707 1.028 1.601 1.028 2.697 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.34-.012 2.417-.012 2.747 0 .265.203.567.678.47C20.147 20.2 23 16.446 23 12.017 23 6.484 18.522 2 12 2z"></path>
     </svg>
     
-    
 </a>
 
-<a href="https://www.linkedin.com/in/n4yuc4/" target="_blank" rel="noopener noreferrer"
-   class="text-sky-400 hover:text-sky-300 transition duration-300"
-   aria-label="LinkedIn Profile">
+<a href="https://www.linkedin.com/in/n4yuc4/" target="_blank" rel="noopener noreferrer" class="social-icon-link" aria-label="LinkedIn">
     
-    <svg class="w-8 h-8"
-         fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <svg class="social-icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         
         <path fill-rule="evenodd" d="M19 0h-14c-2.76 0-5 2.24-5 5v14c0 2.76 2.24 5 5 5h14c2.76 0 5-2.24 5-5v-14c0-2.76-2.24-5-5-5zm-11 19h-3v-9h3v9zm-1.5-10.28c-.97 0-1.75-.79-1.75-1.75s.78-1.75 1.75-1.75 1.75.79 1.75 1.75-.78 1.75-1.75 1.75zm13.5 10.28h-3v-4.5c0-1.08-.02-2.47-1.5-2.47-1.5 0-1.73 1.17-1.73 2.39v4.58h-3v-9h2.89v1.23h.04c.4-.76 1.38-1.56 2.84-1.56 3.04 0 3.6 2 3.6 4.59v4.74z"></path>
     </svg>
     
-    
 </a>
 
-<a href="https://www.kaggle.com/n4yuc4" target="_blank" rel="noopener noreferrer"
-   class="text-sky-400 hover:text-sky-300 transition duration-300"
-   aria-label="Kaggle Profile">
+<a href="https://www.kaggle.com/n4yuc4" target="_blank" rel="noopener noreferrer" class="social-icon-link" aria-label="Kaggle">
     
-    <svg class="w-8 h-8"
-         fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <svg class="social-icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         
         <path fill-rule="evenodd" d="M4 2a1 1 0 0 1 1 1v8.586l5.293-5.293a1 1 0 1 1 1.414 1.414L6.414 13l5.293 5.293a1 1 0 0 1-1.414 1.414L5 14.414V21a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1z"></path>
     </svg>
     
+</a>
+
+<a href="https://huggingface.co/N4YuC4" target="_blank" rel="noopener noreferrer" class="social-icon-link" aria-label="Hugging Face">
+    
+    <img src="/static/images/social/huggingface.svg" alt="" width="20" height="20" class="social-icon-img" aria-hidden="true">
     
 </a>
 
-<a href="https://huggingface.co/N4YuC4" target="_blank" rel="noopener noreferrer"
-   class="text-sky-400 hover:text-sky-300 transition duration-300"
-   aria-label="Hugging Face Profile">
+<a href="https://medium.com/@n4yuc4" target="_blank" rel="noopener noreferrer" class="social-icon-link" aria-label="Medium">
     
-    <span class="flex w-8 h-8 items-center justify-center overflow-hidden">
-        <img src="https://huggingface.co/front/assets/huggingface_logo-noborder.svg" alt="Hugging Face logo" class="max-w-full max-h-full object-contain">
-    </span>
-    
-    
-</a>
-
-<a href="https://medium.com/@n4yuc4" target="_blank" rel="noopener noreferrer"
-   class="text-sky-400 hover:text-sky-300 transition duration-300"
-   aria-label="Medium Profile">
-    
-    <svg class="w-8 h-8"
-         fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <svg class="social-icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         
         <path fill-rule="evenodd" d="M13.54 12a6.8 6.8 0 01-6.77 6.82A6.8 6.8 0 010 12a6.8 6.8 0 016.77-6.82A6.8 6.8 0 0113.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"></path>
     </svg>
     
-    
 </a>
 
-<a href="https://x.com/N4YuC4" target="_blank" rel="noopener noreferrer"
-   class="text-sky-400 hover:text-sky-300 transition duration-300"
-   aria-label="X Profile">
+<a href="https://x.com/N4YuC4" target="_blank" rel="noopener noreferrer" class="social-icon-link" aria-label="X">
     
-    <svg class="w-8 h-8"
-         fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <svg class="social-icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         
         <path fill-rule="evenodd" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
     </svg>
     
+</a>
+
+<a href="https://orcid.org/0009-0009-5885-7406" target="_blank" rel="noopener noreferrer" class="social-icon-link" aria-label="ORCID">
+    
+    <img src="/static/images/social/orcid.svg" alt="" width="20" height="20" class="social-icon-img" aria-hidden="true">
     
 </a>
 
-<a href="https://orcid.org/0009-0009-5885-7406" target="_blank" rel="noopener noreferrer"
-   class="text-sky-400 hover:text-sky-300 transition duration-300"
-   aria-label="ORCID Profile">
+<a href="https://dergipark.org.tr/tr/pub/@nayuca" target="_blank" rel="noopener noreferrer" class="social-icon-link" aria-label="DergiPark">
     
-    <span class="flex w-8 h-8 items-center justify-center overflow-hidden">
-        <img src="https://orcid.org/assets/vectors/orcid.logo.icon.svg" alt="ORCID logo" class="max-w-full max-h-full object-contain">
-    </span>
-    
+    <img src="/static/images/social/dergipark.svg" alt="" width="20" height="20" class="social-icon-img" aria-hidden="true">
     
 </a>
 
-<a href="https://dergipark.org.tr/tr/pub/@nayuca" target="_blank" rel="noopener noreferrer"
-   class="text-sky-400 hover:text-sky-300 transition duration-300"
-   aria-label="DergiPark Profile">
-    
-    <span class="flex w-8 h-8 items-center justify-center overflow-hidden">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/4/4b/DergiPark_logo.png" alt="DergiPark logo" class="max-w-full max-h-full object-contain">
-    </span>
-    
-    
-</a>
 
 
         </div>
-        <div class="mt-8 flex justify-center">
-            
+
+        
 <a href="/Nazmi-Yucel-Can_CV_EN.pdf" download
-   class="inline-flex items-center gap-2 px-6 py-3 font-bold bg-gradient-to-r from-cyan-500 to-cyan-600 text-gray-900 border border-cyan-400 rounded-full hover:from-cyan-400 hover:to-cyan-500 hover:text-black transition-all duration-300 shadow-lg hover:shadow-cyan-500/30">
-    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+   class="btn btn-primary">
+    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
     </svg>
-    Download CV (PDF)
+    <span>Download CV (PDF)</span>
 </a>
 
+    </aside>
+
+    <div class="about-body">
+        <p class="eyebrow">Backend & AI Systems Engineer</p>
+        <h1 class="page-title">About Me</h1>
+        <div class="about-paragraphs">
+            
+                
+                <p>Hi! I'm Nazmi Yücel Çan. I am an Information Systems and Technologies graduate and a Backend & AI Systems Engineer focused on building end-to-end Python services and local inference pipelines with FastAPI, Docker, Linux, CI/CD, and pytest.</p>
+                
+                <p>Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document extraction microservice that turns invoices, contracts, and forms into schema-validated JSON with verified page citations—pairing Hybrid Visual RAG with a quantized multimodal LLM within 8 GB VRAM (81.0% citation accuracy, 71.4% F1 / +44 pts on 50+ page ExtractBench docs, verified with hermetic pytest unit tests and GitHub Actions CI/CD). During my internship at Deep Think Technology, I designed the PyQt5 desktop UI, core system architecture, asynchronous multithreading pipeline, and HikRobot MVS camera SDK integration for an industrial Apple Detection and Quality Analysis System, integrating teammates' YOLOv8-seg and CIEDE2000 modules. I also developed Zettelkasten AI Notes (Pupilica AI Hackathon Top 10 Finalist) with a Two-Tier Vector RAG pool, CPU cross-encoder reranking, Vulkan-accelerated local GGUF models, and pytest unit tests; shrank mT5-small 5x (500 MB to 100 MB) via 8-bit LoRA and INT8 ONNX Runtime quantization; built an Arduino Leonardo TinyML power monitor; and co-authored a peer-reviewed paper in El-Cezeri Journal of Science and Engineering (2026) on attention-based deep learning models for camouflaged object detection.</p>
+                
+            
         </div>
     </div>
 </section>
@@ -312,21 +308,18 @@ Most recently, I built DocNeedle, a 100% local, zero-disk, air-gapped document e
     </main>
 
     <!-- Footer Section -->
-    <footer class="bg-gray-900 text-white p-8 mt-12 rounded-t-xl">
-        <div class="container mx-auto text-center">
-            <p class="text-lg">&copy; 2025-2026 N4YuC4. All Rights Reserved.</p>
-            <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-md">
-                <a href="/privacy.html" class="text-sky-400 hover:text-sky-200 transition duration-300 font-medium"
-                    id="footer-privacy-link">Privacy Policy</a>
-                <a href="/terms.html" class="text-sky-400 hover:text-sky-200 transition duration-300 font-medium"
-                    id="footer-terms-link">Terms of Use</a>
+    <footer class="site-footer">
+        <div class="site-container footer-inner">
+            <p>&copy; 2025-2026 N4YuC4. All Rights Reserved.</p>
+            <div class="footer-links">
+                <a href="/privacy.html" class="footer-link" id="footer-privacy-link">Privacy Policy</a>
+                <a href="/terms.html" class="footer-link" id="footer-terms-link">Terms of Use</a>
             </div>
         </div>
     </footer>
 
-    <!-- Main JavaScript file (with type="module") -->
-    <script type="module" src="/static/js/main.js?v=49a95732"></script>
-
+    <!-- Main JavaScript Module -->
+    <script type="module" src="/static/js/main.js?v=8c85189b"></script>
 </body>
 
 </html>
