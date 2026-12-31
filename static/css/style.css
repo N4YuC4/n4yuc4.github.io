@@ -317,6 +317,11 @@
         }
     }
 
+    @keyframes brand-cursor-blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
         html {
             scroll-behavior: auto;
@@ -443,6 +448,31 @@
 
     .brand-link:hover {
         color: var(--text-primary);
+    }
+
+    .brand-wordmark {
+        display: inline-flex;
+        align-items: baseline;
+    }
+
+    .brand-cursor {
+        display: inline-block;
+        margin-left: 0.1em;
+        font-family: var(--font-mono);
+        font-weight: 500;
+        letter-spacing: 0;
+        color: var(--accent);
+        transition: color var(--dur-fast) ease;
+    }
+
+    .brand-link:hover .brand-cursor {
+        color: var(--accent-strong);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .brand-cursor {
+            animation: brand-cursor-blink 1s step-end infinite;
+        }
     }
 
     .brand-logo {

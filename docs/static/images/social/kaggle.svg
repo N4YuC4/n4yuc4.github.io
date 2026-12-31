@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" fill="none" role="img" aria-label="Kaggle">
+  <defs>
+    <clipPath id="kg-clip">
+      <rect width="192" height="192" rx="39"/>
+    </clipPath>
+    <radialGradient id="kg-tl" cx="12%" cy="14%" r="68%">
+      <stop offset="0%" stop-color="#FEC722"/>
+      <stop offset="50%" stop-color="#F8D059" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#F8D059" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="kg-tr" cx="92%" cy="14%" r="66%">
+      <stop offset="0%" stop-color="#EFE2C8"/>
+      <stop offset="100%" stop-color="#EFE2C8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="kg-bl" cx="12%" cy="94%" r="68%">
+      <stop offset="0%" stop-color="#DBF3E2"/>
+      <stop offset="45%" stop-color="#E0EEC7" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#DBF3E2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="kg-br" cx="92%" cy="92%" r="60%">
+      <stop offset="0%" stop-color="#FADD88" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#FADD88" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#kg-clip)">
+    <rect width="192" height="192" fill="#F4D980"/>
+    <rect width="192" height="192" fill="url(#kg-tl)"/>
+    <rect width="192" height="192" fill="url(#kg-tr)"/>
+    <rect width="192" height="192" fill="url(#kg-bl)"/>
+    <rect width="192" height="192" fill="url(#kg-br)"/>
+  </g>
+  <path fill="#1F1F1F" transform="translate(53 32.5) scale(0.5336)" d="M122.97,238h50.81l-80.36-68.21c-6.68-5.34-10.68-10.56-10.68-17.69s4-12.34,10.68-17.69l80.36-68.31h-50.81l-58.22,49.62c-9.53,8.01-14.68,8.46-18.24,8.46-7.12,0-12.7-5.34-12.7-13.8V0H0v237.99h33.81v-44.18c0-8.46,5.58-13.8,12.7-13.8,3.56,0,8.71.45,18.24,8.46l58.22,49.52Z"/>
+</svg>

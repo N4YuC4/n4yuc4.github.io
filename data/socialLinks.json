@@ -24,8 +24,8 @@
       "platform": "Kaggle",
       "url": "https://www.kaggle.com/n4yuc4",
       "display": "kaggle.com/n4yuc4",
-      "svgPath": "M4 2a1 1 0 0 1 1 1v8.586l5.293-5.293a1 1 0 1 1 1.414 1.414L6.414 13l5.293 5.293a1 1 0 0 1-1.414 1.414L5 14.414V21a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1z",
-      "svgCircle": false
+      "imgUrl": "/static/images/social/kaggle.svg",
+      "isImg": true
     },
     {
       "platform": "Hugging Face",
