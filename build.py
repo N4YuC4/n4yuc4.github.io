@@ -240,9 +240,12 @@ class SiteBuilder:
 
     @staticmethod
     def _remap_image_to_jpg(image_path):
-        """Remaps PNG image path references to build-optimized JPEG versions."""
-        if image_path and image_path.endswith('.png'):
-            return image_path[:-4] + '.jpg'
+        """Remaps PNG/JPEG image path references to build-optimized JPG versions."""
+        if image_path:
+            if image_path.endswith('.png'):
+                return image_path[:-4] + '.jpg'
+            if image_path.endswith('.jpeg'):
+                return image_path[:-5] + '.jpg'
         return image_path
 
     @staticmethod
@@ -305,16 +308,16 @@ class SiteBuilder:
         try:
             from PIL import Image
             # Optimize profile image as progressive JPEG
-            profile_img_src = os.path.join(BuildConfig.STATIC_DIR, 'images', 'profile.png')
+            profile_img_src = os.path.join(BuildConfig.STATIC_DIR, 'images', 'profile.jpeg')
             profile_img_target = os.path.join(BuildConfig.BUILD_DIR, 'static', 'images', 'profile.jpg')
             if os.path.exists(profile_img_src):
                 with Image.open(profile_img_src) as img:
                     rgb = img.convert('RGB')
                     rgb.thumbnail((512, 512))
                     rgb.save(profile_img_target, 'JPEG', quality=85, optimize=True, progressive=True)
-                    # Also keep optimized PNG in build dir for compatibility
-                    png_target = os.path.join(BuildConfig.BUILD_DIR, 'static', 'images', 'profile.png')
-                    rgb.save(png_target, 'PNG', optimize=True)
+                copied_profile_jpeg = os.path.join(BuildConfig.BUILD_DIR, 'static', 'images', 'profile.jpeg')
+                if os.path.exists(copied_profile_jpeg):
+                    os.remove(copied_profile_jpeg)
                 print("Optimized profile image to progressive JPEG.")
 
             # Optimize portfolio PNG images to progressive JPEG
@@ -414,12 +417,13 @@ class SiteBuilder:
 
     @staticmethod
     def _get_image_dimensions(image_path):
-        """Returns (width, height) for a static image path, checking PNG source fallback."""
+        """Returns (width, height) for a static image path, checking PNG/JPEG source fallbacks."""
         if not image_path:
             return (None, None)
         candidates = [os.path.join(BuildConfig.STATIC_DIR, image_path)]
         if image_path.endswith('.jpg'):
             candidates.append(os.path.join(BuildConfig.STATIC_DIR, image_path[:-4] + '.png'))
+            candidates.append(os.path.join(BuildConfig.STATIC_DIR, image_path[:-4] + '.jpeg'))
         for candidate in candidates:
             if os.path.exists(candidate):
                 try:

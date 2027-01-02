@@ -618,7 +618,7 @@ class PageManager:
         
         print(f"\n{Colors.HEADER}--- HAKKIMDA SAYFASI DÜZENLEME ({lang.upper()}) ---{Colors.ENDC}")
         data['title'] = get_input("Sayfa Başlığı", data.get('title', 'Who Am I?'))
-        data['profileImageUrl'] = get_input("Profil Resmi Görsel Yolu", data.get('profileImageUrl', 'images/profile.png'))
+        data['profileImageUrl'] = get_input("Profil Resmi Görsel Yolu", data.get('profileImageUrl', 'images/profile.jpeg'))
         data['content'] = get_multiline_input("Hakkımda Metni", data.get('content', ''))
         
         if save_json(about_file, data):

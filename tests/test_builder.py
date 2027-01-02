@@ -23,6 +23,7 @@ class TestSiteBuilder(unittest.TestCase):
 
     def test_remap_image_to_jpg(self):
         self.assertEqual(SiteBuilder._remap_image_to_jpg("images/photo.png"), "images/photo.jpg")
+        self.assertEqual(SiteBuilder._remap_image_to_jpg("images/photo.jpeg"), "images/photo.jpg")
         self.assertEqual(SiteBuilder._remap_image_to_jpg("images/photo.jpg"), "images/photo.jpg")
         self.assertEqual(SiteBuilder._remap_image_to_jpg(""), "")
         self.assertIsNone(SiteBuilder._remap_image_to_jpg(None))
